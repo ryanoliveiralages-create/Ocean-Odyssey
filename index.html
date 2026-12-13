@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v15.9.5</title>
+<title>Ocean Odyssey v15.10.1</title>
 <style>
   :root {
     --ocean-deep: #041324;
@@ -3431,7 +3431,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v15.9.5</div>
+  <div class="title-badge">OCEAN ODYSSEY v15.10.1</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra mais de 210 espécies!</p>
 
@@ -4516,6 +4516,21 @@ const VERTIGO_LANTERNS = [
 ];
 
 const UPDATE_LOG = [
+  { version: 'v15.10.1', title: 'Multiplayer Fiel: Boia, Equipamento & Mundo Único', items: [
+    'BOIA E VARA DE VERDADE 🎣: corrigida a incompatibilidade da boia entre cliente e servidor — agora ela viaja sempre no mesmo formato [x, y] nos dois sentidos. Quem está pescando aparece para os outros com a vara equipada real, a linha até a boia, a preparação, o arremesso, a espera, a fisgada e o recolhimento no estado certo, sem pescaria simulada.',
+    'EQUIPAMENTO NA HORA 🎨: troca de vara, vara guardada nas costas, traje, máscara, cilindro, aparência (pele, cabelo, chapéu e roupa), nível e nome agora são enviados imediatamente, mesmo parado — e campo que não veio na mensagem nunca apaga o equipamento que o outro jogador já tinha.',
+    'AMIGOS FIÉIS DE VERDADE 🚶🏊🤿⛵: caminhada em todas as direções, parado, natação, mergulho e pesca usam o mesmo desenho do jogador local; no barco, o personagem fica no convés certo do modelo dele, acompanhando rumo, velocidade, rastro e rotação sem deslizar nem teletransportar. Viagem rápida, Vertigo e renascimento são sinalizados como teleporte legítimo.',
+    'UM MUNDO SÓ NO SERVIDOR 🌀🌌: horário, clima, Aurora, eventos oceânicos, redemoinho e meta vêm do servidor — inclusive a Aurora e o fim do redemoinho, que antes podiam não aplicar. O botão de teste do redemoinho conectado pede ao servidor em vez de criar um local divergente, o contador de dias não dispara duplicado e quem entra tarde recebe o mundo exato.',
+    'CONEXÃO HONESTA 🌐: sem oscilar entre 1 e 2 jogadores, sem duplicado na reconexão, sessão antiga não remove a nova, o contador distingue reconectando de online e servidor indisponível aparece como offline/reconectando — nunca fingindo estar ativo. O modo público (broker) continua separado e recebeu as mesmas correções de campos e boia.',
+    'NADA DO SOLO MUDOU 🛡️: save, slots, inventário, dinheiro, XP, bestiário, varas, encantamentos, iscas, poções, barcos, NPCs, missões, ilhas, Vertigo, pesca, gráficos e controles intactos. Solo funciona com o servidor desligado e inventário/save nunca são sincronizados.'
+  ] },
+  { version: 'v15.10.0', title: 'Multiplayer Estável, Servidor Próprio & Mundo Compartilhado', items: [
+    'CONEXÃO ESTÁVEL 🌐: corrigida a oscilação de jogadores entrando e saindo da sala sem fechar o jogo. Agora há tolerância a oscilações de internet (ninguém some por perder um sinal), reconexão reutiliza a mesma identidade sem duplicar jogador, avisos de saída de conexões antigas não removem quem já reconectou, o sinal de presença continua mesmo com o jogo em segundo plano e a contagem de online reflete quem está realmente na sala. Entrar e sair não spamma mais o chat.',
+    'SERVIDOR PRÓPRIO (AUTORIDADE REAL) 🖥️: agora dá para hospedar o servidor oficial do Ocean Odyssey e colar o endereço dele em Configurações > Jogar Online. Com servidor próprio, ele é a autoridade única do mundo da sala: relógio, clima, Aurora, redemoinho e eventos oceânicos iguais para todos, entrada tardia recebendo o mundo atual e reconexão recuperando a sessão. Sem endereço de servidor, o jogo continua no modo público atual (broker de testes), claramente rotulado e sem autoridade central.',
+    'MUNDO COMPARTILHADO DE VERDADE 🌀: redemoinho e eventos oceânicos aparecem no mesmo lugar, com o mesmo tempo restante, para todo mundo na sala; clima e horário sincronizados; quem entra depois já recebe o evento ativo e reconectar não duplica evento nenhum.',
+    'AMIGOS FIÉIS 🎨🎣⛵: os outros jogadores agora são desenhados com o mesmo personagem do jogo (rosto, pele, cabelo, chapéu, roupa e traje), a vara equipada de verdade (nada de graveto genérico — modelo, linha e boia certos, troca aparece na hora), animações de caminhada, natação, mergulho e pesca, e o barco com modelo e efeitos originais. O movimento ficou suave com interpolação, sem teletransportes indevidos.',
+    'NADA DO SOLO MUDOU 🛡️: ilhas, peixes, varas, encantamentos, barcos, NPCs, missões, inventário, bestiário, save, Vertigo, Aurora, pesca e controles continuam iguais. Online continua desligado por padrão e só nome, posição, aparência, equipamento e chat são enviados — nunca seu save, moedas ou inventário.'
+  ] },
   { version: 'v15.9.5', title: 'Um Mundo Só na Sala & Correções do Multiplayer', items: [
     'UM MUNDO SÓ 🌐: jogando online, os eventos oceânicos (Cardume, Redemoinho, Águas Bioluminescentes e Criatura Rara), o clima, a hora do dia e a Aurora agora são os mesmos para todo mundo na sala — quem lidera a sala é a fonte do mundo e os demais adotam o mesmo evento, no mesmo lugar e com o mesmo tempo restante. Quem entra no meio já recebe o mundo atual, e se o líder sair o próximo assume sem duplicar nem resetar o evento. No solo/offline, tudo continua como sempre.',
     'BARCO É BARCO ⛵: quem está embarcado agora aparece de barco para os outros jogadores (antes podia aparecer nadando), com o modelo e a cor do barco equipado e a direção certa.',
@@ -6307,7 +6322,7 @@ class SaveManager {
 
       const envelope = {
         id,
-        gameVersion: parsed.gameVersion || '15.9.5',
+        gameVersion: parsed.gameVersion || '15.10.1',
         formatVersion,
         savedAt,
         reason: parsed.reason || 'legacy',
@@ -6336,7 +6351,7 @@ class SaveManager {
     const now = Date.now();
     return {
       id: `save_${now}_${Math.random().toString(36).slice(2, 7)}`,
-      gameVersion: '15.9.5',
+      gameVersion: '15.10.1',
       slotId: this.activeSlot,
       saveSystemVersion: this.saveSystemVersion,
       formatVersion: 2.8,
@@ -7202,7 +7217,8 @@ class OoMqttClient {
     this.url = url;
     this.clientId = opts.clientId || ('oo_' + Math.random().toString(36).slice(2, 12));
     this.will = opts.will || null; // { topic, payload }
-    this.keepAliveSec = 45;
+    this.keepAliveSec = 30;
+    this.lastPacketAt = 0;
     this.ws = null;
     this.connected = false;
     this._buf = new Uint8Array(0);
@@ -7284,11 +7300,20 @@ class OoMqttClient {
     }
   }
   _handle(type, body, qos) {
+    this.lastPacketAt = Date.now();
     if (type === 2) { // CONNACK
       if (body.length >= 2 && body[1] === 0) {
         this.connected = true;
         if (this._pingTimer) clearInterval(this._pingTimer);
-        this._pingTimer = setInterval(() => this._send(new Uint8Array([0xC0, 0x00])), this.keepAliveSec * 500);
+        this.lastPacketAt = Date.now();
+        this._pingTimer = setInterval(() => {
+          // conexão morta (sem nenhum pacote há 45s): fecha p/ reconectar
+          if (this.lastPacketAt && Date.now() - this.lastPacketAt > 45000) {
+            try { this.ws && this.ws.close(); } catch {}
+            return;
+          }
+          this._send(new Uint8Array([0xC0, 0x00]));
+        }, this.keepAliveSec * 500);
         if (this.onConnect) this.onConnect();
       } else {
         try { this.ws && this.ws.close(); } catch {}
@@ -8953,7 +8978,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v15.9.5, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v15.10.1, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -9198,7 +9223,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v15.9.5, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v15.10.1, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -9263,6 +9288,19 @@ class OceanOdysseyGame {
 
   spawnWhirlpool(forceNearPlayer = false) {
     if (this.whirlpool.active || this.inVertigo) return;
+    // v15.10.1: conectado, o botão de teste NÃO cria redemoinho local.
+    // No servidor próprio ele PEDE ao servidor ({t:'whirlpool-test'}), que
+    // só cria em modo dev (OO_ALLOW_TEST_EVENTS=1) e recusa com erro claro
+    // fora disso; no modo público seguindo o líder, fica desligado.
+    if (this._mpWorldFollower && this._mpWorldFollower()) {
+      if (forceNearPlayer && this._mp.mode === 'server' && this._mpOnline()) {
+        this._mpWsSend({ t: 'whirlpool-test' });
+        this.notify('🌀 Pedindo o redemoinho de teste ao servidor…', true);
+      } else if (forceNearPlayer) {
+        this.notify('🌀 Online, o redemoinho é o do mundo compartilhado — o teste local fica desligado para não divergir da sala.', true);
+      }
+      return;
+    }
     let pos = this._findValidWhirlpoolPosition();
     if (forceNearPlayer && !this.inVertigo) {
       const base = this.boat.inBoat ? this.boat : this.player;
@@ -9286,6 +9324,7 @@ class OceanOdysseyGame {
     this.whirlpool.cooldown = 300;
 
     this.audio.playWhirlpoolSpawn();
+    if (this._mpIsLeader && this._mpIsLeader()) this._mpSendWorldState(true); // líder publica na hora
     this.notify('🌀 Um redemoinho estranho se formou.', true, true);
     this.notify(`📍 Coordenadas: (${pos.x}, ${pos.y}) • Recomendado: equipamento de mergulho adequado.`, false, true);
     this._updateHUD();
@@ -9348,9 +9387,13 @@ class OceanOdysseyGame {
       this.preVertigoReturn.boatY = this.player.y;
     }
 
-    this.whirlpool.active = false;
-    this.whirlpool.timer = 0;
-    this.whirlpool.cooldown = 300;
+    // v15.10.1: conectado ao mundo autoritativo, entrar em Vertigo NÃO
+    // apaga o redemoinho compartilhado (quem manda é o servidor/líder).
+    if (!(this._mpWorldFollower && this._mpWorldFollower())) {
+      this.whirlpool.active = false;
+      this.whirlpool.timer = 0;
+      this.whirlpool.cooldown = 300;
+    }
 
     if (!this.state.quests.vq1.done) {
       this.state.quests.vq1.prog = 1;
@@ -9362,6 +9405,7 @@ class OceanOdysseyGame {
       'Recomendado: equipamento de mergulho adequado.',
       () => {
         this.inVertigo = true;
+        this._mpMarkTeleport();
         this.player.x = VERTIGO_MAP.spawn.x;
         this.player.y = VERTIGO_MAP.spawn.y;
         this.player.dir = 'up';
@@ -9396,6 +9440,7 @@ class OceanOdysseyGame {
       sub,
       () => {
         this.inVertigo = false;
+        this._mpMarkTeleport();
         const ret = this.preVertigoReturn || {
           boatX: 0,
           boatY: 315,
@@ -9748,16 +9793,20 @@ class OceanOdysseyGame {
       if (this.whirlpool.active) {
         this.whirlpool.phase += dt * 3.8;
         this.whirlpool.timer -= dt;
-        if (this.whirlpool.timer <= 0) {
+        if (this.whirlpool.timer <= 0 && this._mpWorldFollower()) {
+          this.whirlpool.timer = 0; // fim vem da autoridade, sem apagar local
+        } else if (this.whirlpool.timer <= 0) {
           this.whirlpool.active = false;
           this.whirlpool.timer = 0;
           this.whirlpool.cooldown = 300;
           this.notify('🌀 O redemoinho estranho se dissipou nas profundezas.', false, true);
+          if (this._mpIsLeader()) this._mpSendWorldState(true);
         }
       } else if (!this.inVertigo) {
-        this.whirlpool.cooldown -= dt;
-        if (this.whirlpool.cooldown <= 0) {
-          this.spawnWhirlpool(false);
+        // online sem autoridade de mundo: redemoinho vem da sala/servidor
+        if (!this._mpWorldFollower()) {
+          this.whirlpool.cooldown -= dt;
+          if (this.whirlpool.cooldown <= 0) this.spawnWhirlpool(false);
         }
       }
     }
@@ -9769,9 +9818,11 @@ class OceanOdysseyGame {
 
     // Tempo e Clima
     const prevTimeOfDay = this.timeOfDay;
+    // v15.10.1: conectado, isto é só interpolação visual do relógio da
+    // autoridade (mesma taxa); dia/Aurora só disparam pela autoridade.
     this.timeOfDay = (this.timeOfDay + dt * 0.045) % 24;
-    if (this.timeOfDay < prevTimeOfDay) this.dayCount++;
-    if (!(this._mpOnline() && !this._mpWorldAuthority())) this._updateAuroraCycle(prevTimeOfDay); // v15.9.5: Aurora da sala vem do líder
+    if (this.timeOfDay < prevTimeOfDay && !this._mpWorldFollower()) this.dayCount++;
+    if (!this._mpWorldFollower()) this._updateAuroraCycle(prevTimeOfDay); // Aurora da sala vem da autoridade
     this._updateOceanEvents(dt); // v14.0: eventos oceânicos (Aurora independente)
 
     // v11.0/v15.4 vida: regeneração gradual (+0,5/s), mas a vida guardada
@@ -9788,7 +9839,7 @@ class OceanOdysseyGame {
       }
     } else this._hpRegenAcc = 0;
     this.weatherTimer -= dt;
-    if (this.weatherTimer <= 0 && this._mpOnline() && !this._mpWorldAuthority()) {
+    if (this.weatherTimer <= 0 && this._mpWorldFollower()) {
       this.weatherTimer = 60; // v15.9.5: clima da sala vem do líder
     } else if (this.weatherTimer <= 0) {
       const weathers = ['Ensolarado', 'Nublado', 'Chuvoso', 'Tempestade', 'Neblina', 'Ventania', 'Nevasca'];
@@ -10746,6 +10797,7 @@ class OceanOdysseyGame {
     this.closeNpcDialogue();
     // Renascimento preparado: ilha inicial, vida/oxigênio restaurados.
     this.inVertigo = false; this.preVertigoReturn = null; this.inTransition = false;
+    this._mpMarkTeleport(); // renascimento = teleporte legítimo p/ a sala
     this.player.x = 0; this.player.y = 35; this.player.dir = 'down';
     this.player.isMoving = false; this.player.isDiving = false;
     this.player.deepDive = false; this.player.isSwimming = false;
@@ -15589,7 +15641,8 @@ class OceanOdysseyGame {
     return Math.max(1.08, Math.min(1.38, 64 / Math.max(1, bData.len || 64)));
   }
 
-  _boatDeckAnchor(bData) {
+  _boatDeckAnchor(bData, boatLike) {
+    const B = boatLike || this.boat; // v15.10.1: mesmo convés p/ remoto
     const vs = this._boatVisualScale(bData);
     const L = (bData.len || 64) * vs;
     const W = (bData.wid || 30) * vs;
@@ -15605,11 +15658,11 @@ class OceanOdysseyGame {
     const localX = fx * L;
     const localY = fy * W;
     const wind = this._windState();
-    const bob = Math.sin(this.elapsed * 1.85 + this.boat.x * 0.008 + this.boat.y * 0.006) * (1.2 + wind.strength * 1.8);
-    const roll = Math.sin(this.elapsed * 1.45 + this.boat.y * 0.01) * (0.012 + wind.strength * 0.03);
-    const a = this.boat.angle + roll;
+    const bob = Math.sin(this.elapsed * 1.85 + B.x * 0.008 + B.y * 0.006) * (1.2 + wind.strength * 1.8);
+    const roll = Math.sin(this.elapsed * 1.45 + B.y * 0.01) * (0.012 + wind.strength * 0.03);
+    const a = B.angle + roll;
     const cos = Math.cos(a), sin = Math.sin(a);
-    const heading = this.boat.angle;
+    const heading = B.angle;
     const hx = Math.cos(heading), hy = Math.sin(heading);
     let dir, cardinal;
     if (Math.abs(hx) >= Math.abs(hy)) {
@@ -15623,8 +15676,8 @@ class OceanOdysseyGame {
     while (delta > Math.PI) delta -= Math.PI * 2;
     while (delta < -Math.PI) delta += Math.PI * 2;
     return {
-      x: this.boat.x + localX * cos - localY * sin,
-      y: this.boat.y + bob + localX * sin + localY * cos,
+      x: B.x + localX * cos - localY * sin,
+      y: B.y + bob + localX * sin + localY * cos,
       dir,
       // Inclinação parcial nas diagonais: o corpo acompanha o rumo sem
       // virar de cabeça para baixo nem esconder rosto/chapéu.
@@ -15634,13 +15687,14 @@ class OceanOdysseyGame {
     };
   }
 
-  _drawPlayerOnBoat(ctx, bData) {
-    const anchor = this._boatDeckAnchor(bData);
+  _drawPlayerOnBoat(ctx, bData, playerOpts) {
+    const B = (playerOpts && playerOpts.boatLike) || this.boat;
+    const anchor = this._boatDeckAnchor(bData, B);
     ctx.save();
     // Base de convés: sombra/contorno quentes separam personagem e barco
     // do oceano escuro, sem halo exagerado.
     ctx.translate(anchor.x, anchor.y + 10 * anchor.scale);
-    ctx.rotate(this.boat.angle);
+    ctx.rotate(B.angle);
     ctx.fillStyle = 'rgba(2,6,23,0.42)';
     ctx.beginPath(); ctx.ellipse(0, 2, 15.5 * anchor.scale, 7.5 * anchor.scale, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(120,72,32,0.52)';
@@ -15662,11 +15716,11 @@ class OceanOdysseyGame {
     ctx.translate(anchor.x, anchor.y);
     ctx.rotate(anchor.tilt);
     ctx.scale(anchor.scale, anchor.scale);
-    this._drawPlayer(ctx, 0, 0, anchor.dir, false, { onBoat: true, heading: this.boat.angle, tilt: anchor.tilt });
+    this._drawPlayer(ctx, 0, 0, anchor.dir, false, Object.assign({}, playerOpts, { onBoat: true, heading: B.angle, tilt: anchor.tilt }));
     ctx.restore();
   }
 
-  _drawBoat(ctx, x, y, angle, bData) {
+  _drawBoat(ctx, x, y, angle, bData, speedOverride) {
     ctx.save();
     const _bw = this._windState();
     const bob = Math.sin(this.elapsed * 1.85 + x * 0.008 + y * 0.006) * (1.2 + _bw.strength * 1.8);
@@ -15684,7 +15738,7 @@ class OceanOdysseyGame {
     ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(L * 0.30, 0, L * 0.30, W * 0.55, 0, -0.7, 0.7); ctx.stroke();
     if (this._graphicsQuality() !== 'low') {
-      const wake = Math.min(1, Math.abs(this.boat.speed || 0) / 180);
+      const wake = Math.min(1, Math.abs((speedOverride !== undefined ? speedOverride : this.boat.speed) || 0) / 180);
       ctx.strokeStyle = `rgba(255,255,255,${0.13 + wake * 0.24})`;
       ctx.lineWidth = 1.7;
       for (let i = 0; i < 3; i++) {
@@ -15817,10 +15871,11 @@ class OceanOdysseyGame {
   _drawPlayer(ctx, x, y, dir, isDiving, opts = {}) {
     ctx.save();
     ctx.translate(x, y);
-    const bob = Math.sin(this.player.walkPhase || 0) * 1.4;
+    const _wp = opts.walkPhase !== undefined ? opts.walkPhase : (this.player.walkPhase || 0);
+    const bob = Math.sin(_wp) * 1.4;
     const hairMap = { explorador: '#5c3a21', loiro: '#eab308', ruivo: '#c2410c', platinado: '#e2e8f0', negro: '#0f172a', azul: '#2563eb', verde: '#16a34a', rosa: '#ec4899' };
     const skinMap = { clara: '#fed7aa', media: '#f1c27d', morena: '#c68642', escura: '#8d5524' };
-    const ca = this.state.customAppearance || {};
+    const ca = opts.appearance || this.state.customAppearance || {};
     const hairColor = hairMap[ca.hair] || '#5c3a21';
     const skinColor = skinMap[ca.skin] || '#fed7aa';
     const hatType = ca.hat || 'cap';
@@ -15830,25 +15885,25 @@ class OceanOdysseyGame {
     // de mergulho acima do nível 1 (nível 1 = sem equipamento visual) e na água.
     const facingBack = dir === 'up';
     const onBoat = Boolean(opts.onBoat);
-    const inWater = Boolean(isDiving || this.player.isSwimming);
-    const maskLvl = this.state.diveGear?.mask || 1;
-    const tankLvl = this.state.diveGear?.tank || 1;
+    const inWater = Boolean(isDiving || (opts.swimming !== undefined ? opts.swimming : this.player.isSwimming));
+    const maskLvl = opts.maskLvl !== undefined ? opts.maskLvl : (this.state.diveGear?.mask || 1);
+    const tankLvl = opts.tankLvl !== undefined ? opts.tankLvl : (this.state.diveGear?.tank || 1);
     const hasDiveMask = inWater && maskLvl > 1;
     const hasTank = Boolean(isDiving) && tankLvl > 1;
     // v15.5.1: traje equipado aparece desenhado, visual próprio por traje.
-    const suit = (typeof this._equippedSuit === 'function') ? this._equippedSuit() : '';
+    const suit = opts.suit !== undefined ? opts.suit : ((typeof this._equippedSuit === 'function') ? this._equippedSuit() : '');
     const suitPal = {
       cold:    { body: '#38bdf8', dark: '#0369a1', trim: '#f8fafc', glove: '#f8fafc', glow: '#bae6fd' },
       thermal: { body: '#7f1d1d', dark: '#450a0a', trim: '#f97316', glove: '#292524', glow: '#fde047' },
       omni:    { body: '#6d28d9', dark: '#2e1065', trim: '#facc15', glove: '#1e1b4b', glow: '#67e8f9' }
     }[suit] || null;
     const hy = -6 + bob * 0.3;
-    const moving = Boolean(this.player.isMoving);
-    const swing = moving ? Math.sin(this.player.walkPhase || 0) : 0;
+    const moving = opts.moving !== undefined ? Boolean(opts.moving) : Boolean(this.player.isMoving);
+    const swing = moving ? Math.sin(_wp) : 0;
     if (!isDiving) {
-      this._drawSoftShadow(ctx, 0, 12, onBoat ? 13.5 : 11, onBoat ? 5 : 4.2, this.player.isSwimming ? 0.16 : (onBoat ? 0.38 : 0.30));
+      this._drawSoftShadow(ctx, 0, 12, onBoat ? 13.5 : 11, onBoat ? 5 : 4.2, inWater ? 0.16 : (onBoat ? 0.38 : 0.30));
     }
-    if ((this.player.isSwimming || isDiving) && this._graphicsQuality() !== 'low') {
+    if ((inWater) && this._graphicsQuality() !== 'low') {
       ctx.strokeStyle = 'rgba(186,230,253,.42)';
       ctx.lineWidth = 1.5;
       for (let i = 0; i < 2; i++) {
@@ -15860,7 +15915,7 @@ class OceanOdysseyGame {
       }
       ctx.globalAlpha = 1;
     }
-    if (moving && !isDiving && !this.player.isSwimming) {
+    if (moving && !isDiving && !inWater) {
       ctx.fillStyle = 'rgba(15,23,42,.82)';
       ctx.beginPath();
       ctx.ellipse(-4.5, 11.5 + swing * 1.7, 3.4, 2.1, 0, 0, Math.PI * 2);
@@ -15869,8 +15924,10 @@ class OceanOdysseyGame {
     }
 
     // de frente/lado: atrás do corpo, só a parte de cima aparece
-    if (dir !== 'up' && !this.state.equippedRod && this.state.lastRod) {
-      const backRod = RODS_DATA.find(r => r.id === this.state.lastRod);
+    const _eqRod = opts.rodId !== undefined ? opts.rodId : this.state.equippedRod;
+    const _lastRod = opts.lastRod !== undefined ? opts.lastRod : this.state.lastRod;
+    if (dir !== 'up' && !_eqRod && _lastRod) {
+      const backRod = RODS_DATA.find(r => r.id === _lastRod);
       if (backRod) this._renderUniqueRodGeometry(ctx, backRod, -12, 13, -1.02, 44, this.elapsed);
     }
     if (isDiving) {
@@ -15929,7 +15986,7 @@ class OceanOdysseyGame {
         ctx.stroke();
       });
       // Mangas ligando ombros às mãos.
-      ctx.strokeStyle = suitPal ? suitPal.body : this.state.outfitColor;
+      ctx.strokeStyle = suitPal ? suitPal.body : (opts.outfit || this.state.outfitColor);
       ctx.lineWidth = suit === 'cold' ? 6.4 : 5.2;
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -15952,7 +16009,7 @@ class OceanOdysseyGame {
     ctx.fill();
 
     // torso com gola e cinto (cor/volume do traje quando equipado)
-    ctx.fillStyle = suitPal ? suitPal.body : this.state.outfitColor;
+    ctx.fillStyle = suitPal ? suitPal.body : (opts.outfit || this.state.outfitColor);
     ctx.beginPath(); ctx.ellipse(0, 3 + bob * 0.4, suit === 'cold' ? 11.8 : 10.5, suit === 'cold' ? 9.4 : 8.5, 0, 0, Math.PI * 2); ctx.fill();
     if (suitPal) {
       // detalhes do traje sobre o torso, legíveis de frente/lado/costas
@@ -16265,9 +16322,10 @@ class OceanOdysseyGame {
     // no mesmo frame (a parada na mão + a do recolhimento), 
     // (v15.6.9). Quando a vara está guardada, este bloco nem roda
     // (equippedRod vazio) e só a vara das costas aparece.
-    const _reelAnimActive = Boolean(this._fishFx && this._fishFx.reelT < 1);
-    if (this.fishing.state === 'idle' && this.state.equippedRod && !_reelAnimActive) {
-      const rod = RODS_DATA.find(r => r.id === this.state.equippedRod);
+    const _reelAnimActive = opts.rodId !== undefined ? false : Boolean(this._fishFx && this._fishFx.reelT < 1);
+    const _fishIdle = opts.fishingIdle !== undefined ? opts.fishingIdle : (this.fishing.state === 'idle');
+    if (_fishIdle && _eqRod && !_reelAnimActive) {
+      const rod = RODS_DATA.find(r => r.id === _eqRod);
       if (rod && onBoat && Number.isFinite(opts.heading)) {
         // No barco a vara acompanha o rumo da proa em qualquer ângulo,
         // em vez de apontar sempre para o mesmo canto da tela.
@@ -16286,8 +16344,8 @@ class OceanOdysseyGame {
       }
     }
     // de costas: vara totalmente visível, por cima de tudo (inclusive cabeça)
-    if (dir === 'up' && !this.state.equippedRod && this.state.lastRod) {
-      const backRod = RODS_DATA.find(r => r.id === this.state.lastRod);
+    if (dir === 'up' && !_eqRod && _lastRod) {
+      const backRod = RODS_DATA.find(r => r.id === _lastRod);
       if (backRod) this._renderUniqueRodGeometry(ctx, backRod, -12, 13, -1.02, 44, this.elapsed);
     }
     ctx.restore();
@@ -16685,6 +16743,7 @@ class OceanOdysseyGame {
     return null;
   }
   _startOceanEvent(def, source = 'random') {
+    if (this._mpWorldFollower && this._mpWorldFollower()) return false; // evento vem da autoridade
     if (!def || this.oceanEvent || !this._oceanEventEligible(def)) return false;
     const spot = this._pickOceanEventSpot(def);
     if (!spot) return false;
@@ -16708,14 +16767,15 @@ class OceanOdysseyGame {
   }
   _updateOceanEvents(dt) {
     // v15.9.5: online, só o líder gera eventos; os demais adotam o dele.
-    const follower = this._mpOnline() && !this._mpWorldAuthority();
+    const follower = this._mpWorldFollower();
     // v15.0: em Vertigo nenhum evento novo nasce, mas o ativo continua
     // contando o tempo e expira normalmente (antes congelava indefinidamente).
     if (this.inVertigo) {
       if (this.oceanEvent) {
         this.oceanEvent.age += dt;
         this.oceanEvent.timer -= dt;
-        if (this.oceanEvent.timer <= 0 || (!follower && this.oceanEvent.def.nightOnly && !this._isNight())) this._endOceanEvent('time');
+        if (follower && this.oceanEvent.timer <= 0) this.oceanEvent.timer = 0; // fim vem da autoridade
+        else if (this.oceanEvent.timer <= 0 || (!follower && this.oceanEvent.def.nightOnly && !this._isNight())) this._endOceanEvent('time');
       }
       return;
     }
@@ -16723,7 +16783,8 @@ class OceanOdysseyGame {
       this.oceanEvent.age += dt;
       this.oceanEvent.timer -= dt;
       if (!follower && this.oceanEvent.def.nightOnly && !this._isNight()) { this._endOceanEvent('time'); return; }
-      if (this.oceanEvent.timer <= 0) this._endOceanEvent('time');
+      if (this.oceanEvent.timer <= 0 && follower) this.oceanEvent.timer = 0; // fim vem da autoridade
+      else if (this.oceanEvent.timer <= 0) this._endOceanEvent('time');
       return;
     }
     if (follower) return; // mundo da sala vem do líder, sem gerar divergente
@@ -16935,6 +16996,20 @@ class OceanOdysseyGame {
     if (this.auroraActive) {
       this.notify('🌌 A Aurora Borealis já está ativa: só um Totem por Aurora.', true);
       return false;
+    }
+    if (this._mp.mode === 'server' && this._mpWorldFollower() && !this._mpOnline()) {
+      this.notify('🌌 Sem conexão com o servidor agora: o Totem não foi consumido. Tente de novo quando reconectar.', true);
+      return false;
+    }
+    if (this._mpOnline() && this._mp.mode === 'server') {
+      // autoridade é o servidor: pede, e o totem só é consumido quando o
+      // servidor confirmar a Aurora no estado do mundo.
+      if (this._mp.pendingTotem) return false;
+      this._mp.pendingTotem = true;
+      this._mpWsSend({ t: 'aurora-totem' });
+      this.notify('🌌 Pedindo a Aurora ao servidor…', true);
+      setTimeout(() => { if (this._mp) this._mp.pendingTotem = false; }, 8000);
+      return true;
     }
     if (this._mpOnline() && !this._mpWorldAuthority()) {
       this.notify('🌌 Online, a Aurora é a da sala: só quem lidera pode invocar com o Totem.', true);
@@ -19176,6 +19251,7 @@ class OceanOdysseyGame {
           <button class="btn btn-vertigo btn-sm" ${this.inVertigo ? 'disabled' : ''}>🧭 Navegar até o Redemoinho</button>
         `;
         wCard.querySelector('button').onclick = () => {
+          this._mpMarkTeleport();
           this.boat.x = this.whirlpool.x;
           this.boat.y = this.whirlpool.y + 115;
           this.boat.inBoat = true;
@@ -19256,6 +19332,7 @@ class OceanOdysseyGame {
         const btn = card.querySelector('button');
         if (unlocked && !this.inVertigo) {
           btn.onclick = () => {
+            this._mpMarkTeleport();
             this.boat.x = reg.x;
             this.boat.y = reg.y + reg.radius + 55;
             for (let off = 55; off <= 600 && (this._isPointOnLand(this.boat.x, this.boat.y, 24) || this._isInLake(this.boat.x, this.boat.y)); off += 35) {
@@ -19288,15 +19365,18 @@ class OceanOdysseyGame {
         completa: 'Completa'
       };
       const mpCfg = this._mpCfg();
+      const mpModeTxt = mpCfg.serverUrl ? '🖥️ Servidor próprio (autoridade do mundo)' : '🌐 Modo público (broker de testes, sem autoridade central)';
       const mpStatusTxt = this._mp.status === 'on'
-        ? `🟢 Online na sala "${escapeHtml(mpCfg.room)}" — ${this._mpOnlineCount()} jogador(es) na sala.`
-        : (this._mp.status === 'connecting' ? '🟡 Conectando…'
-        : (mpCfg.enabled ? '🔴 Sem conexão (sem internet ou servidor fora do ar). O jogo solo funciona normal; ele tenta reconectar sozinho.' : '⚪ Desligado. O jogo está 100% offline.'));
+        ? `🟢 Online na sala "${escapeHtml(mpCfg.room)}" — ${this._mpOnlineCount()} jogador(es) na sala. ${mpModeTxt}.`
+        : (this._mp.status === 'connecting' ? `🟡 Conectando… ${mpModeTxt}.`
+        : (this._mp.status === 'error' ? `🔴 Sessão em uso em outra aba/aparelho — feche a outra conexão e ligue o online de novo. O jogo solo funciona normal. ${mpModeTxt}.`
+        : (this._mp.status === 'reconnecting' && mpCfg.enabled ? `🟠 Sem conexão multiplayer no momento — reconectando… O jogo solo funciona normal. ${mpModeTxt}.`
+        : (mpCfg.enabled ? '🔴 Sem conexão (sem internet ou servidor fora do ar). O jogo solo funciona normal; ele tenta reconectar sozinho.' : '⚪ Desligado. O jogo está 100% offline.'))));
       body.innerHTML = `
         <div class="item-card" style="margin-bottom:10px; border-color:#38bdf8; background:rgba(8,34,58,0.92);">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
             <div>
-              <h5 style="color:#7dd3fc;">🌐 Jogar Online (Multiplayer Fase 2 — v15.9.5)</h5>
+              <h5 style="color:#7dd3fc;">🌐 Jogar Online (v15.10.1 — servidor próprio ou modo público)</h5>
               <p>Veja outros jogadores no mundo, converse pelo chat 💬, adicione amigos ⭐, crie grupo privado e pesque junto 🎣. Combine o <b>mesmo código de sala</b> com seus amigos — amigos, grupo e trocas (preparação) ficam no painel do botão 🌐.</p>
               <p style="margin-top:4px;">${mpStatusTxt}</p>
             </div>
@@ -19309,8 +19389,13 @@ class OceanOdysseyGame {
             <label style="font-size:11px; font-weight:800; color:#93c5fd;">Código da sala (só letras/números)
               <input type="text" id="mp-room" class="text-input" maxlength="24" value="${escapeHtml(mpCfg.room)}" placeholder="oceano" style="margin-top:4px;" />
             </label>
+            <label style="font-size:11px; font-weight:800; color:#93c5fd;">Endereço do servidor próprio (opcional)
+              <input type="text" id="mp-server" class="text-input" maxlength="200" value="${escapeHtml(mpCfg.serverUrl || '')}" placeholder="wss://meu-servidor.exemplo.com" style="margin-top:4px;" />
+            </label>
           </div>
-          <p style="margin-top:8px; font-size:11.5px; color:#fbbf24;">⚠️ Servidor público de testes: o código da sala não é senha nem autenticação — qualquer pessoa com o código pode entrar, ver os jogadores e ler o chat. Use um código só entre amigos e não compartilhe informações pessoais. Só nome, posição, aparência e chat são enviados — nunca seu save, moedas ou inventário.</p>
+          <p style="margin-top:8px; font-size:11.5px; color:#fbbf24;">${mpCfg.serverUrl
+            ? '🖥️ Com servidor próprio, ele é a autoridade única do mundo da sala (relógio, clima, Aurora, redemoinho e eventos iguais para todos). Todos os amigos precisam usar o mesmo endereço e o mesmo código de sala. Se o servidor estiver fora do ar, o jogo mostra “sem conexão” e o solo continua normal — ele nunca finge estar online.'
+            : '⚠️ Modo público (broker de testes): o código da sala não é senha nem autenticação — qualquer pessoa com o código pode entrar, ver os jogadores e ler o chat. Use um código só entre amigos e não compartilhe informações pessoais. Para autoridade real do mundo, hospede o servidor do Ocean Odyssey e cole o endereço wss:// acima.'} Só nome, posição, aparência, equipamento e chat são enviados — nunca seu save, moedas ou inventário.</p>
         </div>
 
         <div class="item-card" style="margin-bottom:10px; border-color:#2dd4bf; background:rgba(8,34,58,0.88);">
@@ -19416,7 +19501,7 @@ class OceanOdysseyGame {
             <p>${this.whirlpool.active
               ? `Redemoinho ativo em (${this.whirlpool.x}, ${this.whirlpool.y}) — ${Math.ceil(this.whirlpool.timer)}s restantes.`
               : `Próximo Redemoinho automático em ${Math.ceil(this.whirlpool.cooldown)}s.`}</p>
-            <button class="btn btn-vertigo btn-sm" id="btn-test-whirlpool" ${this.whirlpool.active || this.inVertigo ? 'disabled' : ''}>🌀 Invocar Redemoinho Próximo</button>
+            <button class="btn btn-vertigo btn-sm" id="btn-test-whirlpool" ${this.whirlpool.active || this.inVertigo || (this._mpWorldFollower && this._mpWorldFollower() && this._mp.mode !== 'server') ? 'disabled' : ''}>${(this._mp.mode === 'server' && this._mpOnline()) ? '🌀 Pedir Redemoinho ao Servidor (teste)' : ((this._mpWorldFollower && this._mpWorldFollower()) ? '🌀 Redemoinho é do mundo online (teste desligado)' : '🌀 Invocar Redemoinho Próximo')}</button>
           </div>
         </div>
       `;
@@ -19431,6 +19516,24 @@ class OceanOdysseyGame {
         mpNameInput.value = this._mpCfg().name;
         this.requestSave('online_name', false);
         this._mpPublishPresence(true);
+      };
+      const mpServerInput = document.getElementById('mp-server');
+      if (mpServerInput) mpServerInput.onchange = () => {
+        const url = mpServerInput.value.trim();
+        if (url && !/^wss?:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s]*)?$/i.test(url)) {
+          mpServerInput.value = this._mpCfg().serverUrl || '';
+          this.notify('⚠️ Endereço inválido: use wss://seu-servidor (ou ws:// para teste local).', true);
+          return;
+        }
+        if (url === (this._mpCfg().serverUrl || '')) return;
+        const wasEnabled = this._mpCfg().enabled;
+        if (wasEnabled) this._mpDisconnect(true);
+        this._mpCfg().serverUrl = url;
+        this._mp.remotes.clear();
+        this.requestSave('online_server', false);
+        if (wasEnabled) { this._mp.retryAt = 0; this._mp.retryDelay = 1500; this._mpConnect(); }
+        this.notify(url ? '🖥️ Servidor próprio salvo. Amigos precisam do mesmo endereço e código de sala.' : '🌐 Voltou para o modo público (broker de testes).', true);
+        this.openModal('settings', 'prefs');
       };
       const mpRoomInput = document.getElementById('mp-room');
       if (mpRoomInput) mpRoomInput.onchange = () => {
@@ -20025,12 +20128,13 @@ class OceanOdysseyGame {
      ========================================================================== */
   _mpInit() {
     this._mp = {
-      client: null, status: 'off', // off | connecting | on | error
-      sessionId: 's' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4),
+      client: null, ws: null, status: 'off', // off | connecting | on | reconnecting | error
+      sessionId: '', connId: '', mode: 'broker', // broker (público) | server (próprio, autoritativo)
+      recentGone: new Map(), interpMs: 120, serverRev: 0, worldId: '', pendingTotem: false,
       remotes: new Map(), chat: [], unread: 0, chatOpen: false, tab: 'chat',
       lastPubAt: 0, lastPubKey: '', retryAt: 0, retryDelay: 4000, lastChatSentAt: 0, uiTimer: 0,
       // v15.9.0 fase 2
-      seq: 0, joinedAt: 0, lastPos: null, lastPosAt: 0, vel: { x: 0, y: 0 },
+      seq: Date.now(), joinedAt: 0, lastPos: null, lastPosAt: 0, vel: { x: 0, y: 0 }, // seq com base temporal
       social: this._mpLoadSocial(), friendStatus: new Map(), invites: [],
       roomCatches: 0, roomGoal: 25, participation: new Map(), seenEvents: new Set(),
       rate: new Map(), trade: null, tradeReq: null, lastSocialPubAt: 0, goalDone: false,
@@ -20040,8 +20144,25 @@ class OceanOdysseyGame {
       // v15.9.2: fila limitada p/ eventos legítimos barrados pelo rate limit
       eventQueue: [], queuedEvents: new Set(), eventQueueTimer: null,
       // v15.9.5: mundo compartilhado da sala (líder é a fonte)
-      worldSyncUntil: 0, lastWorldStateAt: 0, wasLeader: false
+      worldSyncUntil: 0, lastWorldStateAt: 0, wasLeader: false,
+      // v15.10.1: teleporte sinalizado, última posição ENVIADA, relógio da autoridade
+      pendingTeleport: false, lastSentPos: null, lastServerTod: null, lastEquipKey: '',
+      sessionBlocked: false // session-in-use/replaced: para de brigar pela identidade
     };
+    this._mp.sessionId = this._mp.social.sid;
+    // v15.10.0: heartbeat independente do loop de frames — em segundo plano
+    // o requestAnimationFrame para e a presença sumia (oscilação 1<->2).
+    setInterval(() => {
+      try {
+        if (this._mp.status === 'on') { this._mpPublishPresence(false); this._mpPublishSocial(false); }
+        if (this._mp.mode === 'server' && this._mp.ws && this._mp.ws.readyState === 1) {
+          this._mpWsSend({ t: 'ping', ts: Date.now() });
+        }
+      } catch {}
+    }, 1000);
+    document.addEventListener('visibilitychange', () => {
+      try { if (!document.hidden && this._mp.status === 'on') this._mpPublishPresence(true); } catch {}
+    });
     const btn = document.getElementById('oo-online-btn');
     const panel = document.getElementById('oo-chat-panel');
     const input = document.getElementById('oo-chat-input');
@@ -20083,13 +20204,15 @@ class OceanOdysseyGame {
 
   _mpCfg() {
     if (!this.state.online || typeof this.state.online !== 'object') {
-      this.state.online = { enabled: false, name: '', room: 'oceano' };
+      this.state.online = { enabled: false, name: '', room: 'oceano', serverUrl: '' };
     }
     const o = this.state.online;
     o.enabled = o.enabled === true;
     o.name = String(o.name || '').replace(/[<>&"'#+/\\]/g, '').trim().slice(0, 24);
     o.room = String(o.room || 'oceano').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24) || 'oceano';
     if (!this._mpValidRoom(o.room)) o.room = 'oceano'; // v15.9.2: sala atual sempre válida
+    o.serverUrl = String(o.serverUrl || '').trim().slice(0, 200);
+    if (o.serverUrl && !/^wss?:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s]*)?$/i.test(o.serverUrl)) o.serverUrl = '';
     return o;
   }
   _mpName() {
@@ -20107,11 +20230,12 @@ class OceanOdysseyGame {
   _mpSocialTopic(pid) { return `oceanoodyssey/v1/social/${pid}`; }
   // v15.9.0: dados sociais FORA do save individual (chave própria).
   _mpLoadSocial() {
-    const dflt = { pid: '', friends: [], shareRoom: true, group: null };
+    const dflt = { pid: '', sid: '', friends: [], shareRoom: true, group: null };
     try {
       const raw = JSON.parse(localStorage.getItem('oo_social_v1') || 'null');
       if (raw && typeof raw === 'object') {
         dflt.pid = String(raw.pid || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 24);
+        dflt.sid = String(raw.sid || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 24);
         dflt.shareRoom = raw.shareRoom !== false;
         if (Array.isArray(raw.friends)) {
           dflt.friends = raw.friends.filter(f => f && f.pid)
@@ -20126,10 +20250,11 @@ class OceanOdysseyGame {
         }
       }
     } catch {}
-    if (!dflt.pid) {
-      dflt.pid = 'p' + Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6);
-      try { localStorage.setItem('oo_social_v1', JSON.stringify(dflt)); } catch {}
-    }
+    if (!dflt.pid) dflt.pid = 'p' + Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6);
+    // v15.10.0: identidade de sessão estável entre reconexões/reaberturas —
+    // reconectar reutiliza a mesma identidade e nunca duplica o jogador.
+    if (!dflt.sid) dflt.sid = 's' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    try { localStorage.setItem('oo_social_v1', JSON.stringify(dflt)); } catch {}
     return dflt;
   }
   _mpSaveSocial() { try { localStorage.setItem('oo_social_v1', JSON.stringify(this._mp.social)); } catch {} }
@@ -20195,6 +20320,7 @@ class OceanOdysseyGame {
 
   _mpSetEnabled(on) {
     const o = this._mpCfg();
+    if (on) this._mp.sessionBlocked = false; // ligar de novo = tentativa nova
     o.enabled = Boolean(on);
     this.requestSave('online_toggle', false);
     if (o.enabled) { this._mp.retryAt = 0; this._mpConnect(); }
@@ -20202,22 +20328,28 @@ class OceanOdysseyGame {
     this._mpSyncUi(true);
   }
 
+  _mpServerMode() { return Boolean(this._mpCfg().serverUrl); }
   _mpConnect() {
     const mp = this._mp;
-    if (mp.client || mp.status === 'connecting' || mp.status === 'on') return; // uma conexão só
+    if (mp.client || mp.ws || mp.status === 'connecting' || mp.status === 'on') return; // uma conexão só
+    // v15.10.0: com endereço de servidor próprio, o backend WebSocket é a
+    // ÚNICA autoridade do mundo; sem endereço, modo público (broker) atual.
+    mp.mode = this._mpServerMode() ? 'server' : 'broker';
+    if (mp.mode === 'server') { this._mpConnectServer(); return; }
     const topics = this._mpTopics();
     const gen = ++mp.connGen; // v15.9.1: callbacks de conexão antiga são ignorados
     mp.connectStartedAt = Date.now();
-    mp.status = 'connecting';
+    mp.connId = 'c' + Math.random().toString(36).slice(2, 10);
+    mp.status = mp.remotes.size ? 'reconnecting' : 'connecting';
     const client = new OoMqttClient(this._mpBrokerUrl(), {
-      clientId: 'oo_' + mp.sessionId,
-      will: { topic: topics.presence, payload: JSON.stringify({ t: 'bye', id: mp.sessionId, room: this._mpCfg().room }) }
+      clientId: 'oo_' + mp.sessionId + '_' + Math.random().toString(36).slice(2, 8), // único por conexão: sem takeover
+      will: { topic: topics.presence, payload: JSON.stringify({ t: 'bye', id: mp.sessionId, cid: mp.connId || '', room: this._mpCfg().room }) }
     });
     mp.client = client;
     client.onConnect = () => {
       if (mp.client !== client || mp.connGen !== gen) return; // conexão antiga
       mp.status = 'on';
-      mp.retryDelay = 4000;
+      mp.retryDelay = 1500;
       if (!mp.joinedAt) mp.joinedAt = Date.now();
       client.subscribe(topics.presence);
       client.subscribe(topics.chat);
@@ -20244,10 +20376,11 @@ class OceanOdysseyGame {
       if (mp.client !== client || mp.connGen !== gen) return; // fechamento de conexão antiga
       mp.client = null;
       const wasOn = mp.status === 'on';
-      mp.status = this._mpCfg().enabled ? 'error' : 'off';
-      mp.remotes.clear();
-      mp.retryAt = Date.now() + mp.retryDelay; // backoff 4s→30s, sem spam
-      mp.retryDelay = Math.min(30000, mp.retryDelay * 2);
+      // v15.10.0: queda não apaga a sala nem finge online — estado honesto
+      // 'reconnecting', jogadores mantidos com tolerância até expirar.
+      mp.status = this._mpCfg().enabled ? 'reconnecting' : 'off';
+      mp.retryAt = Date.now() + mp.retryDelay + Math.random() * 800;
+      mp.retryDelay = Math.min(30000, Math.max(1500, mp.retryDelay * 1.7));
       if (wasOn) this._mpSysMsg('🌐 Conexão online caiu. O jogo solo continua normal; tentando reconectar…');
       this._mpSyncUi(true);
     };
@@ -20255,13 +20388,198 @@ class OceanOdysseyGame {
     this._mpSyncUi(true);
   }
 
+
+  // ===== v15.10.0: cliente do servidor próprio (WebSocket autoritativo) =====
+  _mpWsSend(obj) {
+    const mp = this._mp;
+    if (!mp.ws || mp.ws.readyState !== 1) return false;
+    try { mp.ws.send(JSON.stringify(obj)); return true; } catch { return false; }
+  }
+  _mpConnectServer() {
+    const mp = this._mp;
+    const gen = ++mp.connGen;
+    mp.connectStartedAt = Date.now();
+    mp.connId = 'c' + Math.random().toString(36).slice(2, 10);
+    mp.status = mp.remotes.size ? 'reconnecting' : 'connecting';
+    let ws;
+    try { ws = new WebSocket(this._mpCfg().serverUrl); }
+    catch {
+      mp.status = 'reconnecting';
+      mp.retryAt = Date.now() + mp.retryDelay;
+      this._mpSyncUi(true);
+      return;
+    }
+    mp.ws = ws;
+    ws.onopen = () => {
+      if (mp.ws !== ws || mp.connGen !== gen) return;
+      const p = this._mpPresencePayload();
+      this._mpWsSend({ t: 'hello', pid: mp.social.pid, name: this._mpName(),
+        room: this._mpCfg().room, level: p.lv, appearance: p.ap,
+        rod: p.rod, boat: p.bt, sessionId: mp.sessionId,
+        x: p.x, y: p.y, vx: p.vx, vy: p.vy, dir: p.d, state: p.s,
+        vertigo: p.v, inBoat: p.ib, angle: p.ang, boatSpeed: p.bs,
+        lastRod: p.lrod, rodState: p.rs, bobber: p.bob, moving: p.mv,
+        diving: p.dv, teleport: p.tp, suit: p.suit, mask: p.mask, tank: p.tank });
+    };
+    ws.onmessage = (e) => {
+      if (mp.ws !== ws || mp.connGen !== gen) return;
+      if (typeof e.data !== 'string' || e.data.length > 65536) return;
+      let msg; try { msg = JSON.parse(e.data); } catch { return; }
+      if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') return;
+      this._mpOnServerMessage(msg);
+    };
+    ws.onerror = () => {};
+    ws.onclose = () => {
+      if (mp.ws !== ws || mp.connGen !== gen) return;
+      mp.ws = null;
+      const wasOn = mp.status === 'on';
+      if (mp.sessionBlocked) { // identidade assumida: não reconecta brigando
+        mp.status = 'error'; mp.retryAt = Infinity; this._mpSyncUi(true); return;
+      }
+      // servidor indisponível: estado honesto, nunca simula conexão
+      mp.status = this._mpCfg().enabled ? 'reconnecting' : 'off';
+      mp.retryAt = Date.now() + mp.retryDelay + Math.random() * 800;
+      mp.retryDelay = Math.min(30000, Math.max(1500, mp.retryDelay * 1.7));
+      if (wasOn) this._mpSysMsg('🌐 Conexão com o servidor caiu. O jogo solo continua normal; tentando reconectar…');
+      this._mpSyncUi(true);
+    };
+    this._mpSyncUi(true);
+  }
+  _mpServerPlayerToMsg(pl) {
+    // normaliza o jogador do servidor p/ o mesmo formato da presença
+    return {
+      pid: pl.pid, n: pl.name, lv: pl.level, x: pl.x, y: pl.y, vx: pl.vx, vy: pl.vy,
+      d: pl.dir, s: pl.state, v: pl.vertigo, ib: pl.inBoat, bt: pl.boat,
+      ang: pl.angle, bs: pl.boatSpeed, rod: pl.rod, lrod: pl.lastRod,
+      rs: pl.rodState, bob: pl.bobber, mv: pl.moving, dv: pl.diving,
+      tp: pl.teleport, suit: pl.suit, mask: pl.mask, tank: pl.tank,
+      ap: pl.appearance, seq: pl.seq, ja: pl.joinedAt, cid: pl.cid || '',
+      stale: pl.stale === true, hasState: pl.hasState,
+      presence: pl.presence, graceUntil: pl.graceUntil
+    };
+  }
+  _mpOnServerMessage(msg) {
+    const mp = this._mp;
+    if (msg.t === 'welcome') {
+      mp.status = 'on';
+      mp.retryDelay = 1500;
+      if (!mp.joinedAt) mp.joinedAt = Date.now();
+      const newWorldId = String(msg.worldId || '').slice(0, 40);
+      const worldChanged = Boolean(mp.worldId && newWorldId && mp.worldId !== newWorldId);
+      mp.worldId = newWorldId;
+      mp.serverRev = Number(msg.rev) || 0;
+      if (worldChanged) { // sala recriada no servidor: meta/mundo são os dele, exatos
+        mp.roomCatches = 0; mp.participation.clear(); mp.goalDone = false; mp.lastServerTod = null;
+      }
+      // snapshot consistente: sala atual do servidor substitui a lista
+      const seen = new Set();
+      for (const pl of (Array.isArray(msg.players) ? msg.players : [])) {
+        if (!pl || pl.pid === mp.social.pid || pl.hasState === false) continue;
+        const id = String(pl.sessionId || pl.pid || '').slice(0, 40);
+        if (!id) continue;
+        seen.add(id);
+        this._mpUpsertRemote(id, this._mpServerPlayerToMsg(pl), false, true);
+      }
+      for (const id of [...mp.remotes.keys()]) if (!seen.has(id)) this._mpRemoveRemote(id, false);
+      if (msg.world) this._mpAdoptWorldState(Object.assign({ rev: msg.rev, exact: true }, msg.world), '__server__');
+      if (msg.goal) this._mpAdoptGoalState({ catches: msg.goal.catches, parts: msg.goal.parts || [], page: msg.goal.page, pages: msg.goal.pages }, '__server__', worldChanged);
+      mp.lastPubKey = '';
+      this._mpPublishPresence(true);
+      this._mpSysMsg(`🌐 Online no servidor, sala "${this._mpCfg().room}". Mundo compartilhado sincronizado pelo servidor.`);
+      this._mpRenderPanel(); this._mpSyncUi(true);
+    } else if (msg.t === 'player-join' && msg.player) {
+      const pl = msg.player;
+      if (pl.pid === mp.social.pid || pl.hasState === false) return; // nasce no 1º state
+      this._mpUpsertRemote(String(pl.sessionId || pl.pid || '').slice(0, 40),
+        this._mpServerPlayerToMsg(pl), true);
+      this._mpPublishPresence(true);
+    } else if (msg.t === 'player-state' && msg.player) {
+      const pl = msg.player;
+      if (pl.pid === mp.social.pid) return;
+      this._mpUpsertRemote(String(pl.sessionId || pl.pid || '').slice(0, 40),
+        this._mpServerPlayerToMsg(pl), false);
+    } else if (msg.t === 'player-leave') {
+      for (const [id, r] of [...mp.remotes]) {
+        if (r.pid === msg.pid || id === msg.sessionId) this._mpRemoveRemote(id, true);
+      }
+    } else if (msg.t === 'world') {
+      this._mpAdoptWorldState(msg, '__server__');
+      if (msg.goal) this._mpAdoptGoalState({ catches: msg.goal.catches, parts: msg.goal.parts || [], page: msg.goal.page, pages: msg.goal.pages }, '__server__');
+    } else if (msg.t === 'chat') {
+      if (msg.from === mp.social.pid) return;
+      const text = String(msg.text || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120);
+      if (!text) return;
+      if (typeof msg.mid === 'string' && msg.mid) {
+        if (mp.seenChat.has(msg.mid)) return;
+        mp.seenChat.add(msg.mid); this._mpTrimSeen(mp.seenChat, 300);
+      }
+      this._mpPushChat(this._mpClean(msg.name, 'Pescador'), text, false);
+      for (const r of mp.remotes.values()) {
+        if (r.pid === msg.from) { r.bubble = text; r.bubbleUntil = Date.now() + 4000; r.lastSeen = Date.now(); }
+      }
+    } else if (msg.t === 'event') {
+      if (msg.kind === 'goal-state' && msg.goal) {
+        this._mpAdoptGoalState({ catches: msg.goal.catches, parts: msg.goal.parts || [], page: msg.goal.page, pages: msg.goal.pages }, '__server__');
+        return;
+      }
+      if (msg.from === mp.social.pid) return;
+      const { kind, from, ...rest } = msg;
+      const fromRemote = [...mp.remotes.values()].find(r => r.pid === from);
+      this._mpOnEvent(Object.assign({}, rest, {
+        t: kind, id: fromRemote ? fromRemote.id : String(from || ''),
+        pid: from, n: msg.name || (fromRemote ? fromRemote.name : 'Pescador'),
+        room: this._mpCfg().room
+      }));
+    } else if (msg.t === 'error') {
+      mp.pendingTotem = false; // pedido recusado não consome o totem
+      const code = String(msg.code || '');
+      const detail = this._mpClean(msg.message, 'erro de conexão', 160);
+      if (code === 'session-in-use' || code === 'session-replaced') {
+        // outra aba/aparelho assumiu esta identidade: parar de reconectar
+        // brigando (senão oscila para sempre) e avisar com clareza.
+        mp.sessionBlocked = true;
+        mp.status = 'error';
+        mp.retryAt = Infinity;
+        const txt = code === 'session-in-use'
+          ? '🌐 Esta identidade já está conectada em outra aba/aparelho. Feche a outra conexão e ligue o online de novo aqui.'
+          : '🌐 Sua sessão foi assumida por uma nova conexão (outra aba/aparelho). O online parou aqui para não brigar pela identidade.';
+        this._mpSysMsg(txt);
+        this.notify(txt, true);
+      } else if (code === 'test-event-disabled') {
+        this._mpSysMsg('🌀 Teste desativado neste servidor: conectado, o redemoinho é criado pelo servidor no horário dele.');
+        this.notify('🌀 Teste desativado no servidor — o redemoinho vem no horário do servidor.', true);
+      } else if (code === 'whirlpool-active') {
+        this.notify('🌀 Já há um redemoinho ativo nesta sala.', true);
+      } else if (code === 'event-active') {
+        this.notify('🌊 Já há um evento oceânico ativo nesta sala.', true);
+      } else if (code === 'player-unavailable' || code === 'player-not-found') {
+        // troca não fica travada esperando quem está reconectando
+        if (mp.trade) mp.trade = null;
+        this._mpSysMsg('🔄 Troca cancelada: o outro jogador está reconectando. Tente de novo quando ele voltar.');
+        this.notify('🔄 Outro jogador reconectando — troca cancelada, tente de novo já já.', true);
+        this._mpRenderPanel();
+      } else if (code === 'server-authoritative') {
+        this._mpSysMsg('🖥️ O servidor é a autoridade do mundo desta sala.');
+      } else {
+        this._mpSysMsg(`⚠️ Servidor: ${detail}`);
+      }
+      this._mpSyncUi(true);
+    }
+    // pong: nada a fazer (latência pode ser medida depois)
+  }
+
   _mpDisconnect(sendBye) {
     const mp = this._mp;
     mp.connGen++; // invalida callbacks da conexão que está saindo
+    if (mp.ws) {
+      const ws = mp.ws; mp.ws = null;
+      try { if (sendBye && ws.readyState === 1) ws.send(JSON.stringify({ t: 'leave' })); } catch {}
+      try { ws.onclose = null; ws.onmessage = null; ws.onerror = null; ws.close(); } catch {}
+    }
     if (mp.client) {
       const topics = this._mpTopics();
       if (sendBye && mp.status === 'on') {
-        try { mp.client.publish(topics.presence, JSON.stringify({ t: 'bye', id: mp.sessionId, room: this._mpCfg().room })); } catch {}
+        try { mp.client.publish(topics.presence, JSON.stringify({ t: 'bye', id: mp.sessionId, cid: mp.connId || '', room: this._mpCfg().room })); } catch {}
       }
       // v15.9.1: cancela as inscrições da sala atual antes de fechar
       try { mp.client.unsubscribe(topics.presence); mp.client.unsubscribe(topics.chat); mp.client.unsubscribe(topics.events); } catch {}
@@ -20279,6 +20597,7 @@ class OceanOdysseyGame {
     this._mpSyncUi(true);
   }
 
+  _mpMarkTeleport() { if (this._mp) this._mp.pendingTeleport = true; }
   _mpPresencePayload() {
     const ca = this.state.customAppearance || {};
     const inBoat = Boolean(this.boat.inBoat) && !this.inVertigo;
@@ -20299,16 +20618,62 @@ class OceanOdysseyGame {
       }
     }
     this._mp.lastPos = { x: pos.x, y: pos.y }; this._mp.lastPosAt = nowV;
+    const f = this.fishing || {};
+    const fx = this._fishFx || {};
+    const castFlying = f.state === 'waiting' && fx.castT < 1 && !fx.castLanded;
+    const rodState = !this.state.equippedRod ? 'stowed'
+      : (f.state === 'charging' || castFlying) ? 'casting'
+      : f.state === 'waiting' ? 'waiting'
+      : f.state === 'bite' ? 'bite'
+      : (f.state && f.state !== 'idle') ? 'reeling' : 'idle';
+    // v15.10.1: boia SEMPRE [x, y] (formato canônico). Na preparação
+    // (charging) não há boia; no voo do arremesso vai a posição real do voo.
+    let bob = null;
+    if ((rodState === 'waiting' || rodState === 'bite' || rodState === 'reeling' || castFlying)
+        && Number.isFinite(f.bobberX) && Number.isFinite(f.bobberY)) {
+      let bx = f.bobberX, by = f.bobberY;
+      if (castFlying) {
+        const t = Math.max(0, Math.min(1, fx.castT || 0));
+        const ease = 1 - Math.pow(1 - t, 2);
+        bx = fx.castFromX + (f.bobberX - fx.castFromX) * ease;
+        by = fx.castFromY + (f.bobberY - fx.castFromY) * ease - Math.sin(t * Math.PI) * 16;
+      }
+      bob = [Math.round(bx), Math.round(by)];
+    }
+    // teleporte: sinalizado explicitamente (viagem rápida/Vertigo/
+    // renascimento) ou salto grande desde a última posição ENVIADA.
+    // Construir o payload não consome o sinal — só o envio consome.
+    const jump = this._mp.lastSentPos
+      ? Math.hypot(pos.x - this._mp.lastSentPos.x, pos.y - this._mp.lastSentPos.y) : 0;
+    const teleport = (this._mp.pendingTeleport || jump > 700) ? 1 : 0;
+    // direção no barco = rumo cardinal da proa (igual ao desenho local)
+    let dir = this.player.dir || 'down';
+    if (inBoat) {
+      const hx = Math.cos(this.boat.angle || 0), hy = Math.sin(this.boat.angle || 0);
+      dir = Math.abs(hx) >= Math.abs(hy) ? (hx >= 0 ? 'right' : 'left') : (hy >= 0 ? 'down' : 'up');
+    }
     return {
       t: 'p', id: this._mp.sessionId, pid: this._mp.social.pid, n: this._mpName(),
+      cid: this._mp.connId || '',
       room: this._mpCfg().room,
       seq: ++this._mp.seq, ja: this._mp.joinedAt || Date.now(),
       lv: Math.max(1, Math.min(100, Math.floor(this.state.level) || 1)),
       x: Math.round(pos.x), y: Math.round(pos.y),
-      vx: Math.round(this._mp.vel.x), vy: Math.round(this._mp.vel.y),
-      d: this.player.dir || 'down', s: st, v: this.inVertigo ? 1 : 0,
-      ib: inBoat ? 1 : 0, bt: inBoat ? String(this.state.equippedBoat || 'jangada').slice(0, 24) : '',
+      vx: teleport ? 0 : Math.round(this._mp.vel.x),
+      vy: teleport ? 0 : Math.round(this._mp.vel.y),
+      d: dir, s: st, v: this.inVertigo ? 1 : 0,
+      ib: inBoat ? 1 : 0, bt: String(this.state.equippedBoat || 'jangada').slice(0, 24),
       ang: inBoat ? Math.round((this.boat.angle || 0) * 100) / 100 : 0,
+      bs: inBoat ? Math.round(this.boat.speed || 0) : 0,
+      rod: String(this.state.equippedRod || '').slice(0, 32),
+      lrod: String(this.state.lastRod || '').slice(0, 32),
+      rs: rodState,
+      bob,
+      mv: (!teleport && (this.player.isMoving || Math.abs(this._mp.vel.x) + Math.abs(this._mp.vel.y) > 12)) ? 1 : 0,
+      dv: this.player.isDiving ? 1 : 0,
+      tp: teleport,
+      suit: (typeof this._equippedSuit === 'function') ? this._equippedSuit() : '',
+      mask: this.state.diveGear?.mask || 1, tank: this.state.diveGear?.tank || 1,
       ap: {
         o: /^#[0-9a-fA-F]{6}$/.test(this.state.outfitColor || '') ? this.state.outfitColor : '#0284c7',
         sk: ca.skin || 'clara', ha: ca.hair || 'explorador',
@@ -20319,24 +20684,47 @@ class OceanOdysseyGame {
 
   _mpPublishPresence(force) {
     const mp = this._mp;
-    if (!mp.client || mp.status !== 'on') return;
+    if (mp.status !== 'on' || (!mp.client && !mp.ws)) return;
     const now = Date.now();
-    // v15.9.0 SEM DELAY: em movimento publica a cada 100ms (10x/s);
-    // mudança de direção/estado vai na hora; parado, heartbeat a cada 2s.
-    if (!force && now - mp.lastPubAt < 100) return;
+    if (!force && now - mp.lastPubAt < 30) return; // teto duro anti-flood
     const payload = this._mpPresencePayload();
-    const key = [payload.x, payload.y, payload.d, payload.s, payload.v, payload.ang, payload.n].join('|');
-    const stateKey = [payload.d, payload.s, payload.v].join('|');
-    const moved = key !== mp.lastPubKey;
-    if (!force && !moved && now - mp.lastPubAt < 2000) return;
-    if (!force && moved && stateKey === mp.lastStateKey && now - mp.lastPubAt < 100) return;
-    mp.lastPubKey = key;
-    mp.lastStateKey = stateKey;
+    // v15.10.1: QUALQUER campo visível entra na chave — equipamento, vara
+    // guardada, traje, máscara, cilindro, aparência, nível, boia, mergulho,
+    // embarque e teleporte publicam NA HORA, mesmo parado.
+    const equipKey = [payload.n, payload.lv, payload.d, payload.s, payload.v,
+      payload.ib, payload.bt, payload.rod, payload.lrod, payload.rs,
+      payload.bob ? payload.bob.join(',') : '', payload.mv, payload.dv,
+      payload.tp, payload.suit, payload.mask, payload.tank,
+      payload.ap.o, payload.ap.sk, payload.ap.ha, payload.ap.ht, payload.ap.hs].join('|');
+    const posKey = [payload.x, payload.y, payload.ang, payload.bs].join('|');
+    const equipChanged = equipKey !== mp.lastEquipKey;
+    const moved = posKey !== mp.lastPubKey;
+    if (!force && !equipChanged) {
+      if (moved && now - mp.lastPubAt < 100) return; // movimento: 10x/s
+      if (!moved && now - mp.lastPubAt < 1000) return; // parado: heartbeat 1s
+    }
+    let sent = false;
+    if (mp.mode === 'server') {
+      sent = this._mpWsSend({ t: 'state', seq: payload.seq, x: payload.x, y: payload.y,
+        vx: payload.vx, vy: payload.vy, dir: payload.d, state: payload.s,
+        vertigo: payload.v, inBoat: payload.ib, boat: payload.bt, angle: payload.ang,
+        boatSpeed: payload.bs, rod: payload.rod, lastRod: payload.lrod, rodState: payload.rs,
+        bobber: payload.bob, moving: payload.mv, diving: payload.dv, teleport: payload.tp,
+        suit: payload.suit, mask: payload.mask, tank: payload.tank,
+        appearance: payload.ap, level: payload.lv, name: payload.n });
+    } else if (mp.client) {
+      sent = mp.client.publish(this._mpTopics().presence, JSON.stringify(payload));
+    }
+    if (!sent) return; // não enviou: chaves/teleporte continuam pendentes
+    mp.lastEquipKey = equipKey;
+    mp.lastPubKey = posKey;
     mp.lastPubAt = now;
-    mp.client.publish(this._mpTopics().presence, JSON.stringify(payload));
+    mp.lastSentPos = { x: payload.x, y: payload.y };
+    if (payload.tp) mp.pendingTeleport = false;
   }
   _mpPublishSocial(force) {
     const mp = this._mp;
+    if (mp.mode === 'server') return; // sem tópico social: presença da sala é a fonte
     if (!mp.client || mp.status !== 'on') return;
     const now = Date.now();
     if (!force && now - mp.lastSocialPubAt < 10000) return;
@@ -20349,11 +20737,19 @@ class OceanOdysseyGame {
   }
   _mpPublishEvent(obj) {
     const mp = this._mp;
-    if (!mp.client || mp.status !== 'on') return false;
+    if (mp.status !== 'on' || (!mp.client && !mp.ws)) return false;
+    // v15.10.1: mundo/meta/fechar sala são do servidor — cliente nunca envia
+    if (mp.mode === 'server' && ['world-state', 'goal-state', 'room-close'].includes(obj.t)) return false;
     const eid = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
-    const ok = mp.client.publish(this._mpTopics().events, JSON.stringify(
-      Object.assign({ id: mp.sessionId, pid: mp.social.pid, n: this._mpName(),
-                      room: this._mpCfg().room, ts: Date.now(), eid }, obj)));
+    let ok = false;
+    if (mp.mode === 'server') {
+      const { t: kind, ...rest } = obj;
+      ok = this._mpWsSend(Object.assign({ t: 'event', kind, eid, ts: Date.now() }, rest));
+    } else if (mp.client) {
+      ok = mp.client.publish(this._mpTopics().events, JSON.stringify(
+        Object.assign({ id: mp.sessionId, pid: mp.social.pid, n: this._mpName(),
+                        room: this._mpCfg().room, ts: Date.now(), eid }, obj)));
+    }
     if (ok) { mp.seenEvents.add(eid); this._mpTrimSeen(mp.seenEvents, 600); }
     return ok;
   }
@@ -20362,11 +20758,29 @@ class OceanOdysseyGame {
   // central: a liderança é determinística (quem entrou primeiro) e os
   // demais adotam o estado publicado pelo líder, sem gerar o próprio.
   _mpOnline() { return Boolean(this._mp && this._mp.status === 'on'); }
-  _mpIsLeader() { return this._mpOnline() && this._mpLeaderId() === this._mp.sessionId; }
+  _mpIsLeader() {
+    if (this._mp.mode === 'server') return false; // autoridade é o backend, nunca um cliente
+    return this._mpOnline() && this._mpLeaderId() === this._mp.sessionId;
+  }
   _mpWorldAuthority() {
-    // Durante a janela inicial de sincronização ninguém gera mundo novo:
-    // quem entra adota o do líder; quem está sozinho assume logo depois.
+    // Modo servidor: NUNCA um cliente gera o mundo. Modo broker: líder,
+    // após a janela inicial de sincronização.
+    if (this._mp.mode === 'server') return false;
     return this._mpIsLeader() && Date.now() >= (this._mp.worldSyncUntil || 0);
+  }
+  _mpWorldFollower() {
+    // v15.10.1: quem segue o mundo de outra autoridade não gera clima,
+    // Aurora, evento, redemoinho nem dia local — só interpola o relógio.
+    // Servidor: conectado, ou reconectando depois de já ter recebido o
+    // mundo (queda breve não vira mundo local divergente). Nunca conectou
+    // = solo normal, e a entrada tardia aplica o estado exato do servidor.
+    const mp = this._mp;
+    if (!mp) return false;
+    if (mp.mode === 'server') {
+      return mp.status === 'on' ||
+        ((mp.status === 'reconnecting' || mp.status === 'connecting') && Boolean(mp.worldId));
+    }
+    return this._mpOnline() && !this._mpWorldAuthority();
   }
   _mpSendWorldState(force) {
     const mp = this._mp;
@@ -20380,6 +20794,8 @@ class OceanOdysseyGame {
       tod: Math.round(this.timeOfDay * 1000) / 1000,
       weather: this.weather,
       aurora: this.auroraActive ? 1 : 0,
+      whirl: this.whirlpool.active ? { x: Math.round(this.whirlpool.x), y: Math.round(this.whirlpool.y),
+        endsAt: now + Math.round(this.whirlpool.timer * 1000) } : null,
       ev: ev ? {
         wid: ev.wid || (ev.wid = 'w' + now.toString(36) + Math.random().toString(36).slice(2, 8)),
         defId: ev.def.id, x: Math.round(ev.x), y: Math.round(ev.y),
@@ -20391,20 +20807,34 @@ class OceanOdysseyGame {
   }
   _mpAdoptWorldState(msg, fromId) {
     const mp = this._mp;
+    const fromServer = fromId === '__server__';
     if (fromId === mp.sessionId) return;
-    // Só o líder manda no mundo; na janela inicial aceita de quem entrou
-    // antes de mim (a lista de remotos ainda pode estar incompleta).
+    if (mp.mode === 'server' && !fromServer) return; // autoridade única: backend
+    if (mp.mode !== 'server' && fromServer) return;
+    if (fromServer && Number.isFinite(Number(msg.rev))) {
+      if (!msg.exact && Number(msg.rev) < (mp.serverRev || 0)) return; // revisão velha não sobrescreve
+      mp.serverRev = Number(msg.rev);
+    }
     const sender = mp.remotes.get(fromId);
     const inWindow = Date.now() < (mp.worldSyncUntil || 0);
     const senderOlder = sender && (sender.joinedAt || Infinity) < (mp.joinedAt || Infinity);
-    if (fromId !== this._mpLeaderId() && !(inWindow && senderOlder)) return;
-    if (this._mpIsLeader() && !inWindow) return; // eu sou a fonte
-    // hora do dia + clima + Aurora do líder (mundo único)
+    if (!fromServer && fromId !== this._mpLeaderId() && !(inWindow && senderOlder)) return;
+    if (!fromServer && this._mpIsLeader() && !inWindow) return; // eu sou a fonte (broker)
+    // hora do dia + clima + Aurora da autoridade (mundo único)
     const tod = Number(msg.tod);
     if (Number.isFinite(tod) && tod >= 0 && tod < 24) {
+      // dia: vem da autoridade se ela enviar; senão, só a virada OBSERVADA
+      // no relógio dela conta (uma vez) — a interpolação local nunca conta.
+      const srvDay = Number(msg.day !== undefined ? msg.day : msg.dayCount);
+      if (fromServer && Number.isFinite(srvDay) && srvDay >= 1) {
+        this.dayCount = Math.floor(srvDay);
+      } else if (mp.lastServerTod !== null && mp.lastServerTod > 18 && tod < 6) {
+        this.dayCount++;
+      }
+      mp.lastServerTod = tod;
       let diff = Math.abs(tod - this.timeOfDay);
       if (diff > 12) diff = 24 - diff;
-      if (diff > 0.02) this.timeOfDay = tod;
+      if (msg.exact || diff > 0.02) this.timeOfDay = tod;
     }
     const weathers = ['Ensolarado', 'Nublado', 'Chuvoso', 'Tempestade', 'Neblina', 'Ventania', 'Nevasca'];
     if (weathers.includes(msg.weather) && msg.weather !== this.weather) {
@@ -20413,19 +20843,59 @@ class OceanOdysseyGame {
       this._lightningNext = null;
       this.weather = msg.weather;
     }
-    this.weatherTimer = Math.max(this.weatherTimer || 0, 60); // quem manda é o líder
-    if (msg.aurora === 1 && !this.auroraActive && this._isNight()) this._startAurora('natural');
-    else if (msg.aurora === 0 && this.auroraActive) this._endAurora();
+    this.weatherTimer = Math.max(this.weatherTimer || 0, 60); // quem manda é a autoridade
+    // v15.10.1: servidor manda aurora booleana, broker manda 1/0 — os dois valem
+    const auroraOn = msg.aurora === 1 || msg.aurora === true;
+    const auroraOff = msg.aurora === 0 || msg.aurora === false;
+    if (auroraOn && !this.auroraActive && (fromServer || this._isNight())) {
+      this._startAurora(mp.pendingTotem ? 'totem' : 'natural');
+      if (mp.pendingTotem) { // servidor confirmou: consome o totem uma vez
+        mp.pendingTotem = false;
+        if ((this.state.auroraTotems || 0) > 0) this.state.auroraTotems--;
+        this.requestSave('aurora_totem_server', false);
+      }
+    } else if (auroraOff && this.auroraActive) this._endAurora();
+    // redemoinho de Vertigo compartilhado (mesmo lugar/tempo p/ sala)
+    const whirl = msg.whirlpool !== undefined ? msg.whirlpool : msg.whirl;
+    const whirlActive = Boolean(whirl) && whirl.active !== false && Number.isFinite(Number(whirl.x));
+    if (whirlActive) {
+      const wEnds = Number(whirl.endsAt);
+      const wTimer = Number.isFinite(wEnds) ? (wEnds - Date.now()) / 1000 : Number(whirl.timer);
+      if (Number.isFinite(wTimer) && wTimer > 0 && wTimer <= 200) {
+        const wasActive = this.whirlpool.active;
+        const movedWhirl = wasActive && Math.hypot(this.whirlpool.x - Number(whirl.x), this.whirlpool.y - Number(whirl.y)) > 1;
+        this.whirlpool.active = true;
+        this.whirlpool.x = Number(whirl.x); this.whirlpool.y = Number(whirl.y);
+        this.whirlpool.radius = Number(whirl.radius) || 78;
+        this.whirlpool.timer = wTimer;
+        if ((!wasActive || movedWhirl) && !this.inVertigo && !msg.exact) {
+          this.notify('🌀 Um redemoinho estranho se formou.', true, true);
+          this.notify(`📍 Coordenadas: (${Math.round(this.whirlpool.x)}, ${Math.round(this.whirlpool.y)}) • Recomendado: equipamento de mergulho adequado.`, false, true);
+        }
+        this._updateHUD();
+      } else if (this.whirlpool.active) {
+        this.whirlpool.active = false; this.whirlpool.timer = 0; this._updateHUD();
+      }
+    } else if ((whirl === null || (whirl && whirl.active === false)) && (fromServer || this._mpOnline())) {
+      // v15.10.1: servidor manda {active:false,...}, broker manda null —
+      // os dois encerram o redemoinho local (antes o objeto nunca limpava)
+      if (this.whirlpool.active) {
+        this.whirlpool.active = false; this.whirlpool.timer = 0;
+        if (!msg.exact) this.notify('🌀 O redemoinho estranho se dissipou nas profundezas.', false, true);
+      }
+      const wNext = Number((whirl && whirl.nextAt) || msg.whirlpoolNextAt);
+      this.whirlpool.cooldown = Number.isFinite(wNext) && wNext > Date.now()
+        ? Math.ceil((wNext - Date.now()) / 1000) : 300;
+      this._updateHUD();
+    }
     // evento oceânico do líder (mesmo tipo/lugar/tempo p/ todos)
     const ev = msg.ev;
     if (!ev) {
-      if (this.oceanEvent && this.oceanEvent.shared) {
+      if (this.oceanEvent && (fromServer || this.oceanEvent.shared || inWindow)) {
         const def = this.oceanEvent.def;
-        this.oceanEvent = null;
-        this.notify(`${def.icon} ${def.name} terminou.`, false);
-        this._updateHUD();
-      } else if (this.oceanEvent && inWindow) {
-        this.oceanEvent = null; // meu evento local divergente sai de cena
+        const wasShared = this.oceanEvent.shared;
+        this.oceanEvent = null; // autoridade sem evento = sem evento p/ mim
+        if (wasShared && !msg.exact) this.notify(`${def.icon} ${def.name} terminou.`, false);
         this._updateHUD();
       }
       return;
@@ -20460,6 +20930,7 @@ class OceanOdysseyGame {
   // participantes (janela de sincronização ou resposta do líder).
   _mpSendGoalState() {
     const mp = this._mp;
+    if (mp.mode === 'server') return; // meta é do servidor
     const now = Date.now();
     if (now - mp.lastGoalStateAt < 1000) return;
     if (!mp.roomCatches && !mp.participation.size) return;
@@ -20506,14 +20977,15 @@ class OceanOdysseyGame {
     }
     return { catches, parts };
   }
-  _mpAdoptGoalState(msg, fromId) {
+  _mpAdoptGoalState(msg, fromId, exact) {
     const mp = this._mp;
     const snap = this._mpValidGoalSnapshot(msg);
     if (!snap) return;
-    if (snap.catches < mp.roomCatches) return; // entrar/sincronizar nunca reduz a meta
+    if (!exact && snap.catches < mp.roomCatches) return; // sincronizar nunca reduz (exceto mundo novo exato)
     const inWindow = Date.now() < mp.goalSyncUntil;
-    if (!inWindow && fromId !== this._mpLeaderId()) return; // só janela inicial ou líder
-    mp.roomCatches = Math.max(mp.roomCatches, snap.catches);
+    if (fromId !== '__server__' && !inWindow && fromId !== this._mpLeaderId()) return;
+    if (exact) { mp.participation.clear(); mp.goalDone = false; }
+    mp.roomCatches = exact ? snap.catches : Math.max(mp.roomCatches, snap.catches);
     for (const e of snap.parts) {
       const cur = mp.participation.get(e.pid);
       if (cur) { if (e.count > cur.count) mp.participation.set(e.pid, { name: e.name, count: e.count }); }
@@ -20522,6 +20994,185 @@ class OceanOdysseyGame {
     if (mp.roomCatches < mp.roomGoal) mp.goalDone = false;
     this._mpCheckRoomGoal();
     this._mpRenderPanel(); this._mpSyncUi(true);
+  }
+
+
+  // v15.10.0: entrada/atualização idempotente de jogador remoto.
+  // - mesma identidade nunca duplica (pid manda; sessão antiga é substituída)
+  // - retorno dentro da tolerância não anuncia entrada de novo
+  // - buffer de snapshots p/ interpolação temporal (~120ms)
+  _mpUpsertRemote(id, msg, announce, force) {
+    const mp = this._mp;
+    if (!id || id === mp.sessionId) return null;
+    if (msg.hasState === false || msg.x === null || msg.y === null) return null;
+    const clamp = (v, lim) => { const n = Number(v); return Number.isFinite(n) ? Math.max(-lim, Math.min(lim, n)) : 0; };
+    if (!Number.isFinite(Number(msg.x)) || !Number.isFinite(Number(msg.y))) return null;
+    const x = clamp(msg.x, WORLD_HALF + 200), y = clamp(msg.y, WORLD_HALF + 200);
+    const seq = Math.floor(Number(msg.seq)) || 0;
+    const pid = String(msg.pid || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 24);
+    if (pid && pid === mp.social.pid) return null; // outra aba minha
+    let r = mp.remotes.get(id);
+    if (!r && pid) {
+      for (const [oid, orr] of mp.remotes) {
+        if (orr.pid === pid) { r = orr; mp.remotes.delete(oid); r.id = id; mp.remotes.set(id, r); break; }
+      }
+    }
+    if (!force && r && seq && r.seq && seq <= r.seq && r.cid === (msg.cid || r.cid)) return r; // velha/fora de ordem
+    const now = Date.now();
+    const isNew = !r;
+    if (isNew) {
+      r = { id, rx: x, ry: y, walkPhase: 0, bubble: '', bubbleUntil: 0, seq: 0, snaps: [],
+            angle: 0, angleTarget: 0, boatSpeed: 0, boatSpeedTarget: 0, bobber: null, bobberRx: null, bobberRy: null };
+      mp.remotes.set(id, r);
+      const recent = pid && mp.recentGone.get(pid);
+      if (announce !== false && !(recent && now - recent < 30000)) {
+        this._mpSysMsg(`🌊 ${this._mpClean(msg.n || msg.name, 'Pescador')} entrou na sala.`);
+      }
+      if (mp.mode === 'broker') {
+        this._mpPublishPresence(true);
+        this._mpSendGoalState();
+        this._mpSendWorldState(true);
+      }
+      this._mpRenderPanel();
+    }
+    r.seq = seq || r.seq;
+    r.pid = pid || r.pid;
+    r.cid = String(msg.cid || r.cid || '').slice(0, 24);
+    r.byeAt = 0; // presença viva cancela saída pendente
+    r.presence = msg.presence === 'reconnecting' ? 'reconnecting' : 'online';
+    r.graceUntil = Number.isFinite(Number(msg.graceUntil)) ? Number(msg.graceUntil) : null;
+    r.serverStale = msg.stale === true || r.presence === 'reconnecting';
+    r.tx = x; r.ty = y;
+    r.vx = (msg.vx === undefined || msg.vx === null) ? 0 : clamp(msg.vx, 900);
+    r.vy = (msg.vy === undefined || msg.vy === null) ? 0 : clamp(msg.vy, 900);
+    r.joinedAt = clamp(msg.ja, 9999999999999) || r.joinedAt || now;
+    // v15.10.1: campo AUSENTE preserva o valor conhecido — snapshot parcial
+    // (ex.: servidor antigo sem moving/diving/suit/mask/tank/lastRod/
+    // boatSpeed) nunca vira equipamento/animação errada. Campo presente
+    // (inclusive ''/0/null quando é o significado) sempre manda.
+    const has = (k) => msg[k] !== undefined;
+    if (has('n') || has('name')) r.name = this._mpClean(msg.n || msg.name, r.name || 'Pescador');
+    else if (!r.name) r.name = 'Pescador';
+    if (has('lv') || has('level')) {
+      const lv = Math.floor(Number(msg.lv !== undefined ? msg.lv : msg.level));
+      if (Number.isFinite(lv) && lv >= 1) r.level = Math.min(100, lv);
+    }
+    if (!r.level) r.level = 1;
+    const dirIn = msg.d !== undefined ? msg.d : msg.dir;
+    if (['up', 'down', 'left', 'right'].includes(dirIn)) r.dir = dirIn;
+    else if (!r.dir) r.dir = 'down';
+    const stateIn = msg.s !== undefined ? msg.s : msg.state;
+    if (['pe', 'barco', 'nadando', 'pescando'].includes(stateIn)) r.state = stateIn;
+    else if (!r.state) r.state = 'pe';
+    const ibIn = msg.ib !== undefined ? msg.ib : msg.inBoat;
+    if (ibIn !== undefined) {
+      const inBoat = ibIn === 1 || ibIn === true;
+      if (inBoat) r.state = 'barco';
+      else if (r.state === 'barco') r.state = 'pe'; // um vê dentro = todos veem dentro
+    }
+    const boatIn = msg.bt !== undefined ? msg.bt : msg.boat;
+    if (typeof boatIn === 'string' && BOATS_DATA.some(b => b.id === boatIn)) r.boatId = boatIn;
+    else if (!r.boatId) r.boatId = 'jangada';
+    const vertIn = msg.v !== undefined ? msg.v : msg.vertigo;
+    if (vertIn !== undefined) r.vertigo = vertIn === 1 || vertIn === true;
+    else if (r.vertigo === undefined) r.vertigo = false;
+    const angIn = msg.ang !== undefined ? msg.ang : msg.angle;
+    if (angIn !== undefined && angIn !== null && Number.isFinite(Number(angIn))) {
+      r.angleTarget = clamp(angIn, 7);
+      if (isNew || force) r.angle = r.angleTarget;
+    }
+    const bsIn = msg.bs !== undefined ? msg.bs : msg.boatSpeed;
+    if (bsIn !== undefined && bsIn !== null && Number.isFinite(Number(bsIn))) {
+      r.boatSpeedTarget = clamp(bsIn, 600);
+      if (isNew || force) r.boatSpeed = r.boatSpeedTarget;
+    }
+    if (typeof msg.rod === 'string') {
+      r.rodId = RODS_DATA.some(rd => rd.id === msg.rod) ? msg.rod : '';
+    } else if (r.rodId === undefined) r.rodId = '';
+    const lrodIn = msg.lrod !== undefined ? msg.lrod : msg.lastRod;
+    if (typeof lrodIn === 'string') {
+      r.lastRod = RODS_DATA.some(rd => rd.id === lrodIn) ? lrodIn : '';
+    } else if (r.lastRod === undefined) r.lastRod = '';
+    const rsIn = msg.rs !== undefined ? msg.rs : msg.rodState;
+    if (['idle', 'casting', 'waiting', 'bite', 'reeling', 'stowed'].includes(rsIn)) r.rodState = rsIn;
+    else if (rsIn === '' || !r.rodState) r.rodState = r.rodId ? 'idle' : 'stowed';
+    // boia canônica [x, y]; {x, y} de servidor antigo é convertido na leitura
+    const bobIn = msg.bob !== undefined ? msg.bob : msg.bobber;
+    if (bobIn !== undefined) {
+      let bx = null, by = null;
+      if (Array.isArray(bobIn)) { bx = Number(bobIn[0]); by = Number(bobIn[1]); }
+      else if (bobIn && typeof bobIn === 'object') { bx = Number(bobIn.x); by = Number(bobIn.y); }
+      r.bobber = (Number.isFinite(bx) && Number.isFinite(by))
+        ? { x: clamp(bx, WORLD_HALF + 200), y: clamp(by, WORLD_HALF + 200) } : null;
+      if (!r.bobber) { r.bobberRx = null; r.bobberRy = null; }
+      else if (r.bobberRx === null || r.bobberRx === undefined) { r.bobberRx = r.bobber.x; r.bobberRy = r.bobber.y; }
+    }
+    const mvIn = msg.mv !== undefined ? msg.mv : msg.moving;
+    if (mvIn !== undefined) r.moving = mvIn === 1 || mvIn === true;
+    else if (r.moving === undefined) r.moving = false;
+    const dvIn = msg.dv !== undefined ? msg.dv : msg.diving;
+    if (dvIn !== undefined) r.diving = dvIn === 1 || dvIn === true;
+    else if (r.diving === undefined) r.diving = false;
+    if (typeof msg.suit === 'string') {
+      r.suit = ['cold', 'thermal', 'omni'].includes(msg.suit) ? msg.suit : '';
+    } else if (r.suit === undefined) r.suit = '';
+    if (msg.mask !== undefined && msg.mask !== null && Number.isFinite(Number(msg.mask))) {
+      r.maskLvl = Math.max(1, Math.min(5, Math.floor(Number(msg.mask)) || 1));
+    } else if (!r.maskLvl) r.maskLvl = 1;
+    if (msg.tank !== undefined && msg.tank !== null && Number.isFinite(Number(msg.tank))) {
+      r.tankLvl = Math.max(1, Math.min(5, Math.floor(Number(msg.tank)) || 1));
+    } else if (!r.tankLvl) r.tankLvl = 1;
+    const ap = (msg.ap && typeof msg.ap === 'object' && !Array.isArray(msg.ap)) ? msg.ap
+      : ((msg.appearance && typeof msg.appearance === 'object' && !Array.isArray(msg.appearance)) ? msg.appearance : null);
+    if (ap) {
+      if (/^#[0-9a-fA-F]{6}$/.test(ap.o || '')) r.outfit = ap.o;
+      if (typeof ap.sk === 'string' && ap.sk) r.skin = this._mpClean(ap.sk, r.skin || 'clara');
+      if (typeof ap.ha === 'string' && ap.ha) r.hair = this._mpClean(ap.ha, r.hair || 'explorador');
+      if (typeof ap.ht === 'string' && ap.ht) r.hat = this._mpClean(ap.ht, r.hat || 'cap');
+      if (typeof ap.hs === 'string' && ap.hs) r.hairStyle = this._mpClean(ap.hs, r.hairStyle || 'curto');
+    }
+    if (!r.outfit) r.outfit = '#0284c7';
+    if (!r.skin) r.skin = 'clara';
+    if (!r.hair) r.hair = 'explorador';
+    if (!r.hat) r.hat = 'cap';
+    if (!r.hairStyle) r.hairStyle = 'curto';
+    r.lastSeen = now;
+    // snapshot p/ interpolação; teleporte legítimo limpa o buffer
+    if (msg.tp === 1 || msg.teleport === 1 || msg.teleport === true) {
+      r.snaps = [{ t: now, x, y, vx: 0, vy: 0 }];
+      r.rx = x; r.ry = y;
+      r.angle = r.angleTarget; r.boatSpeed = r.boatSpeedTarget;
+      if (r.bobber) { r.bobberRx = r.bobber.x; r.bobberRy = r.bobber.y; }
+    } else {
+      r.snaps.push({ t: now, x, y, vx: r.vx, vy: r.vy });
+      while (r.snaps.length > 12) r.snaps.shift();
+      while (r.snaps.length > 2 && now - r.snaps[0].t > 600) r.snaps.shift();
+    }
+    // amigo online na sala (modo servidor também alimenta a aba Amigos)
+    if (r.pid && this._mpIsFriend(r.pid)) {
+      mp.friendStatus.set(r.pid, { name: r.name, level: r.level, room: this._mpCfg().room, lastSeen: now });
+    }
+    this._mpSyncUi();
+    return r;
+  }
+  // Saída com tolerância: bye de conexão antiga não remove quem reconectou;
+  // bye válido agenda remoção curta (presença nova cancela).
+  _mpRemoteBye(id, cid) {
+    const mp = this._mp;
+    const r = mp.remotes.get(String(id || ''));
+    if (!r) return;
+    if (cid && r.cid && cid !== r.cid) return; // conexão antiga: ignora
+    if (!r.byeAt) r.byeAt = Date.now();
+  }
+  _mpRemoveRemote(id, announce) {
+    const mp = this._mp;
+    const r = mp.remotes.get(id);
+    if (!r) return;
+    mp.remotes.delete(id);
+    if (r.pid) mp.recentGone.set(r.pid, Date.now());
+    if (announce !== false) this._mpSysMsg(`🌊 ${r.name || 'Um jogador'} saiu da sala.`);
+    this._mpOnRemoteGone(id);
+    this._mpRenderPanel(); this._mpSyncUi();
   }
 
   _mpClean(v, dflt, max) {
@@ -20546,61 +21197,12 @@ class OceanOdysseyGame {
     if (!this._mpValidId(msg.id)) return;
     if (msg.id === mp.sessionId) return;
     if (topic === topics.presence) {
-      if (msg.t === 'bye') {
-        const gone = mp.remotes.get(String(msg.id || ''));
-        if (gone) this._mpSysMsg(`🌊 ${gone.name} saiu da sala.`);
-        mp.remotes.delete(String(msg.id || ''));
-        this._mpOnRemoteGone(String(msg.id || ''));
-        this._mpRenderPanel(); this._mpSyncUi(); return;
-      }
+      if (msg.t === 'bye') { this._mpRemoteBye(String(msg.id || ''), String(msg.cid || '')); return; }
       if (msg.t !== 'p') return;
       const id = String(msg.id || '').slice(0, 40);
       if (!id) return;
       if (!this._mpRateOk('p:' + id, 25, 1000)) return; // anti-flood de presença
-      if (!Number.isFinite(Number(msg.x)) || !Number.isFinite(Number(msg.y))) return;
-      if (msg.seq !== undefined && (!Number.isInteger(Number(msg.seq)) || Number(msg.seq) < 0)) return;
-      const seq = Math.floor(Number(msg.seq)) || 0;
-      const clamp = (v, lim) => { const n = Number(v); return Number.isFinite(n) ? Math.max(-lim, Math.min(lim, n)) : 0; };
-      const x = clamp(msg.x, WORLD_HALF + 200), y = clamp(msg.y, WORLD_HALF + 200);
-      const ap = (msg.ap && typeof msg.ap === 'object') ? msg.ap : {};
-      let r = mp.remotes.get(id);
-      if (r && seq && r.seq && seq <= r.seq) return; // mensagem velha/fora de ordem
-      const pid = String(msg.pid || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 24);
-      // entrada duplicada do mesmo jogador (mesmo pid, outra sessão): fica a mais recente
-      if (pid) {
-        for (const [oid, orr] of mp.remotes) {
-          if (oid !== id && orr.pid === pid) mp.remotes.delete(oid);
-        }
-        if (pid === mp.social.pid) return; // outra aba minha: não desenho a mim mesmo
-      }
-      if (!r) {
-        r = { id, rx: x, ry: y, walkPhase: 0, bubble: '', bubbleUntil: 0, seq: 0 };
-        mp.remotes.set(id, r);
-        this._mpSysMsg(`🌊 ${this._mpClean(msg.n, 'Pescador')} entrou na sala.`);
-        this._mpPublishPresence(true); // quem acabou de entrar me vê na hora
-        this._mpSendGoalState(); // e já recebe a meta atual da sessão
-        this._mpSendWorldState(true); // e o mundo atual, se eu for o líder
-        this._mpRenderPanel();
-      }
-      r.seq = seq || r.seq;
-      r.pid = pid;
-      r.tx = x; r.ty = y;
-      r.vx = clamp(msg.vx, 900); r.vy = clamp(msg.vy, 900);
-      r.joinedAt = clamp(msg.ja, 9999999999999) || r.joinedAt || Date.now();
-      r.name = this._mpClean(msg.n, 'Pescador');
-      r.level = Math.max(1, Math.min(100, Math.floor(Number(msg.lv)) || 1));
-      r.dir = ['up', 'down', 'left', 'right'].includes(msg.d) ? msg.d : 'down';
-      r.state = ['pe', 'barco', 'nadando', 'pescando'].includes(msg.s) ? msg.s : 'pe';
-      // v15.9.5: embarcado é barco, nunca nadando (flag explícita manda)
-      if (msg.ib === 1) r.state = 'barco';
-      r.boatId = BOATS_DATA.some(b => b.id === msg.bt) ? msg.bt : 'jangada';
-      r.vertigo = msg.v === 1;
-      r.angle = clamp(msg.ang, 7);
-      r.outfit = /^#[0-9a-fA-F]{6}$/.test(ap.o || '') ? ap.o : '#0284c7';
-      r.skin = this._mpClean(ap.sk, 'clara'); r.hair = this._mpClean(ap.ha, 'explorador');
-      r.hat = this._mpClean(ap.ht, 'cap'); r.hairStyle = this._mpClean(ap.hs, 'curto');
-      r.lastSeen = Date.now();
-      this._mpSyncUi();
+      this._mpUpsertRemote(id, msg, true);
     } else if (topic === topics.chat) {
       if (msg.t !== 'c' || typeof msg.m !== 'string' || typeof msg.n !== 'string') return;
       if (!this._mpFreshTs(msg)) return; // mensagem velha: ignora
@@ -20852,15 +21454,17 @@ class OceanOdysseyGame {
     if (!mp) return;
     const cfg = this._mpCfg();
     // Liga sozinho ao entrar no jogo se o save diz que estava ligado.
-    if (cfg.enabled && this.running && !mp.client && mp.status !== 'connecting' && Date.now() >= mp.retryAt) {
+    if (cfg.enabled && this.running && !mp.sessionBlocked && !mp.client && !mp.ws && mp.status !== 'connecting' && mp.status !== 'on' && Date.now() >= mp.retryAt) {
       this._mpConnect();
     }
     // v15.9.1: conexão travada em "connecting" não fica para sempre
     if (mp.status === 'connecting' && mp.connectStartedAt && Date.now() - mp.connectStartedAt > 15000) {
+      const keepRemotes = new Map(mp.remotes);
       this._mpDisconnect(false);
-      mp.status = cfg.enabled ? 'error' : 'off';
+      mp.remotes = keepRemotes;
+      mp.status = cfg.enabled ? 'reconnecting' : 'off';
       mp.retryAt = Date.now() + mp.retryDelay;
-      mp.retryDelay = Math.min(30000, mp.retryDelay * 2);
+      mp.retryDelay = Math.min(30000, Math.max(1500, mp.retryDelay * 1.7));
       this._mpSyncUi(true);
     }
     if (mp.status === 'on') {
@@ -20876,30 +21480,71 @@ class OceanOdysseyGame {
       }
       mp.wasLeader = leaderNow;
     }
-    // SEM DELAY: nada de buffer. A posição exibida projeta
-    // a última posição recebida pela velocidade dele (extrapolação curta,
-    // teto 350ms) e converge rápido (~50ms) — o remoto fica onde ele está.
+    // v15.10.0: interpolação temporal com buffer de snapshots (~120ms de
+    // atraso de renderização): movimento suave mesmo com oscilação, sem
+    // teleporte por distância — só teleporte legítimo limpa o buffer.
     const now = Date.now();
-    const k = 1 - Math.exp(-dt * 20);
-    for (const [id, r] of mp.remotes) {
+    const renderT = now - (mp.interpMs || 120);
+    for (const [id, r] of [...mp.remotes]) {
       const age = now - (r.lastSeen || 0);
-      if (age > 6000) { // sumiu de vez
-        mp.remotes.delete(id);
-        this._mpSysMsg(`🌊 ${r.name || 'Um jogador'} saiu da sala.`);
-        this._mpOnRemoteGone(id);
-        this._mpRenderPanel(); this._mpSyncUi();
-        continue;
+      // v15.10.1: minha própria reconexão não apaga a sala (sem oscilar
+      // 1<->2); no servidor, quem remove é o player-leave após o grace.
+      if (mp.status === 'on') {
+        if (r.byeAt && now - r.byeAt > 5000) { this._mpRemoveRemote(id, true); continue; }
+        const ageLimit = mp.mode === 'server' ? 90000 : 45000;
+        if (!r.serverStale && age > ageLimit) { this._mpRemoveRemote(id, true); continue; }
       }
-      const proj = Math.min(age, 350) / 1000;
-      const px = (r.tx ?? r.rx) + (r.vx || 0) * proj;
-      const py = (r.ty ?? r.ry) + (r.vy || 0) * proj;
+      r.stale = Boolean(r.serverStale) || age > 3000;
+      const snaps = r.snaps || [];
+      let px = r.tx ?? r.rx, py = r.ty ?? r.ry;
+      if (snaps.length >= 2) {
+        let a = snaps[0], b = snaps[snaps.length - 1];
+        for (let i = 0; i < snaps.length - 1; i++) {
+          if (renderT >= snaps[i].t && renderT <= snaps[i + 1].t) { a = snaps[i]; b = snaps[i + 1]; break; }
+          if (renderT > snaps[i + 1].t) { a = snaps[i + 1]; b = snaps[i + 1]; }
+        }
+        if (b.t > a.t && b.t - a.t <= 450) {
+          const f = Math.max(0, Math.min(1, (renderT - a.t) / (b.t - a.t)));
+          px = a.x + (b.x - a.x) * f; py = a.y + (b.y - a.y) * f;
+        } else if (b.t > a.t) {
+          px = b.x; py = b.y; // buraco grande: não desliza pelo caminho velho
+        } else {
+          // além do último snapshot: extrapola curto pela velocidade
+          const extra = Math.min(Math.max(0, renderT - b.t), 250) / 1000;
+          px = b.x + (b.vx || 0) * extra; py = b.y + (b.vy || 0) * extra;
+        }
+      } else if (snaps.length === 1) {
+        const extra = Math.min(Math.max(0, renderT - snaps[0].t), 250) / 1000;
+        px = snaps[0].x + (snaps[0].vx || 0) * extra;
+        py = snaps[0].y + (snaps[0].vy || 0) * extra;
+      }
       const dx = px - r.rx, dy = py - r.ry;
       const dist = Math.hypot(dx, dy);
-      if (dist > 900) { r.rx = px; r.ry = py; } // teleporte/fast-travel real
-      else { r.rx += dx * k; r.ry += dy * k; }
-      if (dist > 1.5) r.walkPhase = (r.walkPhase || 0) + dt * 9;
-      r.stale = age > 2500; // conexão oscilando: fica translúcido, não some
+      // aproximação com teto de velocidade: correção grande vira deslize
+      // rápido e contínuo, nunca salto instantâneo (exceto teleporte sinalizado)
+      const maxStep = Math.max(2, dt * 1400);
+      if (dist > maxStep) { r.rx += dx / dist * maxStep; r.ry += dy / dist * maxStep; }
+      else { r.rx = px; r.ry = py; }
+      const speed = dt > 0 ? Math.min(dist, maxStep) / dt : 0;
+      r.renderSpeed = speed;
+      if (speed > 8) r.walkPhase = (r.walkPhase || 0) + dt * Math.min(14, 4 + speed * 0.045);
+      // rumo/velocidade do barco e boia suavizados entre snapshots
+      if (Number.isFinite(r.angleTarget)) {
+        let dAng = r.angleTarget - (r.angle || 0);
+        while (dAng > Math.PI) dAng -= Math.PI * 2;
+        while (dAng < -Math.PI) dAng += Math.PI * 2;
+        r.angle = (r.angle || 0) + dAng * Math.min(1, dt * 10);
+      }
+      if (Number.isFinite(r.boatSpeedTarget)) {
+        r.boatSpeed = (r.boatSpeed || 0) + (r.boatSpeedTarget - (r.boatSpeed || 0)) * Math.min(1, dt * 8);
+      }
+      if (r.bobber && r.bobberRx !== null && r.bobberRx !== undefined) {
+        const k = Math.min(1, dt * 14);
+        r.bobberRx += (r.bobber.x - r.bobberRx) * k;
+        r.bobberRy += (r.bobber.y - r.bobberRy) * k;
+      }
     }
+    for (const [pid, at] of mp.recentGone) if (now - at > 120000) mp.recentGone.delete(pid);
     mp.uiTimer += dt;
     if (mp.uiTimer >= 0.5) {
       mp.uiTimer = 0; this._mpSyncUi();
@@ -20908,7 +21553,16 @@ class OceanOdysseyGame {
     }
   }
 
-  _mpOnlineCount() { return this._mp.status === 'on' ? this._mp.remotes.size + 1 : 0; }
+  _mpReconnectingCount() {
+    let n = 0;
+    for (const r of this._mp.remotes.values()) if (r.presence === 'reconnecting' || r.serverStale) n++;
+    return n;
+  }
+  _mpOnlineCount() {
+    // só sessões válidas da sala atual (remotos são limpos ao trocar de sala)
+    if (this._mp.status === 'on' || this._mp.status === 'reconnecting') return this._mp.remotes.size + 1;
+    return 0;
+  }
 
   _mpSyncUi(force) {
     const btn = document.getElementById('oo-online-btn');
@@ -20919,9 +21573,12 @@ class OceanOdysseyGame {
     btn.classList.toggle('oo-on', this._mp.status === 'on');
     const label = document.getElementById('oo-online-label');
     if (label) {
+      const rec = this._mpReconnectingCount();
       const txt = this._mp.status === 'on'
-        ? `🌐 ${this._mpOnlineCount()} online`
-        : (this._mp.status === 'connecting' ? '🌐 Conectando…' : '🌐 Offline');
+        ? `🌐 ${this._mpOnlineCount()} online${rec ? ` (${rec} reconectando)` : ''}`
+        : (this._mp.status === 'connecting' ? '🌐 Conectando…'
+        : (this._mp.status === 'reconnecting' ? '🌐 Reconectando…'
+        : (this._mp.status === 'error' ? '🌐 Sessão em uso' : '🌐 Offline')));
       if (label.textContent !== txt) label.textContent = txt;
     }
     const unread = document.getElementById('oo-chat-unread');
@@ -20931,7 +21588,8 @@ class OceanOdysseyGame {
     }
     const title = document.getElementById('oo-chat-title');
     if (title) {
-      const txt = `💬 Sala "${cfg.room}" • ${this._mp.status === 'on' ? this._mpOnlineCount() + ' online' : 'offline'}`;
+      const txt = `💬 Sala "${cfg.room}" • ${this._mp.status === 'on' ? this._mpOnlineCount() + ' online'
+        : (this._mp.status === 'reconnecting' ? 'reconectando…' : (this._mp.status === 'connecting' ? 'conectando…' : 'offline'))}`;
       if (title.textContent !== txt) title.textContent = txt;
     }
     if (!show && this._mp.chatOpen) this._mpToggleChat(false);
@@ -21019,11 +21677,13 @@ class OceanOdysseyGame {
     this._mp.lastChatSentAt = now;
     input.value = '';
     this._mpPushChat(this._mpName(), text, true);
-    if (this._mp.client && this._mp.status === 'on') {
+    const mid = 'm' + now.toString(36) + Math.random().toString(36).slice(2, 9);
+    if (this._mp.mode === 'server' && this._mp.status === 'on') {
+      this._mpWsSend({ t: 'chat', mid, text });
+    } else if (this._mp.client && this._mp.status === 'on') {
       this._mp.client.publish(this._mpTopics().chat, JSON.stringify({
         t: 'c', id: this._mp.sessionId, pid: this._mp.social.pid, n: this._mpName(), m: text,
-        room: this._mpCfg().room, ts: now,
-        mid: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 9)
+        room: this._mpCfg().room, ts: now, mid
       }));
     } else {
       this._mpSysMsg('🌐 Você está offline: ligue o online em Configurações para a mensagem chegar.');
@@ -21106,10 +21766,10 @@ class OceanOdysseyGame {
       const btns = [];
       if (r.pid && !this._mpIsFriend(r.pid)) btns.push(this._mpBtn('⭐ Amigo', 'add-friend', r.id));
       else if (r.pid) btns.push(this._mpBtn('⭐', 'noop', '', 'oo-ghost', true));
-      btns.push(this._mpBtn('🔄 Trocar', 'trade-req', r.id, 'oo-ghost', Boolean(mp.trade || mp.tradeReq)));
+      btns.push(this._mpBtn('🔄 Trocar', 'trade-req', r.id, 'oo-ghost', Boolean(mp.trade || mp.tradeReq || r.presence === 'reconnecting')));
       box.appendChild(this._mpRow(
         `${r.id === leaderId ? '👑 ' : ''}${this._mpIsFriend(r.pid) ? '⭐ ' : ''}${r.name} • Nv.${r.level}`,
-        `${this._mpStateLabel(r.state)}${r.vertigo ? ' • Vertigo' : ''} • ${dist}m${r.stale ? ' • conexão oscilando…' : ''}`,
+        `${this._mpStateLabel(r.state)}${r.vertigo ? ' • Vertigo' : ''} • ${dist}m${r.presence === 'reconnecting' ? ' • reconectando…' : (r.stale ? ' • conexão oscilando…' : '')}`,
         btns));
     }
     if (mp.participation.size) {
@@ -21127,11 +21787,13 @@ class OceanOdysseyGame {
     const roomBtns = this._mpEl('div', 'oo-mp-row');
     roomBtns.appendChild(this._mpBtn('🔒 Criar sala privada', 'create-private', '', 'oo-ghost'));
     roomBtns.appendChild(this._mpBtn('🚪 Sair da sala', 'leave-room', '', 'oo-ghost'));
-    if (leaderId === mp.sessionId && mp.remotes.size)
+    if (mp.mode !== 'server' && leaderId === mp.sessionId && mp.remotes.size)
       roomBtns.appendChild(this._mpBtn('👑 Encerrar sala', 'close-room', '', 'oo-danger'));
     box.appendChild(roomBtns);
     box.appendChild(this._mpEl('div', 'oo-mp-note',
-      '⚠️ Servidor público de testes: o código da sala não é senha. Qualquer pessoa com o código pode entrar.'));
+      mp.mode === 'server'
+        ? '🖥️ Servidor próprio: ele é a autoridade do mundo (relógio, clima, Aurora, eventos e meta).'
+        : '⚠️ Servidor público de testes: o código da sala não é senha. Qualquer pessoa com o código pode entrar.'));
   }
 
   _mpRenderFriends() {
@@ -21266,6 +21928,7 @@ class OceanOdysseyGame {
       return true;
     }
     const wasEnabled = this._mpCfg().enabled;
+    this._mp.sessionBlocked = false;
     if (wasEnabled) this._mpDisconnect(true); // bye + unsubscribe da sala antiga
     this._mpCfg().room = clean;
     this._mp.roomCatches = 0; this._mp.participation.clear(); this._mp.goalDone = false;
@@ -21435,7 +22098,7 @@ class OceanOdysseyGame {
 
   _mpOnTradeEvent(msg, fromId, name) {
     const mp = this._mp;
-    if (String(msg.to || '') !== mp.sessionId) return; // troca é só entre os dois
+    if (String(msg.to || '') !== mp.sessionId && String(msg.to || '') !== mp.social.pid) return; // troca é só entre os dois
     const tid = String(msg.tid || '').slice(0, 40);
     if (msg.t === 'trade-req') {
       if (mp.trade || mp.tradeReq) {
@@ -21473,183 +22136,116 @@ class OceanOdysseyGame {
 
   _drawRemotePlayers(ctx) {
     const mp = this._mp;
-    if (!mp || mp.status !== 'on' || !mp.remotes.size) return;
-    const hairMap = { explorador: '#5c3a21', loiro: '#eab308', ruivo: '#c2410c', platinado: '#e2e8f0', negro: '#0f172a', azul: '#2563eb', verde: '#16a34a', rosa: '#ec4899' };
-    const skinMap = { clara: '#fed7aa', media: '#f1c27d', morena: '#c68642', escura: '#8d5524' };
+    if (!mp || (mp.status !== 'on' && mp.status !== 'reconnecting') || !mp.remotes.size) return;
     for (const r of mp.remotes.values()) {
-      if (Boolean(r.vertigo) !== Boolean(this.inVertigo)) continue; // Vertigo x superfície não se veem
-      if (!this._isWorldPointVisible(r.rx, r.ry, 90)) continue;
-      ctx.globalAlpha = r.stale ? 0.45 : 1; // conexão oscilando: translúcido
-      const bob = Math.sin(r.walkPhase || 0) * 1.3;
+      if (Boolean(r.vertigo) !== Boolean(this.inVertigo)) continue;
+      const bobRx = (r.bobberRx !== null && r.bobberRx !== undefined) ? r.bobberRx : (r.bobber ? r.bobber.x : null);
+      const bobRy = (r.bobberRy !== null && r.bobberRy !== undefined) ? r.bobberRy : (r.bobber ? r.bobber.y : null);
+      if (!this._isWorldPointVisible(r.rx, r.ry, 160) &&
+          !(bobRx !== null && this._isWorldPointVisible(bobRx, bobRy, 60))) continue;
+      const alpha = r.stale ? 0.5 : 1;
       ctx.save();
+      ctx.globalAlpha = alpha;
+      const onBoat = r.state === 'barco';
+      const bData = onBoat ? (BOATS_DATA.find(b => b.id === r.boatId) || BOATS_DATA[0]) : null;
+      // barco real (mesmo renderizador/efeitos do barco local)
+      if (onBoat) this._drawBoat(ctx, r.rx, r.ry, r.angle || 0, bData, r.boatSpeed || 0);
+      // personagem fiel: mesmo renderizador/convés do jogador local
+      const playerOpts = {
+        appearance: { skin: r.skin, hair: r.hair, hat: r.hat, hairStyle: r.hairStyle },
+        outfit: r.outfit, suit: r.suit || '',
+        walkPhase: r.walkPhase || 0,
+        moving: Boolean(r.moving || (r.renderSpeed || 0) > 12),
+        swimming: r.state === 'nadando',
+        rodId: '', lastRod: r.lastRod || '',
+        fishingIdle: false,
+        maskLvl: r.maskLvl || 1, tankLvl: r.tankLvl || 1
+      };
+      const fishingNow = r.rodState === 'waiting' || r.rodState === 'bite' ||
+        r.rodState === 'reeling' || r.rodState === 'casting';
+      if (!fishingNow) {
+        // parado/caminhando: vara na mão (idle) ou guardada nas costas
+        playerOpts.rodId = r.rodId || '';
+        playerOpts.fishingIdle = true;
+      }
+      let originX = r.rx, originY = r.ry;
+      if (onBoat) {
+        const boatLike = { x: r.rx, y: r.ry, angle: r.angle || 0 };
+        const anchor = this._boatDeckAnchor(bData, boatLike);
+        originX = anchor.x; originY = anchor.y;
+        this._drawPlayerOnBoat(ctx, bData, Object.assign({}, playerOpts, { boatLike }));
+      } else {
+        this._drawPlayer(ctx, r.rx, r.ry, r.dir, r.diving, playerOpts);
+      }
+      // vara real pescando: mesmo modelo/ângulo/curvatura/linha/boia locais,
+      // só a partir do estado real recebido (sem simular pescaria)
+      if (fishingNow && r.rodId) {
+        const rod = RODS_DATA.find(rd => rd.id === r.rodId);
+        if (rod) {
+          const a = onBoat ? (r.angle || 0)
+            : r.dir === 'left' ? Math.PI : r.dir === 'right' ? 0
+            : r.dir === 'up' ? -Math.PI / 2 : Math.PI / 2;
+          let angleOffset = 0, bend = 0.09;
+          if (r.rodState === 'casting' && !r.bobber) {
+            angleOffset = -0.34 + Math.sin(this.elapsed * 7) * 0.05; bend = 0.32; // preparação
+          } else if (r.rodState === 'casting') {
+            angleOffset = 0.10; bend = 0.28; // voo do arremesso
+          } else if (r.rodState === 'waiting') {
+            angleOffset = Math.sin(this.elapsed * 1.6) * 0.045;
+            bend = 0.09 + Math.sin(this.elapsed * 2.1) * 0.035;
+          } else if (r.rodState === 'bite') {
+            angleOffset = -0.16; bend = 0.55 + Math.sin(this.elapsed * 18) * 0.18;
+          } else if (r.rodState === 'reeling') {
+            angleOffset = -0.1 + Math.sin(this.elapsed * 5.2) * 0.05;
+            bend = 0.5 + Math.sin(this.elapsed * 9) * 0.16;
+          }
+          const handX = originX + Math.cos(a) * 7;
+          const handY = originY + Math.sin(a) * 7;
+          const rodLen = 30 + (rod.tier || 1) * 3;
+          const tip = this._renderUniqueRodGeometry(ctx, rod, handX, handY, a + angleOffset, rodLen, this.elapsed, bend) || {};
+          const tipX = Number.isFinite(tip.tipX) ? tip.tipX : handX + Math.cos(a + angleOffset) * rodLen;
+          const tipY = Number.isFinite(tip.tipY) ? tip.tipY : handY + Math.sin(a + angleOffset) * rodLen;
+          ctx.fillStyle = { clara: '#fed7aa', media: '#f1c27d', morena: '#c68642', escura: '#8d5524' }[r.skin] || '#fed7aa';
+          ctx.beginPath(); ctx.arc(handX, handY, 3.6, 0, Math.PI * 2); ctx.fill();
+          if (r.bobber && bobRx !== null) {
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(tipX, tipY);
+            const sag = r.rodState === 'waiting' ? 7 : 2.5;
+            ctx.quadraticCurveTo((tipX + bobRx) / 2, (tipY + bobRy) / 2 + sag, bobRx, bobRy);
+            ctx.stroke();
+            const pulse = r.rodState === 'bite' ? Math.sin(this.elapsed * 26) * 4
+              : r.rodState === 'casting' ? 0 : Math.sin(this.elapsed * 4) * 1.5;
+            ctx.fillStyle = r.rodState === 'bite' ? '#facc15' : '#ef4444';
+            ctx.beginPath(); ctx.arc(bobRx, bobRy + pulse, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.beginPath(); ctx.arc(bobRx - 1.6, bobRy + pulse - 1.8, 1.6, 0, Math.PI * 2); ctx.fill();
+            if (r.rodState === 'waiting' || r.rodState === 'bite') {
+              ctx.strokeStyle = 'rgba(186,230,253,.45)'; ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.ellipse(bobRx, bobRy + 2, 6 + Math.sin(this.elapsed * 4) * 1.5, 2.2, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      // nome + nível
       ctx.translate(r.rx, r.ry);
-      // sombra
-      ctx.fillStyle = 'rgba(2,12,24,.30)';
-      ctx.beginPath(); ctx.ellipse(0, 12, 11, 4.2, 0, 0, Math.PI * 2); ctx.fill();
-      if (r.state === 'barco') {
-        // v15.9.5: barco equipado dele (modelo/cor/tamanho), top-view
-        const bData = BOATS_DATA.find(b => b.id === r.boatId) || BOATS_DATA[0];
-        const L = Math.max(44, Math.min(104, bData.len || 56));
-        const W = Math.max(20, Math.min(46, bData.wid || 26));
-        ctx.save(); ctx.rotate((r.angle || 0) - Math.PI / 2);
-        ctx.fillStyle = bData.color || '#8a5a33';
-        ctx.beginPath();
-        ctx.moveTo(0, -L / 2);
-        ctx.quadraticCurveTo(W / 2, -L * 0.15, W * 0.42, L * 0.34);
-        ctx.quadraticCurveTo(0, L * 0.46, -W * 0.42, L * 0.34);
-        ctx.quadraticCurveTo(-W / 2, -L * 0.15, 0, -L / 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(40,20,5,.7)'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,.28)';
-        ctx.beginPath(); ctx.ellipse(0, L * 0.05, W * 0.30, L * 0.30, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-W * 0.32, -2, W * 0.64, 5);
-        ctx.restore();
-      }
-      if (r.state === 'nadando') {
-        ctx.strokeStyle = 'rgba(186,230,253,.5)'; ctx.lineWidth = 1.5;
-        const phase = (this.elapsed * 0.85) % 1;
-        ctx.globalAlpha = (1 - phase) * 0.8;
-        ctx.beginPath(); ctx.ellipse(0, 8, 9 + phase * 13, 3.5 + phase * 5, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-      const skin = skinMap[r.skin] || '#fed7aa';
-      const hair = hairMap[r.hair] || '#5c3a21';
-      // mochila (costas) / laterais
-      ctx.fillStyle = '#78350f';
-      if (r.dir === 'up') { ctx.beginPath(); ctx.roundRect(-8, -2 + bob * 0.4, 16, 10, 4); ctx.fill(); }
-      // braços
-      ctx.fillStyle = skin;
-      ctx.beginPath();
-      ctx.arc(-10, 4 + bob * 0.4, 3, 0, Math.PI * 2);
-      ctx.arc(10, 4 + bob * 0.4, 3, 0, Math.PI * 2);
-      ctx.fill();
-      // torso na cor da roupa dele
-      ctx.fillStyle = r.outfit || '#0284c7';
-      ctx.beginPath(); ctx.ellipse(0, 3 + bob * 0.4, 10.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(15,23,42,.55)'; ctx.lineWidth = 1.4; ctx.stroke();
-      // vara simples pescando
-      if (r.state === 'pescando') {
-        const a = r.dir === 'left' ? Math.PI : r.dir === 'right' ? 0 : r.dir === 'up' ? -Math.PI / 2 : Math.PI / 2;
-        ctx.strokeStyle = '#7c4a21'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 8, 3 + Math.sin(a) * 6);
-        ctx.lineTo(Math.cos(a) * 30, 3 + Math.sin(a) * 26);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(224,242,254,.75)'; ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 30, 3 + Math.sin(a) * 26);
-        ctx.lineTo(Math.cos(a) * 34, 12 + Math.sin(a) * 30);
-        ctx.stroke();
-      }
-      // cabeça + cabelo/chapéu (top-view, mesmo tamanho do jogador)
-      const hy = -6 + bob * 0.3;
-      ctx.fillStyle = skin;
-      ctx.beginPath(); ctx.arc(0, hy, 7.5, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(15,23,42,.4)'; ctx.lineWidth = 1; ctx.stroke();
-      // v15.9.5: cabelo por formato + chapéu fiel ao dele (antes coroa/
-      // bandana/visor caíam num chapéu azul genérico que cobria o rosto)
-      if (r.hairStyle !== 'careca') {
-        ctx.fillStyle = hair;
-        if (r.hairStyle === 'longo') {
-          ctx.beginPath(); ctx.roundRect(-8, hy - 7.5, 16, 15, 6); ctx.fill();
-          if (r.dir !== 'up') {
-            ctx.fillStyle = skin;
-            ctx.beginPath(); ctx.arc(r.dir === 'left' ? -1.6 : (r.dir === 'right' ? 1.6 : 0), hy + 0.8, 6.2, 0, Math.PI * 2); ctx.fill();
-          }
-        } else if (r.hairStyle === 'espetado') {
-          ctx.beginPath(); ctx.moveTo(-7.4, hy - 1);
-          for (let i = 0; i <= 4; i++) {
-            const sx = -7.4 + i * 3.7;
-            ctx.lineTo(sx + 1.8, hy - 9.5); ctx.lineTo(sx + 3.7, hy - 2.5);
-          }
-          ctx.lineTo(7.4, hy - 1); ctx.closePath(); ctx.fill();
-        } else if (r.hairStyle === 'moicano') {
-          ctx.beginPath(); ctx.roundRect(-2.2, hy - 11, 4.4, 8, 2); ctx.fill();
-        } else {
-          ctx.beginPath(); ctx.arc(0, hy - 1.5, 7.4, Math.PI, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(-4.5, hy - 4.5, 2.6, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(4.5, hy - 4.5, 2.6, 0, Math.PI * 2); ctx.fill();
-          if (r.dir === 'up') { ctx.beginPath(); ctx.ellipse(0, hy + 1.5, 6.6, 5.4, 0, 0, Math.PI * 2); ctx.fill(); }
-        }
-      }
-      if (r.hat === 'cap') {
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(0, hy - 3.5, 7.6, Math.PI, Math.PI * 2); ctx.fill();
-        ctx.fillRect(-7.6, hy - 4.2, 15.2, 2.2);
-        if (r.dir !== 'up') {
-          ctx.beginPath(); ctx.roundRect(r.dir === 'left' ? -11 : 2, hy - 3.4, 9, 2.4, 1.2); ctx.fill();
-        }
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath(); ctx.arc(0, hy - 8.5, 1.8, 0, Math.PI * 2); ctx.fill();
-      } else if (r.hat === 'bandana') {
-        ctx.fillStyle = '#dc2626';
-        ctx.beginPath(); ctx.arc(0, hy - 2.8, 7.7, Math.PI, Math.PI * 2); ctx.fill();
-        ctx.fillRect(-7.7, hy - 3.8, 15.4, 2.6);
-        ctx.beginPath(); ctx.moveTo(7, hy - 3); ctx.lineTo(11, hy + 1); ctx.lineTo(7.5, hy + 1.5); ctx.closePath(); ctx.fill();
-      } else if (r.hat === 'visor') {
-        if (r.dir === 'up') {
-          ctx.strokeStyle = '#164e63'; ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.moveTo(-7, hy - 0.8); ctx.lineTo(7, hy - 0.8); ctx.stroke();
-        } else {
-          const vx = r.dir === 'left' ? -2.2 : (r.dir === 'right' ? 2.2 : 0);
-          ctx.fillStyle = '#164e63';
-          ctx.beginPath(); ctx.roundRect(vx - 7, hy - 3, 14, 5, 2.4); ctx.fill();
-          ctx.fillStyle = '#22d3ee';
-          ctx.beginPath(); ctx.roundRect(vx - 5.8, hy - 2.2, 11.6, 3.4, 1.8); ctx.fill();
-        }
-      } else if (r.hat === 'crown') {
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.moveTo(-6, hy - 5); ctx.lineTo(-6, hy - 10); ctx.lineTo(-3, hy - 7); ctx.lineTo(0, hy - 11);
-        ctx.lineTo(3, hy - 7); ctx.lineTo(6, hy - 10); ctx.lineTo(6, hy - 5);
-        ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#a16207'; ctx.lineWidth = 0.9; ctx.stroke();
-        if (r.dir !== 'up') {
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath(); ctx.arc(0, hy - 6.2, 1.3, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (r.hat === 'palha') {
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath(); ctx.ellipse(0, hy - 4.5, 11, 3, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillStyle = '#fcd34d';
-        ctx.beginPath(); ctx.arc(0, hy - 4.8, 6, Math.PI, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#dc2626'; ctx.fillRect(-6, hy - 5.6, 12, 1.8);
-      } else if (r.hat === 'pirata') {
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.moveTo(-10, hy - 3.5);
-        ctx.quadraticCurveTo(0, hy - 13, 10, hy - 3.5);
-        ctx.quadraticCurveTo(0, hy - 6.5, -10, hy - 3.5);
-        ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.1; ctx.stroke();
-      }
-      if (r.dir !== 'up') { // olhinhos de frente/lado
-        ctx.fillStyle = '#0f172a';
-        const ex = r.dir === 'left' ? -2.4 : r.dir === 'right' ? 2.4 : 0;
-        ctx.beginPath();
-        ctx.arc(ex - 2.4, hy + 1.6, 1.05, 0, Math.PI * 2);
-        ctx.arc(ex + 2.4, hy + 1.6, 1.05, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // nome + nível sobre a cabeça
-      const label = `${r.id === this._mpLeaderId() ? '👑 ' : ''}${this._mpIsFriend(r.pid) ? '⭐ ' : ''}${r.name} • Nv.${r.level}`;
+      const label = `${(mp.mode === 'broker' && r.id === this._mpLeaderId()) ? '👑 ' : ''}${this._mpIsFriend(r.pid) ? '⭐ ' : ''}${r.name} • Nv.${r.level}`;
       ctx.font = '800 10px Inter, system-ui, sans-serif';
       const tw = ctx.measureText(label).width;
       ctx.fillStyle = 'rgba(4,24,42,.78)';
-      ctx.beginPath(); ctx.roundRect(-tw / 2 - 6, -34, tw + 12, 15, 7); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-tw / 2 - 6, -38, tw + 12, 15, 7); ctx.fill();
       ctx.fillStyle = '#e0f2fe'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(label, 0, -26);
-      // balão de fala
+      ctx.fillText(label, 0, -30);
       if (r.bubble && Date.now() < r.bubbleUntil) {
         const text = r.bubble.length > 42 ? r.bubble.slice(0, 42) + '…' : r.bubble;
         ctx.font = '600 10.5px Inter, system-ui, sans-serif';
         const bw = Math.min(190, ctx.measureText(text).width + 16);
         ctx.fillStyle = 'rgba(255,255,255,.95)';
-        ctx.beginPath(); ctx.roundRect(-bw / 2, -58, bw, 19, 9); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(-4, -39); ctx.lineTo(4, -39); ctx.lineTo(0, -33); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(-bw / 2, -62, bw, 19, 9); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-4, -43); ctx.lineTo(4, -43); ctx.lineTo(0, -37); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#0c2a44';
-        ctx.fillText(text, 0, -48);
+        ctx.fillText(text, 0, -52);
       }
       ctx.restore();
       ctx.globalAlpha = 1;
