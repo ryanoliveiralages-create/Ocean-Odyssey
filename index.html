@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v15.9.4</title>
+<title>Ocean Odyssey v15.9.5</title>
 <style>
   :root {
     --ocean-deep: #041324;
@@ -3431,7 +3431,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v15.9.4</div>
+  <div class="title-badge">OCEAN ODYSSEY v15.9.5</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra mais de 210 espécies!</p>
 
@@ -4516,6 +4516,12 @@ const VERTIGO_LANTERNS = [
 ];
 
 const UPDATE_LOG = [
+  { version: 'v15.9.5', title: 'Um Mundo Só na Sala & Correções do Multiplayer', items: [
+    'UM MUNDO SÓ 🌐: jogando online, os eventos oceânicos (Cardume, Redemoinho, Águas Bioluminescentes e Criatura Rara), o clima, a hora do dia e a Aurora agora são os mesmos para todo mundo na sala — quem lidera a sala é a fonte do mundo e os demais adotam o mesmo evento, no mesmo lugar e com o mesmo tempo restante. Quem entra no meio já recebe o mundo atual, e se o líder sair o próximo assume sem duplicar nem resetar o evento. No solo/offline, tudo continua como sempre.',
+    'BARCO É BARCO ⛵: quem está embarcado agora aparece de barco para os outros jogadores (antes podia aparecer nadando), com o modelo e a cor do barco equipado e a direção certa.',
+    'ROSTO CORRIGIDO 🎨: a aparência dos outros jogadores agora é desenhada fiel — tom de pele no rosto, cor da roupa, cabelo e chapéu certos (coroa, bandana, visor, palha, pirata e quepe). Antes alguns chapéus cobriam a cabeça inteira com uma cor errada.',
+    'BAÚS SEM RELÍQUIA 🧰: os baús pelo mundo não dão mais Relíquia Encantada; no lugar vêm moedas e materiais. A Relíquia continua pescável (1 em 350) e nas recompensas de missões e chefes.'
+  ] },
   { version: 'v15.9.4', title: 'Chat Online Legível no Celular Deitado', items: [
     'CHAT DÁ PRA VER 💬: em paisagem, as abas do painel online (Chat / Jogadores / Amigos / Troca) estavam grandes demais e espremiam a área de mensagens até quase sumir. Agora o cabeçalho e as abas são compactos, o painel usa a altura da tela e as mensagens têm espaço garantido com rolagem interna — dá para ler a conversa deitado ou em pé, e o painel continua acompanhando o teclado. Nada do multiplayer ou do jogo solo mudou.'
   ] },
@@ -6301,7 +6307,7 @@ class SaveManager {
 
       const envelope = {
         id,
-        gameVersion: parsed.gameVersion || '15.9.4',
+        gameVersion: parsed.gameVersion || '15.9.5',
         formatVersion,
         savedAt,
         reason: parsed.reason || 'legacy',
@@ -6330,7 +6336,7 @@ class SaveManager {
     const now = Date.now();
     return {
       id: `save_${now}_${Math.random().toString(36).slice(2, 7)}`,
-      gameVersion: '15.9.4',
+      gameVersion: '15.9.5',
       slotId: this.activeSlot,
       saveSystemVersion: this.saveSystemVersion,
       formatVersion: 2.8,
@@ -8947,7 +8953,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v15.9.4, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v15.9.5, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -9192,7 +9198,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v15.9.4, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v15.9.5, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -9765,7 +9771,7 @@ class OceanOdysseyGame {
     const prevTimeOfDay = this.timeOfDay;
     this.timeOfDay = (this.timeOfDay + dt * 0.045) % 24;
     if (this.timeOfDay < prevTimeOfDay) this.dayCount++;
-    this._updateAuroraCycle(prevTimeOfDay);
+    if (!(this._mpOnline() && !this._mpWorldAuthority())) this._updateAuroraCycle(prevTimeOfDay); // v15.9.5: Aurora da sala vem do líder
     this._updateOceanEvents(dt); // v14.0: eventos oceânicos (Aurora independente)
 
     // v11.0/v15.4 vida: regeneração gradual (+0,5/s), mas a vida guardada
@@ -9782,7 +9788,9 @@ class OceanOdysseyGame {
       }
     } else this._hpRegenAcc = 0;
     this.weatherTimer -= dt;
-    if (this.weatherTimer <= 0) {
+    if (this.weatherTimer <= 0 && this._mpOnline() && !this._mpWorldAuthority()) {
+      this.weatherTimer = 60; // v15.9.5: clima da sala vem do líder
+    } else if (this.weatherTimer <= 0) {
       const weathers = ['Ensolarado', 'Nublado', 'Chuvoso', 'Tempestade', 'Neblina', 'Ventania', 'Nevasca'];
       const prevWeather = this.weather;
       this.weather = weathers[Math.floor(Math.random() * weathers.length)];
@@ -13166,9 +13174,14 @@ class OceanOdysseyGame {
         this.state.openedChests.push(c.id);
         const coins = Math.round((250 + this.state.level * 65) * (this.state.companions?.active === 'comp_explorador' ? 1.2 : 1));
         this.state.coins += coins;
-        this._addRelicItems(1); // v15.6.7: relíquia como peixe no inventário
+        // v15.9.5: baú não dá mais Relíquia Encantada — materiais no lugar.
+        const chestMats = [['perola', 1], ['coral_arcano', 2], ['fragmento_est', 2], ['minerio_magma', 2]];
+        const [matId, matQty] = chestMats[Math.floor(Math.random() * chestMats.length)];
+        if (!this.state.materials) this.state.materials = {};
+        this.state.materials[matId] = (this.state.materials[matId] || 0) + matQty;
+        const matName = (MATERIALS_DATA[matId] && MATERIALS_DATA[matId].name) || matId;
         this.audio.playCoin();
-        this.notify(`🧰 Baú de ${c.regionName}! +🪙 ${coins} e +1 🔮 Relíquia!`, true);
+        this.notify(`🧰 Baú de ${c.regionName}! +🪙 ${coins} e +${matQty} ${matName}!`, true);
         this._updateHUD();
         this.requestSave('chest_opened', true);
         return;
@@ -16676,9 +16689,12 @@ class OceanOdysseyGame {
     const spot = this._pickOceanEventSpot(def);
     if (!spot) return false;
     this.oceanEvent = { def, x: spot.x, y: spot.y, regionId: spot.region.id, regionName: spot.region.name,
-      timer: def.duration, age: 0, seed: Math.random() * 1000, rewardClaimed: false, source };
+      timer: def.duration, age: 0, seed: Math.random() * 1000, rewardClaimed: false, source,
+      wid: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      shared: this._mpOnline() };
     this.notify(`${def.icon} ${def.name} perto de ${spot.region.name} (${Math.round(spot.x)}, ${Math.round(spot.y)})! ${def.desc}`, true);
     this._updateHUD();
+    if (this._mpIsLeader()) this._mpSendWorldState(true); // sala inteira vê o mesmo evento
     return true;
   }
   _endOceanEvent(reason = 'time') {
@@ -16688,25 +16704,29 @@ class OceanOdysseyGame {
     this._oceanEventCooldown = OCEAN_EVENTS_CONFIG.cooldownAfterEnd;
     if (reason === 'time') this.notify(`${def.icon} ${def.name} terminou.`, false);
     this._updateHUD();
+    if (this._mpIsLeader()) this._mpSendWorldState(true); // fim vale p/ sala toda
   }
   _updateOceanEvents(dt) {
+    // v15.9.5: online, só o líder gera eventos; os demais adotam o dele.
+    const follower = this._mpOnline() && !this._mpWorldAuthority();
     // v15.0: em Vertigo nenhum evento novo nasce, mas o ativo continua
     // contando o tempo e expira normalmente (antes congelava indefinidamente).
     if (this.inVertigo) {
       if (this.oceanEvent) {
         this.oceanEvent.age += dt;
         this.oceanEvent.timer -= dt;
-        if (this.oceanEvent.timer <= 0 || (this.oceanEvent.def.nightOnly && !this._isNight())) this._endOceanEvent('time');
+        if (this.oceanEvent.timer <= 0 || (!follower && this.oceanEvent.def.nightOnly && !this._isNight())) this._endOceanEvent('time');
       }
       return;
     }
     if (this.oceanEvent) {
       this.oceanEvent.age += dt;
       this.oceanEvent.timer -= dt;
-      if (this.oceanEvent.def.nightOnly && !this._isNight()) { this._endOceanEvent('time'); return; }
+      if (!follower && this.oceanEvent.def.nightOnly && !this._isNight()) { this._endOceanEvent('time'); return; }
       if (this.oceanEvent.timer <= 0) this._endOceanEvent('time');
       return;
     }
+    if (follower) return; // mundo da sala vem do líder, sem gerar divergente
     if (this._oceanEventCooldown > 0) this._oceanEventCooldown -= dt;
     this._oceanEventRandomIn -= dt;
     this._oceanEventScheduledIn -= dt;
@@ -16916,8 +16936,13 @@ class OceanOdysseyGame {
       this.notify('🌌 A Aurora Borealis já está ativa: só um Totem por Aurora.', true);
       return false;
     }
+    if (this._mpOnline() && !this._mpWorldAuthority()) {
+      this.notify('🌌 Online, a Aurora é a da sala: só quem lidera pode invocar com o Totem.', true);
+      return false;
+    }
     this.state.auroraTotems--;
     this._startAurora('totem');
+    if (this._mpIsLeader()) this._mpSendWorldState(true);
     return true;
   }
 
@@ -19271,7 +19296,7 @@ class OceanOdysseyGame {
         <div class="item-card" style="margin-bottom:10px; border-color:#38bdf8; background:rgba(8,34,58,0.92);">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
             <div>
-              <h5 style="color:#7dd3fc;">🌐 Jogar Online (Multiplayer Fase 2 — v15.9.4)</h5>
+              <h5 style="color:#7dd3fc;">🌐 Jogar Online (Multiplayer Fase 2 — v15.9.5)</h5>
               <p>Veja outros jogadores no mundo, converse pelo chat 💬, adicione amigos ⭐, crie grupo privado e pesque junto 🎣. Combine o <b>mesmo código de sala</b> com seus amigos — amigos, grupo e trocas (preparação) ficam no painel do botão 🌐.</p>
               <p style="margin-top:4px;">${mpStatusTxt}</p>
             </div>
@@ -20013,7 +20038,9 @@ class OceanOdysseyGame {
       connGen: 0, connectStartedAt: 0, seenInvites: new Map(), seenChat: new Set(),
       goalSyncUntil: 0, lastGoalStateAt: 0,
       // v15.9.2: fila limitada p/ eventos legítimos barrados pelo rate limit
-      eventQueue: [], queuedEvents: new Set(), eventQueueTimer: null
+      eventQueue: [], queuedEvents: new Set(), eventQueueTimer: null,
+      // v15.9.5: mundo compartilhado da sala (líder é a fonte)
+      worldSyncUntil: 0, lastWorldStateAt: 0, wasLeader: false
     };
     const btn = document.getElementById('oo-online-btn');
     const panel = document.getElementById('oo-chat-panel');
@@ -20199,9 +20226,12 @@ class OceanOdysseyGame {
       for (const f of mp.social.friends) client.subscribe(this._mpSocialTopic(f.pid));
       mp.lastPubKey = '';
       mp.goalSyncUntil = Date.now() + 12000; // janela p/ sincronizar a meta da sala
+      mp.worldSyncUntil = Date.now() + 4000; // janela p/ adotar o mundo do líder
+      mp.wasLeader = false;
       this._mpPublishPresence(true);
       this._mpPublishSocial(true);
       this._mpPublishEvent({ t: 'goal-sync-req' }); // quem já está na sala me passa a meta
+      this._mpPublishEvent({ t: 'world-sync-req' }); // e o mundo atual (evento/clima/hora)
       this._mpSysMsg(`🌐 Online na sala "${this._mpCfg().room}". Combine o mesmo código com seus amigos!`);
       this._mpRenderPanel();
       this._mpSyncUi(true);
@@ -20277,6 +20307,7 @@ class OceanOdysseyGame {
       x: Math.round(pos.x), y: Math.round(pos.y),
       vx: Math.round(this._mp.vel.x), vy: Math.round(this._mp.vel.y),
       d: this.player.dir || 'down', s: st, v: this.inVertigo ? 1 : 0,
+      ib: inBoat ? 1 : 0, bt: inBoat ? String(this.state.equippedBoat || 'jangada').slice(0, 24) : '',
       ang: inBoat ? Math.round((this.boat.angle || 0) * 100) / 100 : 0,
       ap: {
         o: /^#[0-9a-fA-F]{6}$/.test(this.state.outfitColor || '') ? this.state.outfitColor : '#0284c7',
@@ -20325,6 +20356,104 @@ class OceanOdysseyGame {
                       room: this._mpCfg().room, ts: Date.now(), eid }, obj)));
     if (ok) { mp.seenEvents.add(eid); this._mpTrimSeen(mp.seenEvents, 600); }
     return ok;
+  }
+  // v15.9.5: UM MUNDO SÓ — o líder da sala é a fonte do mundo online
+  // (evento oceânico, clima, hora, Aurora). Sem servidor não há autoridade
+  // central: a liderança é determinística (quem entrou primeiro) e os
+  // demais adotam o estado publicado pelo líder, sem gerar o próprio.
+  _mpOnline() { return Boolean(this._mp && this._mp.status === 'on'); }
+  _mpIsLeader() { return this._mpOnline() && this._mpLeaderId() === this._mp.sessionId; }
+  _mpWorldAuthority() {
+    // Durante a janela inicial de sincronização ninguém gera mundo novo:
+    // quem entra adota o do líder; quem está sozinho assume logo depois.
+    return this._mpIsLeader() && Date.now() >= (this._mp.worldSyncUntil || 0);
+  }
+  _mpSendWorldState(force) {
+    const mp = this._mp;
+    if (!this._mpIsLeader()) return;
+    const now = Date.now();
+    if (!force && now - mp.lastWorldStateAt < 4500) return;
+    mp.lastWorldStateAt = now;
+    const ev = this.oceanEvent;
+    this._mpPublishEvent({
+      t: 'world-state',
+      tod: Math.round(this.timeOfDay * 1000) / 1000,
+      weather: this.weather,
+      aurora: this.auroraActive ? 1 : 0,
+      ev: ev ? {
+        wid: ev.wid || (ev.wid = 'w' + now.toString(36) + Math.random().toString(36).slice(2, 8)),
+        defId: ev.def.id, x: Math.round(ev.x), y: Math.round(ev.y),
+        regionId: ev.regionId, regionName: ev.regionName,
+        endsAt: now + Math.round(ev.timer * 1000),
+        seed: Math.round((ev.seed || 0) * 100) / 100
+      } : null
+    });
+  }
+  _mpAdoptWorldState(msg, fromId) {
+    const mp = this._mp;
+    if (fromId === mp.sessionId) return;
+    // Só o líder manda no mundo; na janela inicial aceita de quem entrou
+    // antes de mim (a lista de remotos ainda pode estar incompleta).
+    const sender = mp.remotes.get(fromId);
+    const inWindow = Date.now() < (mp.worldSyncUntil || 0);
+    const senderOlder = sender && (sender.joinedAt || Infinity) < (mp.joinedAt || Infinity);
+    if (fromId !== this._mpLeaderId() && !(inWindow && senderOlder)) return;
+    if (this._mpIsLeader() && !inWindow) return; // eu sou a fonte
+    // hora do dia + clima + Aurora do líder (mundo único)
+    const tod = Number(msg.tod);
+    if (Number.isFinite(tod) && tod >= 0 && tod < 24) {
+      let diff = Math.abs(tod - this.timeOfDay);
+      if (diff > 12) diff = 24 - diff;
+      if (diff > 0.02) this.timeOfDay = tod;
+    }
+    const weathers = ['Ensolarado', 'Nublado', 'Chuvoso', 'Tempestade', 'Neblina', 'Ventania', 'Nevasca'];
+    if (weathers.includes(msg.weather) && msg.weather !== this.weather) {
+      this._weatherPrev = this.weather;
+      this._weatherBlendT = 0;
+      this._lightningNext = null;
+      this.weather = msg.weather;
+    }
+    this.weatherTimer = Math.max(this.weatherTimer || 0, 60); // quem manda é o líder
+    if (msg.aurora === 1 && !this.auroraActive && this._isNight()) this._startAurora('natural');
+    else if (msg.aurora === 0 && this.auroraActive) this._endAurora();
+    // evento oceânico do líder (mesmo tipo/lugar/tempo p/ todos)
+    const ev = msg.ev;
+    if (!ev) {
+      if (this.oceanEvent && this.oceanEvent.shared) {
+        const def = this.oceanEvent.def;
+        this.oceanEvent = null;
+        this.notify(`${def.icon} ${def.name} terminou.`, false);
+        this._updateHUD();
+      } else if (this.oceanEvent && inWindow) {
+        this.oceanEvent = null; // meu evento local divergente sai de cena
+        this._updateHUD();
+      }
+      return;
+    }
+    const def = OCEAN_EVENT_DEFS.find(d => d.id === ev.defId);
+    if (!def) return;
+    const endsAt = Number(ev.endsAt);
+    const timer = (endsAt - Date.now()) / 1000;
+    if (!Number.isFinite(timer) || timer <= 0 || timer > def.duration + 10) return;
+    const x = Number(ev.x), y = Number(ev.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y) ||
+        Math.abs(x) > WORLD_HALF + 200 || Math.abs(y) > WORLD_HALF + 200) return;
+    const cur = this.oceanEvent;
+    if (cur && cur.wid === ev.wid) {
+      cur.timer = timer; // mesmo evento: só corrige o relógio
+      cur.age = Math.max(0, def.duration - timer);
+      return;
+    }
+    this.oceanEvent = {
+      def, x, y,
+      regionId: String(ev.regionId || '').slice(0, 24),
+      regionName: this._mpClean(ev.regionName, 'oceano', 40),
+      timer, age: Math.max(0, def.duration - timer),
+      seed: Number.isFinite(Number(ev.seed)) ? Number(ev.seed) : 0,
+      rewardClaimed: false, source: 'sala', shared: true, wid: String(ev.wid || '').slice(0, 40)
+    };
+    this.notify(`${def.icon} ${def.name} perto de ${this.oceanEvent.regionName} (${Math.round(x)}, ${Math.round(y)})! ${def.desc}`, true);
+    this._updateHUD();
   }
   // v15.9.1: snapshot da meta coletiva p/ quem entra no meio da sessão.
   // Sem servidor não há autoridade global: vale o maior total válido entre
@@ -20450,6 +20579,7 @@ class OceanOdysseyGame {
         this._mpSysMsg(`🌊 ${this._mpClean(msg.n, 'Pescador')} entrou na sala.`);
         this._mpPublishPresence(true); // quem acabou de entrar me vê na hora
         this._mpSendGoalState(); // e já recebe a meta atual da sessão
+        this._mpSendWorldState(true); // e o mundo atual, se eu for o líder
         this._mpRenderPanel();
       }
       r.seq = seq || r.seq;
@@ -20461,6 +20591,9 @@ class OceanOdysseyGame {
       r.level = Math.max(1, Math.min(100, Math.floor(Number(msg.lv)) || 1));
       r.dir = ['up', 'down', 'left', 'right'].includes(msg.d) ? msg.d : 'down';
       r.state = ['pe', 'barco', 'nadando', 'pescando'].includes(msg.s) ? msg.s : 'pe';
+      // v15.9.5: embarcado é barco, nunca nadando (flag explícita manda)
+      if (msg.ib === 1) r.state = 'barco';
+      r.boatId = BOATS_DATA.some(b => b.id === msg.bt) ? msg.bt : 'jangada';
       r.vertigo = msg.v === 1;
       r.angle = clamp(msg.ang, 7);
       r.outfit = /^#[0-9a-fA-F]{6}$/.test(ap.o || '') ? ap.o : '#0284c7';
@@ -20556,6 +20689,16 @@ class OceanOdysseyGame {
                fish: this._mpClean(msg.fish, 'um peixe', 48),
                kg: Math.round(Number(msg.kg) * 10) / 10 };
     }
+    if (msg.t === 'world-state') {
+      if (msg.ev !== null && msg.ev !== undefined) {
+        const ev = msg.ev;
+        if (!ev || typeof ev !== 'object' || Array.isArray(ev)) return null;
+        if (!OCEAN_EVENT_DEFS.some(d => d.id === ev.defId)) return null;
+        if (!Number.isFinite(Number(ev.x)) || !Number.isFinite(Number(ev.y))) return null;
+        if (!Number.isFinite(Number(ev.endsAt))) return null;
+      }
+      return {};
+    }
     if (msg.t === 'room-close') {
       if (fromId !== this._mpLeaderId()) return null; // só o líder encerra
       return {};
@@ -20571,7 +20714,7 @@ class OceanOdysseyGame {
   }
   _mpOnEvent(msg, fromQueue) {
     const mp = this._mp;
-    const allow = ['catch', 'room-close', 'goal-sync-req', 'goal-state',
+    const allow = ['catch', 'room-close', 'goal-sync-req', 'goal-state', 'world-sync-req', 'world-state',
                    'trade-req', 'trade-accept', 'trade-decline', 'trade-offer',
                    'trade-confirm', 'trade-cancel'];
     if (!allow.includes(msg.t)) return;
@@ -20604,6 +20747,10 @@ class OceanOdysseyGame {
     const name = this._mpClean(msg.n, 'Pescador');
     if (msg.t === 'goal-sync-req') {
       this._mpSendGoalState();
+    } else if (msg.t === 'world-sync-req') {
+      this._mpSendWorldState(true); // líder passa o mundo p/ quem entrou
+    } else if (msg.t === 'world-state') {
+      this._mpAdoptWorldState(msg, fromId);
     } else if (msg.t === 'goal-state') {
       this._mpAdoptGoalState(msg, fromId);
     } else if (msg.t === 'catch') {
@@ -20716,7 +20863,19 @@ class OceanOdysseyGame {
       mp.retryDelay = Math.min(30000, mp.retryDelay * 2);
       this._mpSyncUi(true);
     }
-    if (mp.status === 'on') { this._mpPublishPresence(false); this._mpPublishSocial(false); this._mpDrainEventQueue(); }
+    if (mp.status === 'on') {
+      this._mpPublishPresence(false); this._mpPublishSocial(false); this._mpDrainEventQueue();
+      // v15.9.5: líder mantém o mundo da sala sincronizado (heartbeat ~5s);
+      // ao assumir a liderança, publica o estado atual sem resetar nada.
+      const leaderNow = this._mpIsLeader();
+      if (leaderNow && !mp.wasLeader && Date.now() >= (mp.worldSyncUntil || 0)) {
+        if (this.oceanEvent) this.oceanEvent.shared = true;
+        this._mpSendWorldState(true);
+      } else if (leaderNow) {
+        this._mpSendWorldState(false);
+      }
+      mp.wasLeader = leaderNow;
+    }
     // SEM DELAY: nada de buffer. A posição exibida projeta
     // a última posição recebida pela velocidade dele (extrapolação curta,
     // teto 350ms) e converge rápido (~50ms) — o remoto fica onde ele está.
@@ -21328,14 +21487,22 @@ class OceanOdysseyGame {
       ctx.fillStyle = 'rgba(2,12,24,.30)';
       ctx.beginPath(); ctx.ellipse(0, 12, 11, 4.2, 0, 0, Math.PI * 2); ctx.fill();
       if (r.state === 'barco') {
-        // barquinho top-view simplificado na direção dele
+        // v15.9.5: barco equipado dele (modelo/cor/tamanho), top-view
+        const bData = BOATS_DATA.find(b => b.id === r.boatId) || BOATS_DATA[0];
+        const L = Math.max(44, Math.min(104, bData.len || 56));
+        const W = Math.max(20, Math.min(46, bData.wid || 26));
         ctx.save(); ctx.rotate((r.angle || 0) - Math.PI / 2);
-        ctx.fillStyle = '#8a5a33';
+        ctx.fillStyle = bData.color || '#8a5a33';
         ctx.beginPath();
-        ctx.moveTo(0, -30); ctx.quadraticCurveTo(13, -8, 11, 20); ctx.quadraticCurveTo(0, 27, -11, 20);
-        ctx.quadraticCurveTo(-13, -8, 0, -30); ctx.fill();
+        ctx.moveTo(0, -L / 2);
+        ctx.quadraticCurveTo(W / 2, -L * 0.15, W * 0.42, L * 0.34);
+        ctx.quadraticCurveTo(0, L * 0.46, -W * 0.42, L * 0.34);
+        ctx.quadraticCurveTo(-W / 2, -L * 0.15, 0, -L / 2);
+        ctx.fill();
         ctx.strokeStyle = 'rgba(40,20,5,.7)'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = '#a9743f'; ctx.fillRect(-8, -2, 16, 5);
+        ctx.fillStyle = 'rgba(255,255,255,.28)';
+        ctx.beginPath(); ctx.ellipse(0, L * 0.05, W * 0.30, L * 0.30, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-W * 0.32, -2, W * 0.64, 5);
         ctx.restore();
       }
       if (r.state === 'nadando') {
@@ -21379,17 +21546,83 @@ class OceanOdysseyGame {
       ctx.fillStyle = skin;
       ctx.beginPath(); ctx.arc(0, hy, 7.5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = 'rgba(15,23,42,.4)'; ctx.lineWidth = 1; ctx.stroke();
-      if (r.hat && r.hat !== 'none' && r.hat !== 'nenhum') {
-        ctx.fillStyle = r.hat === 'pirata' ? '#1f2937' : r.hat === 'palha' ? '#e7c46a' : '#0e7490';
-        ctx.beginPath(); ctx.ellipse(0, hy - 1, 9.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = r.hat === 'pirata' ? '#111827' : r.hat === 'palha' ? '#d9a94a' : '#155e75';
-        ctx.beginPath(); ctx.ellipse(0, hy - 2.5, 6, 4.6, 0, 0, Math.PI * 2); ctx.fill();
-      } else {
+      // v15.9.5: cabelo por formato + chapéu fiel ao dele (antes coroa/
+      // bandana/visor caíam num chapéu azul genérico que cobria o rosto)
+      if (r.hairStyle !== 'careca') {
         ctx.fillStyle = hair;
+        if (r.hairStyle === 'longo') {
+          ctx.beginPath(); ctx.roundRect(-8, hy - 7.5, 16, 15, 6); ctx.fill();
+          if (r.dir !== 'up') {
+            ctx.fillStyle = skin;
+            ctx.beginPath(); ctx.arc(r.dir === 'left' ? -1.6 : (r.dir === 'right' ? 1.6 : 0), hy + 0.8, 6.2, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (r.hairStyle === 'espetado') {
+          ctx.beginPath(); ctx.moveTo(-7.4, hy - 1);
+          for (let i = 0; i <= 4; i++) {
+            const sx = -7.4 + i * 3.7;
+            ctx.lineTo(sx + 1.8, hy - 9.5); ctx.lineTo(sx + 3.7, hy - 2.5);
+          }
+          ctx.lineTo(7.4, hy - 1); ctx.closePath(); ctx.fill();
+        } else if (r.hairStyle === 'moicano') {
+          ctx.beginPath(); ctx.roundRect(-2.2, hy - 11, 4.4, 8, 2); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(0, hy - 1.5, 7.4, Math.PI, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-4.5, hy - 4.5, 2.6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(4.5, hy - 4.5, 2.6, 0, Math.PI * 2); ctx.fill();
+          if (r.dir === 'up') { ctx.beginPath(); ctx.ellipse(0, hy + 1.5, 6.6, 5.4, 0, 0, Math.PI * 2); ctx.fill(); }
+        }
+      }
+      if (r.hat === 'cap') {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(0, hy - 3.5, 7.6, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillRect(-7.6, hy - 4.2, 15.2, 2.2);
+        if (r.dir !== 'up') {
+          ctx.beginPath(); ctx.roundRect(r.dir === 'left' ? -11 : 2, hy - 3.4, 9, 2.4, 1.2); ctx.fill();
+        }
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(0, hy - 8.5, 1.8, 0, Math.PI * 2); ctx.fill();
+      } else if (r.hat === 'bandana') {
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(0, hy - 2.8, 7.7, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillRect(-7.7, hy - 3.8, 15.4, 2.6);
+        ctx.beginPath(); ctx.moveTo(7, hy - 3); ctx.lineTo(11, hy + 1); ctx.lineTo(7.5, hy + 1.5); ctx.closePath(); ctx.fill();
+      } else if (r.hat === 'visor') {
+        if (r.dir === 'up') {
+          ctx.strokeStyle = '#164e63'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(-7, hy - 0.8); ctx.lineTo(7, hy - 0.8); ctx.stroke();
+        } else {
+          const vx = r.dir === 'left' ? -2.2 : (r.dir === 'right' ? 2.2 : 0);
+          ctx.fillStyle = '#164e63';
+          ctx.beginPath(); ctx.roundRect(vx - 7, hy - 3, 14, 5, 2.4); ctx.fill();
+          ctx.fillStyle = '#22d3ee';
+          ctx.beginPath(); ctx.roundRect(vx - 5.8, hy - 2.2, 11.6, 3.4, 1.8); ctx.fill();
+        }
+      } else if (r.hat === 'crown') {
+        ctx.fillStyle = '#facc15';
         ctx.beginPath();
-        ctx.ellipse(0, hy - 2.2, 7.3, r.dir === 'up' ? 6.8 : 5.2, 0, Math.PI, Math.PI * 2);
-        ctx.fill();
-        if (r.dir === 'up') { ctx.beginPath(); ctx.ellipse(0, hy + 1.5, 6.6, 5.4, 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.moveTo(-6, hy - 5); ctx.lineTo(-6, hy - 10); ctx.lineTo(-3, hy - 7); ctx.lineTo(0, hy - 11);
+        ctx.lineTo(3, hy - 7); ctx.lineTo(6, hy - 10); ctx.lineTo(6, hy - 5);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#a16207'; ctx.lineWidth = 0.9; ctx.stroke();
+        if (r.dir !== 'up') {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(0, hy - 6.2, 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (r.hat === 'palha') {
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.ellipse(0, hy - 4.5, 11, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#fcd34d';
+        ctx.beginPath(); ctx.arc(0, hy - 4.8, 6, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(-6, hy - 5.6, 12, 1.8);
+      } else if (r.hat === 'pirata') {
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(-10, hy - 3.5);
+        ctx.quadraticCurveTo(0, hy - 13, 10, hy - 3.5);
+        ctx.quadraticCurveTo(0, hy - 6.5, -10, hy - 3.5);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.1; ctx.stroke();
       }
       if (r.dir !== 'up') { // olhinhos de frente/lado
         ctx.fillStyle = '#0f172a';
