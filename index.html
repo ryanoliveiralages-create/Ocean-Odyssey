@@ -2,10 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
+<meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v16.0</title>
+<title>Ocean Odyssey v16.1.3</title>
 <style>
   :root {
+    color-scheme: dark;
     --ocean-deep: #041324;
     --ocean-mid: #0b3954;
     --accent: #38bdf8;
@@ -782,7 +784,8 @@
     position: absolute;
     top: 2px;
     bottom: 2px;
-    background: linear-gradient(180deg, #fff 0%, #dce5ec 100%);
+    background: #ffffff;
+    forced-color-adjust: none;
     border: 1px solid #fff;
     border-radius: 2px;
     box-shadow: 0 0 7px rgba(255,255,255,.35);
@@ -803,7 +806,8 @@
   .mg-progress-fill {
     width: 100%;
     height: 100%;
-    background: #fff;
+    background: #ffffff;
+    forced-color-adjust: none;
     border-radius: 999px;
     transform: scaleX(0);
     transform-origin: left center;
@@ -3390,6 +3394,37 @@
   .oo-guide-list{display:flex;flex-direction:column;gap:6px}
   .oo-guide-row{display:flex;gap:8px;justify-content:space-between;align-items:center;background:rgba(8,47,73,.55);border:1px solid rgba(125,211,252,.25);border-radius:8px;padding:7px 9px;font-size:12px;min-width:0}
   .oo-guide-row span{min-width:0}
+
+  /* v16.1 CORRIGIDA — rolagem de verdade em TODOS os modais.
+     Causa: modal largo com overflow:hidden + cartão de vara mais alto
+     que a janela = botão Comprar inalcançável; .oo-scroll genérico sem
+     flex/touch. Agora: corpo do modal rola, toda área interna aceita
+     arrastar com o dedo, cartão de vara compacto e Comprar fixo. */
+  .modal-body { overflow-y: auto; overflow-x: hidden; touch-action: pan-y;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .modal-window.oo-wide .modal-body { overflow-y: auto; overflow-x: hidden; }
+  .oo-scroll, .oo-shop-scroll, .oo-detail, .oo-bait-col, .oo-regions,
+  .oo-best-grid, .oo-guide-list, .oo-rod-strip {
+    touch-action: pan-y; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; }
+  .oo-scroll { flex: 1 1 auto; }
+  .oo-rod-strip { touch-action: pan-x; }
+  .modal-tabs { touch-action: pan-x; -webkit-overflow-scrolling: touch; }
+  .oo-shop-rod .oo-rod-art { flex: 0 0 auto; min-height: 0; }
+  .oo-shop-rod .oo-rod-art canvas.rod-preview-canvas {
+    width: 100% !important; height: auto !important; max-height: 92px;
+    object-fit: contain; }
+  .oo-shop-rod .oo-desc { -webkit-line-clamp: 2; }
+  .oo-shop-rod > .btn { position: sticky; bottom: 0; z-index: 2;
+    margin-top: auto; box-shadow: 0 -6px 14px rgba(2,10,22,.65); }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .oo-shop-rod .oo-rod-art canvas.rod-preview-canvas { max-height: 52px; }
+    .oo-shop-rod .oo-desc { display: none; }
+    .oo-shop-rod .oo-shop-skill { display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden; }
+    .oo-shop-grid { grid-auto-rows: min-content; }
+    .oo-shop-rod { height: auto; }
+  }
 </style>
 </head>
 <body>
@@ -3457,7 +3492,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v16.0</div>
+  <div class="title-badge">OCEAN ODYSSEY v16.1.3</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra mais de 210 espécies!</p>
 
@@ -3817,7 +3852,7 @@
 /* ============================================================================
    1. BANCOS DE DADOS EXPANDIDOS v2.7 (12 ILHAS + VERTIGO + OCEANO + 172 PEIXES)
    ============================================================================ */
-const WORLD_HALF = 5300;
+const WORLD_HALF = 8800; // v16.1: mapa ampliado (centros x1,7, raios x1,55)
 
 /* ============================================================================
    v14.0 (Etapa 5.0) — SISTEMA CENTRAL DE EVENTOS OCEÂNICOS (2D top-view)
@@ -3971,22 +4006,22 @@ const ENCHANTMENTS = [
 const ENCHANT_BY_ID = Object.fromEntries(ENCHANTMENTS.map(e => [e.id, e]));
 
 const REGIONS = [
-  { id: 'porto',      name: 'Porto Inicial',          icon: '🏝️', requiredLevel: 1,  x: 0,     y: 0,     radius: 260, sand: '#e6d39a', grass: '#3fa356', inner: '#318a46', shallow: '#189ab4', biome: 'tropical',  desc: 'Porto acolhedor com docas, farol e lojas para iniciantes.' },
-  { id: 'palmeiras',  name: 'Ilha das Palmeiras',     icon: '🌴', requiredLevel: 5,  x: 1390,   y: -750,  radius: 280, sand: '#f3e2a9', grass: '#47b058', inner: '#2f8e41', shallow: '#14b8a6', biome: 'tropical',  desc: 'Areias douradas, coqueiros e cardumes tropicais vibrantes.' },
-  { id: 'recife',     name: 'Recife Colorido',        icon: '🪸', requiredLevel: 10, x: 1220,   y: 1220,   radius: 240, sand: '#f5d0fe', grass: '#2dd4bf', inner: '#14b8a6', shallow: '#22d3ee', biome: 'reef',      desc: 'Águas rasas cristalinas repletas de corais luminescentes.' },
-  { id: 'naufragios', name: 'Baía dos Naufrágios',    icon: '🏴‍☠️', requiredLevel: 15, x: -1330,  y: 1100,   radius: 270, sand: '#a89582', grass: '#64748b', inner: '#475569', shallow: '#0f766e', biome: 'wreck',     desc: 'Cascos antigos encalhados guardam tesouros e enguias.' },
-  { id: 'vulcanica',  name: 'Ilha Vulcânica',         icon: '🌋', requiredLevel: 20, x: 2580,  y: 1290,   radius: 300, sand: '#44403c', grass: '#991b1b', inner: '#dc2626', shallow: '#c2410c', biome: 'volcanic',  desc: 'Rocha basáltica ardente onde nadam criaturas de magma.' },
-  { id: 'glacial',    name: 'Arquipélago Glacial',    icon: '❄️', requiredLevel: 25, x: -2520, y: -1430,  radius: 310, sand: '#cbd5e1', grass: '#e0f2fe', inner: '#bae6fd', shallow: '#38bdf8', biome: 'glacial',   desc: 'Geleiras milenares e águas congelantes de espécies boreais.' },
-  { id: 'submersa',   name: 'Floresta Submersa',      icon: '🌿', requiredLevel: 30, x: -1290,  y: -1330,  radius: 250, sand: '#65a30d', grass: '#15803d', inner: '#166534', shallow: '#059669', biome: 'sunken',    desc: 'Ruínas cobertas por algas gigantes e flora aquática.' },
-  { id: 'cristalina', name: 'Caverna Cristalina',     icon: '💎', requiredLevel: 35, x: 1900,  y: -2240, radius: 265, sand: '#6366f1', grass: '#4338ca', inner: '#312e81', shallow: '#818cf8', biome: 'crystal',   desc: 'Formações de quartzo energético que amplificam mutações.' },
-  { id: 'tempestades',name: 'Mar das Tempestades',    icon: '⛈️', requiredLevel: 40, x: -2690, y: 1430,   radius: 285, sand: '#475569', grass: '#334155', inner: '#1e293b', shallow: '#1d4ed8', biome: 'storm',     desc: 'Ondas violentas e relâmpagos constantes atraem leviatãs.' },
-  { id: 'abismo',     name: 'Abismo Oceânico',        icon: '🕳️', requiredLevel: 45, x: 270,   y: 2690,  radius: 290, sand: '#1e293b', grass: '#1e1b4b', inner: '#0f172a', shallow: '#1e3a8a', biome: 'abyss',     desc: 'Fossa abissal de escuridão profunda e monstros colossais.' },
-  { id: 'fantasma',   name: 'Ilha Fantasma',          icon: '👻', requiredLevel: 50, x: -480,  y: -2690, radius: 260, sand: '#6d28d9', grass: '#5b21b6', inner: '#4c1d95', shallow: '#4338ca', biome: 'ghost',     desc: 'Envolta em névoa espectral, surge com força total à noite.' },
-  { id: 'santuario',  name: 'Santuário do Leviatã',   icon: '🐉', requiredLevel: 60, x: 2960,  y: -820,  radius: 320, sand: '#d97706', grass: '#b45309', inner: '#78350f', shallow: '#0284c7', biome: 'sanctuary', desc: 'Templo ancestral dos mares onde habitam seres primordiais.' },
-  { id: 'atlantida',  name: 'Cidade Submersa de Atlântida', icon: '🏛️', requiredLevel: 68, x: -3820, y: -3140, radius: 340, sand: '#0284c7', grass: '#0e7490', inner: '#f59e0b', shallow: '#38bdf8', biome: 'atlantis',  desc: 'Ruínas monumentais douradas e azuis guardadas por sentinelas antigos.' },
-  { id: 'celestial',  name: 'Arquipélago Celestial',  icon: '☁️', requiredLevel: 75, x: 4000,  y: -3660, radius: 330, sand: '#fef3c7', grass: '#e0f2fe', inner: '#fde047', shallow: '#bae6fd', biome: 'celestial', desc: 'Ilhas suspensas acima das nuvens com cascatas infinitas e cristais astrais.' },
-  { id: 'fenda_vulc', name: 'Fenda Vulcânica',        icon: '🌋', requiredLevel: 72, x: 4110,  y: 3320,  radius: 335, sand: '#1c1917', grass: '#7f1d1d', inner: '#ea580c', shallow: '#dc2626', biome: 'rift',      desc: 'Fissuras submarinas incandescentes com lava viva, vapor e minérios raros.' },
-  { id: 'cemiterio',  name: 'Cemitério dos Navios',   icon: '⚓', requiredLevel: 62, x: -3940, y: 3370,  radius: 345, sand: '#334155', grass: '#1e293b', inner: '#0f172a', shallow: '#0d9488', biome: 'graveyard', desc: 'Cascos partidos, mastros submersos, névoa densa e o Navio Fantasma.' }
+  { id: 'porto',      name: 'Porto Inicial',          icon: '🏝️', requiredLevel: 1,  x: 0,    y: 0,    radius: 405, sand: '#e6d39a', grass: '#3fa356', inner: '#318a46', shallow: '#189ab4', biome: 'tropical',  desc: 'Porto acolhedor com docas, farol e lojas para iniciantes.' },
+  { id: 'palmeiras',  name: 'Ilha das Palmeiras',     icon: '🌴', requiredLevel: 5,  x: 2360, y: -1280,radius: 435, sand: '#f3e2a9', grass: '#47b058', inner: '#2f8e41', shallow: '#14b8a6', biome: 'tropical',  desc: 'Areias douradas, coqueiros e cardumes tropicais vibrantes.' },
+  { id: 'recife',     name: 'Recife Colorido',        icon: '🪸', requiredLevel: 10, x: 2070, y: 2070, radius: 370, sand: '#f5d0fe', grass: '#2dd4bf', inner: '#14b8a6', shallow: '#22d3ee', biome: 'reef',      desc: 'Águas rasas cristalinas repletas de corais luminescentes.' },
+  { id: 'naufragios', name: 'Baía dos Naufrágios',    icon: '🏴‍☠️', requiredLevel: 15, x: -2260,y: 1870, radius: 420, sand: '#a89582', grass: '#64748b', inner: '#475569', shallow: '#0f766e', biome: 'wreck',     desc: 'Cascos antigos encalhados guardam tesouros e enguias.' },
+  { id: 'vulcanica',  name: 'Ilha Vulcânica',         icon: '🌋', requiredLevel: 20, x: 4390, y: 2190, radius: 465, sand: '#44403c', grass: '#991b1b', inner: '#dc2626', shallow: '#c2410c', biome: 'volcanic',  desc: 'Rocha basáltica ardente onde nadam criaturas de magma.' },
+  { id: 'glacial',    name: 'Arquipélago Glacial',    icon: '❄️', requiredLevel: 25, x: -4280,y: -2430,radius: 480, sand: '#cbd5e1', grass: '#e0f2fe', inner: '#bae6fd', shallow: '#38bdf8', biome: 'glacial',   desc: 'Geleiras milenares e águas congelantes de espécies boreais.' },
+  { id: 'submersa',   name: 'Floresta Submersa',      icon: '🌿', requiredLevel: 30, x: -2190,y: -2260,radius: 390, sand: '#65a30d', grass: '#15803d', inner: '#166534', shallow: '#059669', biome: 'sunken',    desc: 'Ruínas cobertas por algas gigantes e flora aquática.' },
+  { id: 'cristalina', name: 'Caverna Cristalina',     icon: '💎', requiredLevel: 35, x: 3230, y: -3810,radius: 410, sand: '#6366f1', grass: '#4338ca', inner: '#312e81', shallow: '#818cf8', biome: 'crystal',   desc: 'Formações de quartzo energético que amplificam mutações.' },
+  { id: 'tempestades',name: 'Mar das Tempestades',    icon: '⛈️', requiredLevel: 40, x: -4570,y: 2430, radius: 440, sand: '#475569', grass: '#334155', inner: '#1e293b', shallow: '#1d4ed8', biome: 'storm',     desc: 'Ondas violentas e relâmpagos constantes atraem leviatãs.' },
+  { id: 'abismo',     name: 'Abismo Oceânico',        icon: '🕳️', requiredLevel: 45, x: 460,  y: 4570, radius: 450, sand: '#1e293b', grass: '#1e1b4b', inner: '#0f172a', shallow: '#1e3a8a', biome: 'abyss',     desc: 'Fossa abissal de escuridão profunda e monstros colossais.' },
+  { id: 'fantasma',   name: 'Ilha Fantasma',          icon: '👻', requiredLevel: 50, x: -820, y: -4570,radius: 405, sand: '#6d28d9', grass: '#5b21b6', inner: '#4c1d95', shallow: '#4338ca', biome: 'ghost',     desc: 'Envolta em névoa espectral, surge com força total à noite.' },
+  { id: 'santuario',  name: 'Santuário do Leviatã',   icon: '🐉', requiredLevel: 60, x: 5030, y: -1390,radius: 495, sand: '#d97706', grass: '#b45309', inner: '#78350f', shallow: '#0284c7', biome: 'sanctuary', desc: 'Templo ancestral dos mares onde habitam seres primordiais.' },
+  { id: 'atlantida',  name: 'Cidade Submersa de Atlântida', icon: '🏛️', requiredLevel: 68, x: -6490,y: -5340,radius: 525, sand: '#0284c7', grass: '#0e7490', inner: '#f59e0b', shallow: '#38bdf8', biome: 'atlantis',  desc: 'Ruínas monumentais douradas e azuis guardadas por sentinelas antigos.' },
+  { id: 'celestial',  name: 'Arquipélago Celestial',  icon: '☁️', requiredLevel: 75, x: 6800, y: -6220,radius: 510, sand: '#fef3c7', grass: '#e0f2fe', inner: '#fde047', shallow: '#bae6fd', biome: 'celestial', desc: 'Ilhas suspensas acima das nuvens com cascatas infinitas e cristais astrais.' },
+  { id: 'fenda_vulc', name: 'Fenda Vulcânica',        icon: '🌋', requiredLevel: 72, x: 6990, y: 5640, radius: 520, sand: '#1c1917', grass: '#7f1d1d', inner: '#ea580c', shallow: '#dc2626', biome: 'rift',      desc: 'Fissuras submarinas incandescentes com lava viva, vapor e minérios raros.' },
+  { id: 'cemiterio',  name: 'Cemitério dos Navios',   icon: '⚓', requiredLevel: 62, x: -6700,y: 5730, radius: 535, sand: '#334155', grass: '#1e293b', inner: '#0f172a', shallow: '#0d9488', biome: 'graveyard', desc: 'Cascos partidos, mastros submersos, névoa densa e o Navio Fantasma.' }
 ];
 
 // v15.5.2: CLIMA LOCAL POR ILHA. Cada ilha tem seu clima próprio, coerente
@@ -4428,18 +4463,18 @@ const QUESTS_DATA = [
 ];
 
 const NPCS_DATA = [
-  { id: 'npc_velho',   name: 'Mestre Barnabé',     tag: 'Missões', icon: '📜',      color: '#f59e0b', region: 'porto',      dx: -45, dz: -65, role: 'quests',  dialog: 'O oceano recompensa a paciência! Complete missões para ganhar relíquias.' },
-  { id: 'npc_merc',    name: 'Mercadora Coralina', tag: 'Loja', icon: '🏪', color: '#38bdf8', region: 'porto',      dx: 55,  dz: -40, role: 'shop',    dialog: 'Minha loja tem iscas, poções e equipamentos de mergulho — e compro seus peixes frescos! As VARAS não ficam mais aqui: cada ilha tem um Irmão Comerciante com suportes de varas ao lado da casa dele. Barcos? Só nas docas. Encantamentos? Só no Altar da Caverna Cristalina, à noite.' },
-  { id: 'npc_mergulho',name: 'Mergulhadora Marina',tag: 'Mergulho', icon: '🤿',     color: '#2dd4bf', region: 'recife',     dx: 35,  dz: 40,  role: 'diving',  dialog: 'Aprimore seu cilindro e nadadeiras para explorar o fundo do mar e Vertigo!' },
+  { id: 'npc_velho',   name: 'Mestre Barnabé',     tag: 'Missões', icon: '📜',      color: '#f59e0b', region: 'porto',      dx: -70, dz: -101, role: 'quests',  dialog: 'O oceano recompensa a paciência! Complete missões para ganhar relíquias.' },
+  { id: 'npc_merc',    name: 'Mercadora Coralina', tag: 'Loja', icon: '🏪', color: '#38bdf8', region: 'porto',      dx: 85, dz: -62, role: 'shop',    dialog: 'Minha loja tem iscas, poções e equipamentos de mergulho — e compro seus peixes frescos! As VARAS não ficam mais aqui: cada ilha tem um Irmão Comerciante com suportes de varas ao lado da casa dele. Barcos? Só nas docas. Encantamentos? Só no Altar da Caverna Cristalina, à noite.' },
+  { id: 'npc_mergulho',name: 'Mergulhadora Marina',tag: 'Mergulho', icon: '🤿',     color: '#2dd4bf', region: 'recife',     dx: 54, dz: 62,  role: 'diving',  dialog: 'Aprimore seu cilindro e nadadeiras para explorar o fundo do mar e Vertigo!' },
   // v10.66/v10.67: NPCs de serviço (substituem o menu rápido de ícones); loja única com a Coralina
-  { id: 'npc_oficina', name: 'Ferreiro Hasty',     tag: 'Oficina',    icon: '⚒️', color: '#dc2626', region: 'fenda_vulc', dx: -184, dz: 117, role: 'crafting',    dialog: 'Forjei minha oficina aqui na Fenda Vulcânica — o calor da lava é o melhor forno do arquipélago! Traga materiais que eu forjo varas relíquia e equipamentos!' },
-  { id: 'npc_exp',     name: 'Capitã Rumo',        tag: 'Expedições', icon: '🧭', color: '#0ea5e9', region: 'porto',      dx: 30,   dz: -140, role: 'expeditions', dialog: 'Expedições, chefes e companheiros: é comigo que você se prepara!' },
-  { id: 'npc_aquario', name: 'Aquarista Nilo',     tag: 'Aquário',    icon: '🐠', color: '#22d3ee', region: 'recife',     dx: 85,   dz: -55, role: 'aquarium',    dialog: 'Seu aquário particular fica aqui, entre os corais. Vamos ver os peixes?' },
+  { id: 'npc_oficina', name: 'Ferreiro Hasty',     tag: 'Oficina',    icon: '⚒️', color: '#dc2626', region: 'fenda_vulc', dx: -285, dz: 181, role: 'crafting',    dialog: 'Forjei minha oficina aqui na Fenda Vulcânica — o calor da lava é o melhor forno do arquipélago! Traga materiais que eu forjo varas relíquia e equipamentos!' },
+  { id: 'npc_exp',     name: 'Capitã Rumo',        tag: 'Expedições', icon: '🧭', color: '#0ea5e9', region: 'porto',      dx: 46, dz: -217, role: 'expeditions', dialog: 'Expedições, chefes e companheiros: é comigo que você se prepara!' },
+  { id: 'npc_aquario', name: 'Aquarista Nilo',     tag: 'Aquário',    icon: '🐠', color: '#22d3ee', region: 'recife',     dx: 132, dz: -85, role: 'aquarium',    dialog: 'Seu aquário particular fica aqui, entre os corais. Vamos ver os peixes?' },
   // v15.7.0: NPC de missões/contratos diários na ilha dos corais (Recife Colorido).
-  { id: 'npc_contratos', name: 'Capitã Pérola',    tag: 'Contratos Diários', icon: '📜', color: '#f472b6', region: 'recife', dx: -75, dz: 60, role: 'contracts', dialog: 'Todo dia eu prego 3 contratos novos no quadro dos corais, pescador. Complete, volte aqui e eu pago em moedas e XP!' },
-  { id: 'npc_museu',   name: 'Curadora Violeta',   tag: 'Museu',      icon: '🏛️', color: '#e879f9', region: 'naufragios', dx: -60,  dz: -45, role: 'museum',      dialog: 'O Museu Oceanográfico guarda suas conquistas e títulos.' },
+  { id: 'npc_contratos', name: 'Capitã Pérola',    tag: 'Contratos Diários', icon: '📜', color: '#f472b6', region: 'recife', dx: -116, dz: 93, role: 'contracts', dialog: 'Todo dia eu prego 3 contratos novos no quadro dos corais, pescador. Complete, volte aqui e eu pago em moedas e XP!' },
+  { id: 'npc_museu',   name: 'Curadora Violeta',   tag: 'Museu',      icon: '🏛️', color: '#e879f9', region: 'naufragios', dx: -93, dz: -70, role: 'museum',      dialog: 'O Museu Oceanográfico guarda suas conquistas e títulos.' },
   // v15.5: vendedora do Traje de Frio no Arquipélago Glacial.
-  { id: 'npc_frio',    name: 'Yuki, a Costureira Glacial', tag: 'Traje de Frio', icon: '🧥', color: '#7dd3fc', region: 'glacial', dx: 95, dz: 85, role: 'cold_suit', dialog: 'Brrr! Sem proteção, o frio daqui derruba sua temperatura até -12° e você morre congelado. Meu Traje de Frio custa 150.000 moedas e resolve isso de vez.' }
+  { id: 'npc_frio',    name: 'Yuki, a Costureira Glacial', tag: 'Traje de Frio', icon: '🧥', color: '#7dd3fc', region: 'glacial', dx: 147, dz: 132, role: 'cold_suit', dialog: 'Brrr! Sem proteção, o frio daqui derruba sua temperatura até -12° e você morre congelado. Meu Traje de Frio custa 150.000 moedas e resolve isso de vez.' }
 ];
 
 /* ============================================================================
@@ -4754,6 +4789,29 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v16.1.3', title: 'De Costas: Só a Parte de Cima da Vara', items: [
+    'COSTAS DO JEITO CERTO 🎣: pescando ou segurando a vara de costas, agora SÓ A PARTE DE CIMA da vara aparece, saindo por trás do ombro — como quem está de costas para você segurando a vara na frente do corpo. Cabo, carretilha e a parte de baixo ficam escondidos atrás do personagem, sem vara atravessando a cabeça e sem mãos aparecendo dos lados do tronco: só as mangas junto aos ombros, com os braços esticados para a frente.',
+    'VALE EM TUDO ✋: parado, na preparação, no arremesso, na espera, na fisgada, no minigame, na captura e no recolhimento — na terra, no barco (inclusive virando o barco, sem salto) e nos outros jogadores online. A linha e a boia continuam nascendo da ponta real da vara. De frente e de lado nada muda: as duas mãos seguem segurando o cabo, com luva se tiver luva. Com lamparina de costas, ela continua visível ao lado do corpo, com a mão na alça. A vara guardada nas costas continua diagonal como sempre foi.'
+  ] },
+  { version: 'v16.1.2', title: 'De Costas Sem Estranheza: Vara por Cima do Ombro', items: [
+    'COSTAS CONSERTADAS 🎣: pescando de costas, a vara não atravessa mais o meio da cabeça nem do corpo. Agora ela sai ao lado do tronco e inclina por cima do ombro, apontando para longe como quem segura a vara de verdade — na preparação, no arremesso, na espera, na fisgada, no minigame, na captura e no recolhimento.',
+    'DUAS MÃOS VISÍVEIS ✋✋: de costas as duas mãos aparecem segurando o cabo ao lado do corpo, com os braços saindo dos ombros certos, em vez de ficarem escondidas atrás do tronco. Continua valendo a regra: exatamente duas mãos sempre, com luva se tiver luva, no seu personagem, nos outros jogadores online e no barco.',
+    'LAMPARINA DE COSTAS 🏮: com lamparina equipada em Vertigo, de costas ela abre um pouco mais para o lado, com a mão segurando a alça bem visível ao lado do corpo. Pescando com lamparina de costas: uma mão na vara por cima do ombro e a outra na lamparina. A vara guardada nas costas continua diagonal como sempre foi.'
+  ] },
+  { version: 'v16.1.1', title: 'Duas Mãos de Verdade: Vara & Lamparina', items: [
+    'TERCEIRA MÃO REMOVIDA ✋: o personagem agora tem exatamente DUAS mãos em qualquer situação. Ao segurar, lançar ou pescar com a vara, as mãos saem dos lados do corpo e reaparecem em contato com o cabo, segurando a vara com as duas mãos — na preparação, no arremesso, na espera, na fisgada, no minigame, na captura e no recolhimento, de frente, de costas e de lado, na terra e no barco.',
+    'LAMPARINA NA MÃO 🏮: com lamparina equipada em Vertigo, uma mão segura a alça dela de verdade. Pescando com lamparina, fica uma mão na vara e a outra na lamparina, sem mão sobrando nem duplicada. Com a vara guardada, uma mão segura a lamparina e a outra fica livre.',
+    'LUVAS E TOM DE PELE 🧤: se você usa o acessório Luvas, as duas mãos aparecem com luva em todas as posições, inclusive segurando a vara e a lamparina; com traje equipado, valem as luvas do traje. Sem luva, as mãos seguem o tom de pele escolhido. Vale para você, para os outros jogadores online e na prévia de aparência.'
+  ] },
+  { version: 'v16.1', title: 'Corrigida: Mapa Gigante, Ilhas com Identidade & Rolagem', items: [
+    'MAPA MUITO MAIOR 🗺️: TODAS as 16 ilhas cresceram (raio cerca de 55% maior) e foram afastadas umas das outras — os centros ficaram 70% mais distantes e as barreiras do mundo foram de 5.300 para 8.800. Ilha nenhuma fica mais apertada nem colada na vizinha: cada uma virou um lugar grande de verdade para explorar, com NPCs, casa do Irmão Comerciante, suportes de varas, doca, lago e baú bem espaçados, sem amontoar. Minimapa, mapa grande, viagem rápida e X do tesouro acompanham o novo tamanho, e sua posição salva é levada para o mesmo lugar relativo — sem perder progresso nenhum.',
+    'CADA ILHA COM SUA IDENTIDADE 🏝️: o Porto Inicial ficou seguro e acolhedor, com praça, lampiões quentes, caixas, barris e bandeirinhas; Palmeiras ganhou redes e guarda-sol; Recife, corais, conchas e estrela-do-mar; Glacial, bonecos de neve e cristais de gelo; Vulcânica e Fenda, obsidiana, brasas e carvão; Cemitério, lápides e árvores mortas; Fantasma, pilares e chamas espectrais; Celestial, colunas, estrelas e flores; Atlântida, praça dourada e colunas; Santuário, braseiros e bandeiras de oração; Caverna, cristais e círculo de runas; Tempestades, mastro quebrado e poças; Abismo, cristais roxos e ossos; Floresta Submersa, cogumelos e vitórias-régias; Baía dos Naufrágios, âncora, caixas e madeira à deriva. Tudo visto de cima, no lugar certo de cada bioma.',
+    'SOMBRAS ESTRANHAS REMOVIDAS 🌤️: aquelas manchas escuras grandes na água e na terra sumiram — manchas do oceano, sombras de nuvem e névoa do tempo nublado foram suavizadas ao extremo e as sombras de casas, suportes e baús agora têm borda macia de verdade. O gráfico bonito continua, sem borrão escuro.',
+    'MINIGAME BRANCO DE VOLTA 🎣: a barra do minigame voltou a ser branca e legível em qualquer aparelho — inclusive com o modo escuro forçado do navegador, que estava invertendo o branco para preto. A zona de captura e a barra de progresso abaixo dela enchem com o peixe na zona e descem fora dela, como sempre foi. A lógica e a velocidade do progresso não mudaram.',
+    'ROLAGEM CONSERTADA 🧺: comprar vara no Irmão Comerciante e direto no suporte voltou a funcionar — a lista rola com o dedo, o cartão da vara ficou compacto no celular deitado e o botão Comprar fica sempre alcançável. Todas as abas do mercador (Loja, Varas, Missão e Guia) e os demais modais (lojas, inventário, bestiário, forja, trocas e contratos) ganharam a mesma rolagem de verdade.',
+    'MAIS LEVE E RÁPIDO ⚡: arte das varas nos suportes em cache, reflexo do sol e da lua desenhado em lote, cáusticas e névoa mais leves. A qualidade continua sendo a que você escolhe (Baixa/Média/Alta), sem troca automática — só ficou mais barato desenhar a mesma cena.',
+    'PROGRESSÃO BLINDADA 📜: missão completa no rastreador agora avisa «✅ Resgatar!» e diz com quem falar; um erro inesperado num extra de captura nunca mais pula o avanço da missão, o aviso da captura nem o salvamento; e o Bestiário de Vertigo deixa claro que a Serpente Anciã é bônus — a Vertigem pede as 16 espécies normais. Seu save, moedas, peixes, varas e todo o resto estão preservados.'
+  ] },
   { version: 'v16.0', title: 'Atualização Massiva 16.0', items: [
     'GRÁFICOS MAIS VIVOS 🌊: água com cáusticas e faixa de reflexo do sol e da lua conforme a hora, cristas de espuma na costa, estrias de vento na Ventania e na Tempestade, bancos de neblina, ondinhas na boia e partículas nos eventos oceânicos — tudo em 2D vista de cima, sem mudar chances, tempos nem recompensas. A qualidade continua sendo a que você escolhe (Baixa/Média/Alta), sem troca automática.',
     'GÊNERO E PERSONALIZAÇÃO PROFUNDA 🎨: escolha masculino, feminino ou neutro na criação e troque depois em Configurações > Aparência, com 6 rostos, cabelos novos (coque, trança, cacheado e raspado lateral), 5 modelos de roupa, calças com cor própria, calçados e acessórios. Seu visual aparece para os outros jogadores online.',
@@ -6733,7 +6791,7 @@ class SaveManager {
     const now = Date.now();
     return {
       id: `save_${now}_${Math.random().toString(36).slice(2, 7)}`,
-      gameVersion: '16.0.0',
+      gameVersion: '16.1.3',
       slotId: this.activeSlot,
       saveSystemVersion: this.saveSystemVersion,
       formatVersion: 2.8,
@@ -7808,7 +7866,7 @@ class OceanOdysseyGame {
 
     // Entidades espaciais
     this.player = { x: 0, y: 35, vx: 0, vy: 0, dir: 'down', walkPhase: 0, isMoving: false, isDiving: false, deepDive: false, isSwimming: false, oxygen: 100 };
-    this.boat = { x: 0, y: 315, angle: Math.PI * 0.5, speed: 0, inBoat: false };
+    this.boat = { x: 0, y: 560, angle: Math.PI * 0.5, speed: 0, inBoat: false };
 
     // Sistema de pesca com movimento suave do peixe (spring-damped steering)
     this.fishing = {
@@ -8113,7 +8171,8 @@ class OceanOdysseyGame {
         isDiving: false,
         oxygen: 100,
         boatX: 0,
-        boatY: 315,
+        boatY: 560,
+        layoutV: 2,
         boatAngle: Math.PI * 0.5,
         inBoat: false,
         timeOfDay: 10.0,
@@ -8167,7 +8226,8 @@ class OceanOdysseyGame {
       isDiving: overworldDiving,
       oxygen: Number.isFinite(this.player.oxygen) ? Math.round(this.player.oxygen * 10) / 10 : 100,
       boatX: Number.isFinite(overworldBoatX) ? Math.round(overworldBoatX * 100) / 100 : 0,
-      boatY: Number.isFinite(overworldBoatY) ? Math.round(overworldBoatY * 100) / 100 : 315,
+      boatY: Number.isFinite(overworldBoatY) ? Math.round(overworldBoatY * 100) / 100 : 560,
+      layoutV: 2,
       boatAngle: Number.isFinite(overworldBoatAngle) ? overworldBoatAngle : Math.PI * 0.5,
       inBoat: overworldInBoat,
       timeOfDay: this.timeOfDay,
@@ -8288,7 +8348,7 @@ class OceanOdysseyGame {
       // característica central. Se não houver posição válida, a árvore
       // simplesmente não existe — nunca é colocada num lugar inválido.
       // Determinístico (hash), sem Math.random.
-      const treeCount = reg.id === 'palmeiras' ? 30 : 12;
+      const treeCount = reg.id === 'palmeiras' ? 44 : 20; // v16.1: ilhas maiores, mais vegetação espaçada
       // v15.6.3: as 3 palmeiras centrais fixas (tropical/recife) não podem
       // ser cobertas pelas palmeiras sorteadas — 48 px de distância delas.
       const centralTrunks = (reg.biome === 'tropical' || reg.biome === 'reef')
@@ -8300,13 +8360,13 @@ class OceanOdysseyGame {
         const h2 = this._wxHash(k * 1.71 + 3, idx * 7.3 + 2);
         const ang = h1 * Math.PI * 2 + idx * 0.4;
         const dist = reg.radius * (0.30 + h2 * 0.38);
-        if (reg.id === 'porto' && Math.abs(Math.cos(ang) * dist) < 70 && Math.abs(Math.sin(ang) * dist) < 75) continue;
+        if (reg.id === 'porto' && Math.abs(Math.cos(ang) * dist) < 115 && Math.abs(Math.sin(ang) * dist) < 120) continue;
         const tx = reg.x + Math.cos(ang) * dist, ty = reg.y + Math.sin(ang) * dist;
         const size = 13 + ((k * 7) % 4) * 3;
         const type = reg.id === 'palmeiras' ? 'palm' : 'tree';
         if (centralTrunks.some(b => Math.hypot(b[0] - tx, b[1] - ty) < 44)) continue; // fora das palmeiras centrais
         if (!this._isPalmSpotValid(tx, ty, size, type === 'palm')) continue; // tronco+copa em terra firme
-        if (this.islandDecor.some(d => Math.hypot(d.x - tx, d.y - ty) < 24)) continue; // sem amontoar
+        if (this.islandDecor.some(d => Math.hypot(d.x - tx, d.y - ty) < 34)) continue; // sem amontoar
         this.islandDecor.push({
           x: tx,
           y: ty,
@@ -8349,7 +8409,9 @@ class OceanOdysseyGame {
     const addObs = (id, dxF, dyF, rxF, ryF, rot = 0) => {
       const reg = REGIONS.find(r => r.id === id);
       if (!reg) return;
-      this.islandObstacles.push({ x: reg.x + reg.radius * dxF, y: reg.y + reg.radius * dyF, rx: reg.radius * rxF, ry: reg.radius * ryF, rot });
+      // v16.1: mesma escala teto do desenho da característica central
+      const R = (reg.biome === 'volcanic' || reg.biome === 'rift') ? reg.radius : Math.min(reg.radius, 350);
+      this.islandObstacles.push({ x: reg.x + R * dxF, y: reg.y + R * dyF, rx: R * rxF, ry: R * ryF, rot });
     };
     addObs('celestial', 0, -0.02, 0.055, 0.055); // pedestal do anjo
     [[-0.22, -0.16], [0.22, -0.16], [-0.22, 0.20], [0.22, 0.20]].forEach(o => addObs('celestial', o[0], o[1], 0.035, 0.035));
@@ -8828,8 +8890,8 @@ class OceanOdysseyGame {
       .filter(m => m && typeof m === 'object').map((m, i) => ({
         uid: typeof m.uid === 'string' ? m.uid.slice(0, 64) : `map_${i}`,
         state: ['sealed','active','done'].includes(m.state) ? m.state : 'sealed',
-        x: Number.isFinite(Number(m.x)) ? Math.max(-4600, Math.min(4600, Number(m.x))) : 0,
-        y: Number.isFinite(Number(m.y)) ? Math.max(-4600, Math.min(4600, Number(m.y))) : 0,
+        x: Number.isFinite(Number(m.x)) ? Math.max(-(WORLD_HALF - 300), Math.min(WORLD_HALF - 300, Number(m.x))) : 0,
+        y: Number.isFinite(Number(m.y)) ? Math.max(-(WORLD_HALF - 300), Math.min(WORLD_HALF - 300, Number(m.y))) : 0,
         regionId: typeof m.regionId === 'string' ? m.regionId.slice(0, 24) : '',
         tier: Math.max(1, Math.min(5, Math.floor(Number(m.tier) || 1))),
         seed: Math.floor(Number(m.seed) || 0)
@@ -9052,6 +9114,21 @@ class OceanOdysseyGame {
     };
     merged.worldState.auroraActive = merged.worldState.auroraActive === true;
     merged.worldState.auroraNight = Math.floor(clampNum(merged.worldState.auroraNight, 0, 0, 1e9));
+    // v16.1: mapa ampliado (centros x1,7). Save de layout antigo tem as
+    // coordenadas escaladas pelo mesmo fator — jogador, barco e X de
+    // tesouro ativo continuam no mesmo lugar relativo, sem perder nada.
+    // Idempotente: layoutV 2 nunca escala de novo.
+    if (data.worldState && data.worldState.layoutV !== 2) {
+      const _sc = (v, fb) => (typeof v === 'number' && Number.isFinite(v)) ? Math.round(v * 1.7 * 100) / 100 : fb;
+      merged.worldState.playerX = _sc(merged.worldState.playerX, 0);
+      merged.worldState.playerY = _sc(merged.worldState.playerY, 35);
+      merged.worldState.boatX = _sc(merged.worldState.boatX, 0);
+      merged.worldState.boatY = _sc(merged.worldState.boatY, 560);
+      (merged.treasureMaps || []).forEach(m => {
+        if (m.state === 'active') { m.x = Math.round(m.x * 1.7); m.y = Math.round(m.y * 1.7); }
+      });
+    }
+    merged.worldState.layoutV = 2;
 
     return merged;
   }
@@ -9411,7 +9488,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v16.0, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v16.1.3, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -9532,7 +9609,7 @@ class OceanOdysseyGame {
 
       const ws = this.state.worldState || {};
       const safeBoatX = this._sanitizeCoord(ws.boatX, 0);
-      const safeBoatY = this._sanitizeCoord(ws.boatY, 315);
+      const safeBoatY = this._sanitizeCoord(ws.boatY, 560);
       const safePlayerX = this._sanitizeCoord(ws.playerX, 0);
       const safePlayerY = this._sanitizeCoord(ws.playerY, 35);
 
@@ -9541,6 +9618,12 @@ class OceanOdysseyGame {
       this.boat.angle = typeof ws.boatAngle === 'number' && Number.isFinite(ws.boatAngle) ? ws.boatAngle : Math.PI * 0.5;
       this.boat.speed = 0;
       this.boat.inBoat = Boolean(ws.inBoat);
+      // v16.1: barco salvo nunca nasce dentro de terra (mapa ampliado) —
+      // se caiu em terra firme, vai para o berth da doca mais próxima.
+      if (this._isPointOnLand(this.boat.x, this.boat.y, 10) && !this._isOnDock(this.boat.x, this.boat.y)) {
+        const _d = this._nearestDock(this.boat.x, this.boat.y, 1e9);
+        if (_d) { this.boat.x = _d.berthX; this.boat.y = _d.berthY; }
+      }
 
       if (this.boat.inBoat) {
         this.player.x = this.boat.x;
@@ -9615,7 +9698,7 @@ class OceanOdysseyGame {
       this.player.oxygen = this.getMaxOxygen();
 
       this.boat.x = 0;
-      this.boat.y = 315;
+      this.boat.y = 560;
       this.boat.angle = Math.PI * 0.5;
       this.boat.speed = 0;
       this.boat.inBoat = false;
@@ -9668,7 +9751,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v16.0, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v16.1.3, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -9894,11 +9977,11 @@ class OceanOdysseyGame {
         this._mpMarkTeleport();
         const ret = this.preVertigoReturn || {
           boatX: 0,
-          boatY: 315,
+          boatY: 560,
           boatAngle: Math.PI * 0.5
         };
         this.boat.x = this._sanitizeCoord(ret.boatX, 0);
-        this.boat.y = this._sanitizeCoord(ret.boatY, 315);
+        this.boat.y = this._sanitizeCoord(ret.boatY, 560);
         this.boat.angle = typeof ret.boatAngle === 'number' ? ret.boatAngle : Math.PI * 0.5;
         this.boat.speed = 0;
         this.boat.inBoat = true;
@@ -12879,11 +12962,13 @@ class OceanOdysseyGame {
       else if (this.player.dir === 'right') angle = 0;
       const t = fx.reelT;
       const ease = 1 - Math.pow(1 - t, 3);
-      const handX = origin.x + Math.cos(angle) * 7;
-      const handY = origin.y + Math.sin(angle) * 7;
+      const pose = this._rodFishingPose(angle, -0.28 * Math.sin(t * Math.PI));
+      const handX = origin.x + pose.x;
+      const handY = origin.y + pose.y;
       const rodLen = 30 + (rod.tier || 1) * 3;
       const { tipX, tipY } = this._renderUniqueRodGeometry(ctx, rod, handX, handY,
-        angle - 0.28 * Math.sin(t * Math.PI), rodLen, this.elapsed, 0.35 * (1 - t));
+        pose.angle, rodLen, this.elapsed, 0.35 * (1 - t),
+        pose.backK > 0.03 ? { x: origin.x, y: origin.y, k: pose.backK, scale: this.boat.inBoat ? 1.12 : 1 } : null);
       const bx = fx.reelFromX + (tipX - fx.reelFromX) * ease;
       const by = fx.reelFromY + (tipY - fx.reelFromY) * ease - Math.sin(t * Math.PI) * 7;
       ctx.save();
@@ -13792,7 +13877,9 @@ class OceanOdysseyGame {
       this.notify(`${_catchEv.def.icon} Encontro com a criatura rara: +1 ${MATERIALS_DATA[_mat].icon} ${MATERIALS_DATA[_mat].name}!`, true);
     }
     // Material da região: um sorteio por captura (6%; Maré Faminta: 12%).
-    {
+    // v16.1: blindagem — uma exceção nos extras nunca pode pular o
+    // avanço de missão, o banner nem o save da captura.
+    try {
       const _matChance = this.state.equippedRod === 'mare_faminta' ? 0.12 : 0.06;
       if (Math.random() < _matChance) {
         const _regId = this.inVertigo ? 'vertigo' : (fish.region && REGION_MATERIAL_DROPS[fish.region] ? fish.region : 'ocean');
@@ -13804,10 +13891,10 @@ class OceanOdysseyGame {
         const _m = MATERIALS_DATA[_matId];
         this.notify(`${_m.icon} Material: +1 ${_m.name} (${(MATERIAL_RARITY[_m.rarity] || {}).label || ''}).`, true);
       }
-    }
     // Mapa do Tesouro: UMA rolagem de 1/200 por captura concluída
     // (não por cópia duplicada).
     this._rollTreasureMapDrop(fish);
+    } catch (err) { console.warn('Ocean Odyssey extras de captura', err); }
     if (fish.id === 'serpente_ancia') {
       this.audio.playSerpenteCatch?.();
       for (let i = 0; i < this._effectCount(30, 10); i++) {
@@ -13816,7 +13903,7 @@ class OceanOdysseyGame {
       }
       this.notify('☠️🐍 A SERPENTE ANCIÃ DE VERTIGO! A anciã da Bolsa Fantasma é sua!', true, true);
     }
-    this._onCatchContractsAch(fish, mut, copies, _catchEv); // contratos + conquistas
+    try { this._onCatchContractsAch(fish, mut, copies, _catchEv); } catch (err) { console.warn('Ocean Odyssey contratos', err); } // contratos + conquistas
     try { this._mpBroadcastCatch(fish, mut, weight, copies); } catch {} // v15.9.0 pesca cooperativa
     this._advanceQuests(fish, mut);
 
@@ -14205,8 +14292,9 @@ class OceanOdysseyGame {
     const clearOf = (x, y, dNpc) => {
       if (!this._isPointOnLand(x, y, -22) || this._isInLake(x, y)) return false;
       if ((this.npcs || []).some(n => Math.hypot(x - n.x, y - n.y) < dNpc)) return false;
-      if ((this.chests || []).some(c => Math.hypot(x - c.x, y - c.y) < 85)) return false;
-      if (this.enchantAltar && Math.hypot(x - this.enchantAltar.x, y - this.enchantAltar.y) < 100) return false;
+      if ((this.chests || []).some(c => Math.hypot(x - c.x, y - c.y) < 120)) return false;
+      if ((this.docks || []).some(d => Math.hypot(x - d.x, y - d.y) < 150)) return false; // v16.1: longe da doca
+      if (this.enchantAltar && Math.hypot(x - this.enchantAltar.x, y - this.enchantAltar.y) < 140) return false;
       if ((this.merchantHouses || []).some(h => Math.hypot(x - h.x, y - h.y) < 90)) return false;
       return true;
     };
@@ -14215,17 +14303,17 @@ class OceanOdysseyGame {
       if (!reg) return;
       let spot = null;
       outer:
-      for (const frac of [0.52, 0.46, 0.58, 0.42, 0.63, 0.37, 0.68]) {
+      for (const frac of [0.56, 0.50, 0.62, 0.45, 0.67, 0.40, 0.72]) {
         for (let k = 0; k < 96; k++) {
           const a = bi * 1.37 + (k / 96) * Math.PI * 2;
           const x = reg.x + Math.cos(a) * reg.radius * frac;
           const y = reg.y + Math.sin(a) * reg.radius * frac;
           if (Math.hypot(x - reg.x, y - reg.y) < reg.radius * 0.32) continue;
-          if (!clearOf(x, y, 95)) continue;
+          if (!clearOf(x, y, 140)) continue; // v16.1: respiro dos NPCs
           const rx = (x - reg.x) / (Math.hypot(x - reg.x, y - reg.y) || 1);
           const ry = (y - reg.y) / (Math.hypot(x - reg.x, y - reg.y) || 1);
-          const hx = x - rx * 46, hy = y - ry * 46; // casa atrás, rumo ao centro
-          const sx = x - ry * 58, sy = y + rx * 58; // suportes ao lado
+          const hx = x - rx * 72, hy = y - ry * 72; // casa atrás, rumo ao centro (v16.1: mais respiro)
+          const sx = x - ry * 86, sy = y + rx * 86; // suportes ao lado (v16.1)
           if (!this._isPointOnLand(hx, hy, -16) || this._isInLake(hx, hy)) continue;
           if (Math.hypot(hx - reg.x, hy - reg.y) < reg.radius * 0.26) continue;
           if (!this._isPointOnLand(sx, sy, -18) || this._isInLake(sx, sy)) continue;
@@ -14247,9 +14335,27 @@ class OceanOdysseyGame {
       const rods = RODS_DATA.filter(r => ROD_WORLD[r.id] === bro.region)
         .sort((a, b) => (a.tier - b.tier) || (a.price - b.price));
       rods.forEach((r, i) => {
-        let x = spot.sx + (i % 3) * 36 - 36;
-        let y = spot.sy + Math.floor(i / 3) * 38 - 19;
-        if (!this._isPointOnLand(x, y, -10) || this._isInLake(x, y)) { x = spot.x + 34 + i * 6; y = spot.y + 26; }
+        let x = spot.sx + (i % 3) * 52 - 52;
+        let y = spot.sy + Math.floor(i / 3) * 54 - 27;
+        // v16.1: suporte nunca amontoa — se a grade caiu fora de terra
+        // firme, procura em anéis ao redor um lugar válido e espaçado
+        // (antes caía colado no mercador e nos outros suportes).
+        const standOk = (px, py) => this._isPointOnLand(px, py, -12) && !this._isInLake(px, py)
+          && Math.hypot(px - spot.x, py - spot.y) >= 52
+          && Math.hypot(px - spot.hx, py - spot.hy) >= 56
+          && !(this.rodStands || []).some(st => st.region === bro.region && Math.hypot(px - st.x, py - st.y) < 46);
+        if (!standOk(x, y)) {
+          let found = null;
+          for (let ring = 1; ring <= 8 && !found; ring++) {
+            for (let k = 0; k < 24 && !found; k++) {
+              const a = (k / 24) * Math.PI * 2 + ring * 0.4;
+              const px = spot.sx + Math.cos(a) * ring * 26;
+              const py = spot.sy + Math.sin(a) * ring * 26;
+              if (standOk(px, py)) found = { x: px, y: py };
+            }
+          }
+          if (found) { x = found.x; y = found.y; }
+        }
         this.rodStands.push({ rodId: r.id, region: bro.region, x, y, vertigo: false });
       });
     });
@@ -14356,8 +14462,10 @@ class OceanOdysseyGame {
     ctx.fillRect(-13, -4, 5, 12); ctx.fillRect(8, -4, 5, 12);
     ctx.strokeStyle = 'rgba(15,23,42,.6)'; ctx.lineWidth = 1.2;
     ctx.strokeRect(-16, 4, 32, 9);
-    // a vara deitada no suporte (arte real da vara)
-    this._renderUniqueRodGeometry(ctx, r, -19, 2, -0.32, 42, this.elapsed);
+    // a vara deitada no suporte (arte real da vara) — v16.1: arte em
+    // cache por vara (antes redesenhava a geometria inteira a cada
+    // quadro em cada suporte visível; era um dos maiores custos).
+    ctx.drawImage(this._rodStandArt(r), -34, -46);
     if (owned) {
       ctx.fillStyle = '#4ade80'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('✓', 14, -8);
@@ -14379,6 +14487,17 @@ class OceanOdysseyGame {
       ctx.fillText('🎣', 0, -48.5 + bob);
     }
     ctx.restore();
+  }
+  _rodStandArt(r) {
+    if (!this._rodArtCache) this._rodArtCache = new Map();
+    let cvs = this._rodArtCache.get(r.id);
+    if (!cvs) {
+      cvs = document.createElement('canvas');
+      cvs.width = 92; cvs.height = 84;
+      this._renderUniqueRodGeometry(cvs.getContext('2d'), r, 15, 48, -0.32, 42, 1.2);
+      this._rodArtCache.set(r.id, cvs);
+    }
+    return cvs;
   }
   _drawVertigoRodStands(ctx) {
     const px = this.player?.x, py = this.player?.y;
@@ -14936,10 +15055,22 @@ class OceanOdysseyGame {
   }
 
   _drawSoftShadow(ctx, x, y, rx, ry, alpha = 0.28) {
+    // v16.1: gradiente radial suave (antes: elipse sólida dura = "sombra
+    // estranha"). Gradiente unitário em cache, escalado por transform.
+    const grad = this._cachedGradient('soft-shadow', () => {
+      const g = ctx.createRadialGradient(0, 0, 0.05, 0, 0, 1);
+      g.addColorStop(0, 'rgba(1,8,20,0.85)');
+      g.addColorStop(0.65, 'rgba(1,8,20,0.38)');
+      g.addColorStop(1, 'rgba(1,8,20,0)');
+      return g;
+    });
     ctx.save();
-    ctx.fillStyle = `rgba(1,8,20,${alpha})`;
+    ctx.translate(x, y);
+    ctx.scale(rx, ry);
+    ctx.globalAlpha = Math.min(1, alpha * 0.8);
+    ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.arc(0, 0, 1, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -15093,6 +15224,352 @@ class OceanOdysseyGame {
     ctx.restore();
   }
 
+  // v16.1: IDENTIDADE DE CADA ILHA — adereços top-down próprios por ilha
+  // (Porto acolhedor com praça e lampiões quentes, Palmeiras com redes,
+  // Recife com corais e conchas...). Posições determinísticas validadas
+  // uma única vez (terra firme, fora do lago e da característica central)
+  // e guardadas em cache: custo por quadro é só desenhar formas simples.
+  _islandIdentityProps(geometry, region) {
+    if (!this._identityCache) this._identityCache = new Map();
+    const cached = this._identityCache.get(region.id);
+    if (cached) return cached;
+    const kinds = {
+      porto: ['plaza', 'lamp', 'lamp', 'crates', 'barrel', 'banner', 'lamp'],
+      palmeiras: ['hammock', 'umbrella', 'coconuts', 'hammock', 'shells'],
+      recife: ['coral', 'shells', 'starfish', 'coral', 'shells', 'coral'],
+      naufragios: ['anchor', 'crates', 'barrel', 'driftwood', 'crates'],
+      vulcanica: ['obsidian', 'ember', 'ash', 'obsidian', 'ember'],
+      glacial: ['snowman', 'iceshard', 'iceshard', 'snowpile', 'snowman'],
+      submersa: ['mushroom', 'algae', 'mushroom', 'lily', 'algae'],
+      cristalina: ['crystal', 'rune', 'crystal', 'crystal'],
+      tempestades: ['mast', 'puddle', 'rocks', 'puddle', 'rocks'],
+      abismo: ['darkstone', 'purpcrystal', 'bones', 'darkstone', 'purpcrystal'],
+      fantasma: ['pillar', 'wispflame', 'pillar', 'wispflame', 'pillar'],
+      santuario: ['brazier', 'flags', 'brazier', 'stonering', 'flags'],
+      atlantida: ['column', 'column', 'goldplaza', 'column', 'column'],
+      celestial: ['column', 'star', 'flowers', 'star', 'column'],
+      fenda_vulc: ['coal', 'ember', 'crates', 'coal', 'ember'],
+      cemiterio: ['tomb', 'deadtree', 'tomb', 'dimlamp', 'tomb']
+    }[region.id] || [];
+    const props = [];
+    kinds.forEach((kind, i) => {
+      for (let t = 0; t < 40; t++) {
+        const h1 = this._wxHash(i * 7.3 + t * 1.31, region.x * 0.001 + 3);
+        const h2 = this._wxHash(region.y * 0.001 + 9, i * 3.7 + t * 0.97);
+        const ang = h1 * Math.PI * 2;
+        const dist = region.radius * (0.40 + h2 * 0.34);
+        const x = region.x + Math.cos(ang) * dist;
+        const y = region.y + Math.sin(ang) * dist;
+        if (geometry.lake && Math.hypot(x - geometry.lake.x, y - geometry.lake.y) < geometry.lake.rx + 30) continue;
+        if (!this._isPointOnLand(x, y, -16)) continue;
+        if (props.some(pr => Math.hypot(pr.x - x, pr.y - y) < 64)) continue;
+        if ((this.npcs || []).some(n => Math.hypot(n.x - x, n.y - y) < 46)) continue;
+        props.push({ kind, x, y, rot: h1 * 6.28, seed: i * 1.7 + h2 * 4 });
+        break;
+      }
+    });
+    this._identityCache.set(region.id, props);
+    return props;
+  }
+
+  _drawIslandIdentity(ctx, geometry, region) {
+    const props = this._islandIdentityProps(geometry, region);
+    if (!props.length) return;
+    const night = this._isNight();
+    ctx.save();
+    for (const pr of props) {
+      if (!this._isWorldPointVisible(pr.x, pr.y, 70)) continue; // v16.1: culling
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      ctx.rotate(pr.rot);
+      const flick = 0.75 + Math.sin(this.elapsed * 3.1 + pr.seed * 5) * 0.25;
+      switch (pr.kind) {
+        case 'plaza': case 'goldplaza': {
+          ctx.fillStyle = pr.kind === 'plaza' ? 'rgba(231,216,183,.55)' : 'rgba(245,158,11,.35)';
+          ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pr.kind === 'plaza' ? 'rgba(146,64,14,.6)' : '#f59e0b';
+          ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+          break;
+        }
+        case 'lamp': case 'dimlamp': {
+          if (night) { // v16.1: brilho só à noite (custo zero de dia)
+            const g = this._cachedGradient('identity-lamp', () => {
+              const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, 30);
+              gr.addColorStop(0, 'rgba(253,224,71,.55)');
+              gr.addColorStop(1, 'rgba(253,224,71,0)');
+              return gr;
+            });
+            ctx.globalAlpha = 0.95 * flick;
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          ctx.fillStyle = '#44403c'; ctx.fillRect(-2, -2, 4, 12);
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, -5, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.4; ctx.stroke();
+          break;
+        }
+        case 'crates':
+          ctx.fillStyle = '#b45309'; ctx.fillRect(-13, -9, 16, 16); ctx.fillRect(1, -4, 13, 13);
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
+          ctx.strokeRect(-13, -9, 16, 16); ctx.strokeRect(1, -4, 13, 13);
+          ctx.beginPath(); ctx.moveTo(-13, -9); ctx.lineTo(3, 7); ctx.moveTo(3, -9); ctx.lineTo(-13, 7); ctx.stroke();
+          break;
+        case 'barrel':
+          ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 11, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, -4, 9, 3.4, 0, 0, Math.PI); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 4, 9, 3.4, 0, 0, Math.PI); ctx.stroke();
+          break;
+        case 'banner': case 'flags': {
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-24, -16); ctx.moveTo(24, 0); ctx.lineTo(24, -16); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(-24, -16); ctx.quadraticCurveTo(0, -9, 24, -16); ctx.stroke();
+          const cols = ['#f87171', '#facc15', '#38bdf8', '#4ade80', '#f472b6'];
+          for (let i = 0; i < 5; i++) {
+            const fx = -19 + i * 9.5, fy = -15 + Math.sin((i / 4) * Math.PI) * 3.4;
+            ctx.fillStyle = cols[i];
+            ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + 8, fy + 0.6); ctx.lineTo(fx + 4, fy + 8); ctx.closePath(); ctx.fill();
+          }
+          break;
+        }
+        case 'hammock':
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-24, -4); ctx.lineTo(-24, 8); ctx.moveTo(24, -4); ctx.lineTo(24, 8); ctx.stroke();
+          ctx.fillStyle = '#fb7185';
+          ctx.beginPath(); ctx.moveTo(-24, -2); ctx.quadraticCurveTo(0, 14, 24, -2);
+          ctx.quadraticCurveTo(0, 5, -24, -2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.8)';
+          ctx.beginPath(); ctx.moveTo(-14, 2.6); ctx.quadraticCurveTo(0, 9, 14, 2.6);
+          ctx.quadraticCurveTo(0, 6.4, -14, 2.6); ctx.fill();
+          break;
+        case 'umbrella':
+          ctx.fillStyle = '#f472b6';
+          for (let i = 0; i < 6; i++) {
+            ctx.beginPath(); ctx.moveTo(0, 0);
+            ctx.arc(0, 0, 17, i * Math.PI / 3, (i + 1) * Math.PI / 3); ctx.closePath();
+            ctx.fillStyle = i % 2 ? '#fdf2f8' : '#f472b6'; ctx.fill();
+          }
+          ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, Math.PI * 2); ctx.fill();
+          break;
+        case 'coconuts':
+          ctx.fillStyle = '#65a30d';
+          [[-6, 0], [4, -4], [6, 6], [-2, 7]].forEach(c => { ctx.beginPath(); ctx.arc(c[0], c[1], 4.6, 0, Math.PI * 2); ctx.fill(); });
+          break;
+        case 'coral': {
+          const cols = ['#fb7185', '#f472b6', '#fb923c'];
+          ctx.lineCap = 'round';
+          cols.forEach((c, i) => {
+            ctx.strokeStyle = c; ctx.lineWidth = 4.4 - i;
+            ctx.beginPath(); ctx.moveTo(-8 + i * 8, 8);
+            ctx.quadraticCurveTo(-10 + i * 9, -2, -13 + i * 12, -10 - i * 2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-8 + i * 8, 2);
+            ctx.quadraticCurveTo(-2 + i * 8, -3, 1 + i * 9, -8); ctx.stroke();
+          });
+          break;
+        }
+        case 'shells':
+          ctx.fillStyle = '#fdf2f8';
+          [[-8, 2, 5], [3, -4, 6], [9, 6, 4]].forEach(sh => {
+            ctx.beginPath(); ctx.arc(sh[0], sh[1], sh[2], Math.PI, 0); ctx.fill();
+            ctx.strokeStyle = '#f9a8d4'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(sh[0] - sh[2], sh[1]); ctx.lineTo(sh[0] + sh[2], sh[1]); ctx.stroke();
+          });
+          break;
+        case 'starfish':
+          ctx.fillStyle = '#fb923c';
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? 4.5 : 11;
+            const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.fill();
+          break;
+        case 'anchor':
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(0, 10); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-9, -7); ctx.lineTo(9, -7); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 2, 11, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -15, 3.6, 0, Math.PI * 2); ctx.stroke();
+          break;
+        case 'driftwood':
+          ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-18, 4); ctx.quadraticCurveTo(0, -4, 18, 2); ctx.stroke();
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4, -9); ctx.stroke();
+          break;
+        case 'obsidian': case 'darkstone': case 'rocks':
+          ctx.fillStyle = pr.kind === 'rocks' ? '#64748b' : '#1c1917';
+          [[-8, 4, 9], [4, -3, 12], [12, 7, 7]].forEach(rk => {
+            ctx.beginPath();
+            ctx.moveTo(rk[0] - rk[2], rk[1] + rk[2] * 0.6);
+            ctx.lineTo(rk[0] - rk[2] * 0.3, rk[1] - rk[2]);
+            ctx.lineTo(rk[0] + rk[2] * 0.7, rk[1] - rk[2] * 0.5);
+            ctx.lineTo(rk[0] + rk[2], rk[1] + rk[2] * 0.6);
+            ctx.closePath(); ctx.fill();
+          });
+          break;
+        case 'ember':
+          ctx.strokeStyle = `rgba(249,115,22,${0.55 + flick * 0.4})`; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-14, 6); ctx.lineTo(-4, -2); ctx.lineTo(3, 3); ctx.lineTo(14, -5); ctx.stroke();
+          ctx.strokeStyle = 'rgba(253,224,71,.8)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(-8, 3); ctx.lineTo(-2, -1); ctx.lineTo(6, 2); ctx.stroke();
+          break;
+        case 'ash': case 'coal': case 'snowpile':
+          ctx.fillStyle = pr.kind === 'snowpile' ? '#f8fafc' : (pr.kind === 'coal' ? '#292524' : '#78716c');
+          ctx.beginPath(); ctx.ellipse(0, 2, 15, 8, 0, Math.PI, 0); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(-8, 4, 9, 5.5, 0, Math.PI, 0); ctx.fill();
+          break;
+        case 'snowman':
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(0, 7, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, -5, 6.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(-2.2, -6.4, 1.1, 0, Math.PI * 2); ctx.arc(2.2, -6.4, 1.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(0, -4.6); ctx.lineTo(6, -3.4); ctx.lineTo(0, -2.6); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-5.4, 0.4); ctx.quadraticCurveTo(0, 3.4, 5.4, 0.4); ctx.stroke();
+          break;
+        case 'iceshard':
+          ctx.fillStyle = 'rgba(186,230,253,.95)';
+          [[-9, 6, 15], [0, 8, 21], [9, 6, 13]].forEach(sh => {
+            ctx.beginPath(); ctx.moveTo(sh[0] - 5, sh[1]); ctx.lineTo(sh[0], sh[1] - sh[2]); ctx.lineTo(sh[0] + 5, sh[1]); ctx.closePath(); ctx.fill();
+          });
+          break;
+        case 'mushroom':
+          [[-8, 4, 7], [5, -2, 9], [11, 7, 5.5]].forEach(m => {
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(m[0] - 2, m[1], 4, 6);
+            ctx.fillStyle = '#2dd4bf';
+            ctx.beginPath(); ctx.arc(m[0], m[1], m[2], Math.PI, 0); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,.85)';
+            ctx.beginPath(); ctx.arc(m[0] - m[2] * 0.35, m[1] - m[2] * 0.45, 1.5, 0, Math.PI * 2); ctx.fill();
+          });
+          break;
+        case 'algae': case 'lily':
+          ctx.fillStyle = '#16a34a';
+          [[-9, 2, 8], [5, -5, 10], [10, 7, 6.5]].forEach(lf => {
+            ctx.beginPath(); ctx.arc(lf[0], lf[1], lf[2], 0.5, Math.PI * 2 - 0.5);
+            ctx.lineTo(lf[0], lf[1]); ctx.closePath(); ctx.fill();
+          });
+          ctx.fillStyle = '#f9a8d4';
+          ctx.beginPath(); ctx.arc(5, -5, 3, 0, Math.PI * 2); ctx.fill();
+          break;
+        case 'crystal': case 'purpcrystal': {
+          const cols = pr.kind === 'crystal' ? ['#67e8f9', '#a5b4fc', '#e0e7ff'] : ['#a855f7', '#7e22ce', '#d8b4fe'];
+          [[-9, 8, 16], [0, 10, 24], [9, 8, 14]].forEach((cr, i) => {
+            ctx.fillStyle = cols[i % 3];
+            ctx.beginPath();
+            ctx.moveTo(cr[0] - 5, cr[1]); ctx.lineTo(cr[0], cr[1] - cr[2]); ctx.lineTo(cr[0] + 5, cr[1]);
+            ctx.closePath(); ctx.fill();
+          });
+          break;
+        }
+        case 'rune': case 'stonering':
+          ctx.strokeStyle = pr.kind === 'rune' ? 'rgba(103,232,249,.85)' : '#a8a29e';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.stroke();
+          for (let i = 0; i < 6; i++) {
+            const a = i * Math.PI / 3 + this.elapsed * 0.12;
+            ctx.fillStyle = pr.kind === 'rune' ? '#67e8f9' : '#78716c';
+            ctx.beginPath(); ctx.arc(Math.cos(a) * 20, Math.sin(a) * 20, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+          break;
+        case 'mast':
+          ctx.strokeStyle = '#57534e'; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(6, -16); ctx.stroke();
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(14, -12); ctx.stroke();
+          ctx.fillStyle = 'rgba(226,232,240,.75)';
+          ctx.beginPath(); ctx.moveTo(2, -10); ctx.lineTo(13, -11.4); ctx.lineTo(5, 2); ctx.closePath(); ctx.fill();
+          break;
+        case 'puddle':
+          ctx.fillStyle = 'rgba(56,189,248,.4)';
+          ctx.beginPath(); ctx.ellipse(0, 0, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(224,242,254,.55)'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.ellipse(0, 0, 10 + Math.sin(this.elapsed * 2.4 + pr.seed) * 2.4, 4.4, 0, 0, Math.PI * 2); ctx.stroke();
+          break;
+        case 'bones':
+          ctx.strokeStyle = '#e7e5e4'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath(); ctx.arc(-10 + i * 10, 6, 9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+          }
+          ctx.beginPath(); ctx.moveTo(-16, 8); ctx.lineTo(16, 8); ctx.stroke();
+          break;
+        case 'pillar': case 'column':
+          ctx.fillStyle = pr.kind === 'pillar' ? 'rgba(196,181,253,.8)' : '#e7e5e4';
+          ctx.fillRect(-5, -14, 10, 26);
+          ctx.fillRect(-8, -17, 16, 4.4);
+          ctx.fillRect(-8, 11, 16, 4.4);
+          ctx.strokeStyle = 'rgba(71,85,105,.65)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(-2, -13); ctx.lineTo(-2, 10); ctx.moveTo(2.4, -13); ctx.lineTo(2.4, 10); ctx.stroke();
+          if (pr.kind === 'column') { ctx.fillStyle = '#f59e0b'; ctx.fillRect(-8, -12.6, 16, 2.2); }
+          break;
+        case 'wispflame':
+          ctx.globalAlpha = 0.55 + flick * 0.4;
+          ctx.fillStyle = '#67e8f9';
+          ctx.beginPath(); ctx.ellipse(0, -4 + Math.sin(this.elapsed * 2 + pr.seed * 4) * 3, 5, 8.4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ecfeff';
+          ctx.beginPath(); ctx.ellipse(0, -2 + Math.sin(this.elapsed * 2 + pr.seed * 4) * 3, 2.4, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          break;
+        case 'brazier':
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(9, -2); ctx.lineTo(5, 8); ctx.lineTo(-5, 8); ctx.closePath(); ctx.fill();
+          ctx.fillRect(-2, 8, 4, 6);
+          ctx.globalAlpha = 0.7 + flick * 0.3;
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.ellipse(0, -7, 6, 8.6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.ellipse(0, -5, 3, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          break;
+        case 'star':
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? 4.6 : 11;
+            const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.fill();
+          break;
+        case 'flowers':
+          ['#f9a8d4', '#fde68a', '#ffffff', '#c4b5fd'].forEach((c, i) => {
+            const fx = -11 + (i % 3) * 10, fy = -6 + Math.floor(i / 3) * 11 + (i % 2) * 3;
+            ctx.fillStyle = c;
+            for (let pt2 = 0; pt2 < 5; pt2++) {
+              const a = pt2 * Math.PI * 2 / 5;
+              ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 3.2, fy + Math.sin(a) * 3.2, 2.6, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath(); ctx.arc(fx, fy, 2, 0, Math.PI * 2); ctx.fill();
+          });
+          break;
+        case 'tomb':
+          ctx.fillStyle = '#64748b';
+          ctx.beginPath(); ctx.roundRect(-6, -12, 12, 19, 5); ctx.fill();
+          ctx.strokeStyle = 'rgba(226,232,240,.55)'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(-3.4, -5); ctx.lineTo(3.4, -5); ctx.moveTo(0, -9); ctx.lineTo(0, 1); ctx.stroke();
+          break;
+        case 'deadtree':
+          ctx.strokeStyle = '#292524'; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0, 12); ctx.quadraticCurveTo(2, 0, -1, -12); ctx.stroke();
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(-11, -12); ctx.moveTo(0, -8); ctx.lineTo(10, -16); ctx.stroke();
+          break;
+        default:
+          break;
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   _drawWaterSparkles(ctx, startX, endX, startY, endY) {
     // v11.10 Etapa 1: reflexos vistos de cima — brilho do sol de dia,
     // reflexo prateado e esparso da lua à noite. Baixa reduz, não remove.
@@ -15134,7 +15611,7 @@ class OceanOdysseyGame {
     // Cáusticas móveis: rede de luzinhas dançando na superfície (só
     // Média/Alta; Baixa mantém os brilhos existentes).
     if (quality !== 'low') {
-      const cStep2 = quality === 'medium' ? 210 : 160;
+      const cStep2 = quality === 'medium' ? 260 : 200; // v16.1
       ctx.strokeStyle = night ? 'rgba(148,197,255,0.20)' : 'rgba(186,240,255,0.30)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -15160,23 +15637,43 @@ class OceanOdysseyGame {
       const sunT = isNight ? 0.5 : Math.max(0, Math.min(1, (h - 6) / 13));
       const bandX = this.camera.x + (sunT - 0.5) * 900;
       const bandW = quality === 'low' ? 130 : 190;
-      const nStreak = this._effectCount(46, 14);
+      const nStreak = this._effectCount(30, 10); // v16.1
       ctx.lineCap = 'round';
+      ctx.lineWidth = 1.8;
+      // v16.1: riscos em 4 faixas de alfa (4 strokes, não 1 por risco) e
+      // teste de terra em cache por célula — antes cada risco fazia
+      // ray-casting nos polígonos das ilhas a cada quadro.
+      if (!this._landCellCache) this._landCellCache = new Map();
+      const buckets = [[], [], [], []];
       for (let i = 0; i < nStreak; i++) {
         const frac = this._wxHash(i * 1.37, Math.floor(this.camera.y / 700));
         const yy = startY + frac * (endY - startY);
         const xx = bandX + (this._wxHash(i * 2.11, 9) - 0.5) * bandW * 2
           + Math.sin(this.elapsed * 1.4 + i * 2.3) * 9;
         if (xx < startX - 40 || xx > endX + 40) continue;
-        if (this._isPointOnLand(xx, yy, 10)) continue;
+        const cellKey = `${Math.round(xx / 70)},${Math.round(yy / 70)}`;
+        let onLand = this._landCellCache.get(cellKey);
+        if (onLand === undefined) {
+          if (this._landCellCache.size > 4000) this._landCellCache.clear();
+          onLand = this._isPointOnLand(xx, yy, 10);
+          this._landCellCache.set(cellKey, onLand);
+        }
+        if (onLand) continue;
         const tw = 0.5 + Math.sin(this.elapsed * 2.6 + i * 3.1) * 0.5;
-        const len = 10 + tw * 26;
-        ctx.strokeStyle = isNight
-          ? `rgba(203,213,225,${(0.10 + tw * 0.22).toFixed(3)})`
-          : (h < 8 || h > 17 ? `rgba(253,186,116,${(0.14 + tw * 0.30).toFixed(3)})`
-                             : `rgba(254,249,195,${(0.12 + tw * 0.28).toFixed(3)})`);
-        ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(xx - len / 2, yy); ctx.lineTo(xx + len / 2, yy); ctx.stroke();
+        buckets[Math.min(3, Math.floor(tw * 4))].push(xx, yy, 10 + tw * 26);
+      }
+      const baseRgb = isNight ? '203,213,225' : (h < 8 || h > 17 ? '253,186,116' : '254,249,195');
+      for (let b = 0; b < 4; b++) {
+        const arr = buckets[b];
+        if (!arr.length) continue;
+        const tw = (b + 0.5) / 4;
+        ctx.strokeStyle = `rgba(${baseRgb},${(0.10 + tw * 0.28).toFixed(3)})`;
+        ctx.beginPath();
+        for (let i = 0; i < arr.length; i += 3) {
+          ctx.moveTo(arr[i] - arr[i + 2] / 2, arr[i + 1]);
+          ctx.lineTo(arr[i] + arr[i + 2] / 2, arr[i + 1]);
+        }
+        ctx.stroke();
       }
     }
     ctx.restore();
@@ -15192,11 +15689,11 @@ class OceanOdysseyGame {
   _drawOceanSurface(ctx, startX, endX, startY, endY, wind) {
     const quality = this._graphicsQuality();
     // Manchas de tonalidade: água mais clara/escura em grandes áreas suaves.
-    const patch = quality === 'low' ? 460 : (quality === 'medium' ? 370 : 300);
+    const patch = quality === 'low' ? 560 : (quality === 'medium' ? 470 : 390); // v16.1: manchas maiores e bem mais suaves
     ctx.save();
     for (const dark of [false, true]) {
-      ctx.fillStyle = dark ? 'rgba(2,24,48,0.55)' : 'rgba(56,150,210,0.5)';
-      ctx.globalAlpha = dark ? 0.24 : 0.15;
+      ctx.fillStyle = dark ? 'rgba(10,60,110,0.30)' : 'rgba(56,150,210,0.42)';
+      ctx.globalAlpha = dark ? 0.10 : 0.11; // v16.1: sem sombras estranhas
       ctx.beginPath();
       for (let gx = Math.floor(startX / patch) * patch; gx <= endX; gx += patch) {
         for (let gy = Math.floor(startY / patch) * patch; gy <= endY; gy += patch) {
@@ -15265,15 +15762,27 @@ class OceanOdysseyGame {
     if (!palette) return;
     const quality = this._graphicsQuality();
     const every = quality === 'low' ? 4 : (quality === 'medium' ? 3 : 2);
+    // v16.1: pontos válidos em cache por ilha/qualidade (o teste de terra
+    // por ponto a cada quadro era custo puro; a costa não muda).
+    if (!this._shallowCache) this._shallowCache = new Map();
+    const cacheKey = `${region.id}:${every}`;
+    let spots = this._shallowCache.get(cacheKey);
+    if (!spots) {
+      spots = [];
+      geometry.pts.forEach((pt, idx) => {
+        if (idx % every !== 0) return;
+        const h1 = this._wxHash(idx * 3.7, region.x * 0.01);
+        if (h1 < 0.3) return;
+        const scale = 1.10 + h1 * 0.20;
+        const x = region.x + (pt.x - region.x) * scale;
+        const y = region.y + (pt.y - region.y) * scale;
+        if (this._isPointOnLand(x, y, 6)) return; // nunca sobre a terra (baías)
+        spots.push({ x, y, h1, idx });
+      });
+      this._shallowCache.set(cacheKey, spots);
+    }
     ctx.save();
-    geometry.pts.forEach((pt, idx) => {
-      if (idx % every !== 0) return;
-      const h1 = this._wxHash(idx * 3.7, region.x * 0.01);
-      if (h1 < 0.3) return;
-      const scale = 1.10 + h1 * 0.20;
-      const x = region.x + (pt.x - region.x) * scale;
-      const y = region.y + (pt.y - region.y) * scale;
-      if (this._isPointOnLand(x, y, 6)) return; // nunca sobre a terra (baías)
+    spots.forEach(({ x, y, h1, idx }) => {
       const sway = Math.sin(this.elapsed * 1.4 + idx * 1.7) * 1.6;
       ctx.globalAlpha = 0.5;
       ctx.fillStyle = palette[idx % palette.length];
@@ -15722,7 +16231,7 @@ class OceanOdysseyGame {
       : weather === 'Ventania' ? 0.7 : weather === 'Chuvoso' ? 0.8 : 0;
     if (!strength || this._isNight()) return;
     const quality = this._graphicsQuality();
-    const count = quality === 'low' ? 2 : (quality === 'medium' ? 4 : 6);
+    const count = quality === 'low' ? 1 : (quality === 'medium' ? 3 : 4);
     const wind = this._windState();
     ctx.save();
     for (let i = 0; i < count; i++) {
@@ -15741,7 +16250,7 @@ class OceanOdysseyGame {
         g.addColorStop(1, 'rgba(4,20,38,0)');
         return g;
       });
-      ctx.globalAlpha = 0.16 * strength;
+      ctx.globalAlpha = 0.055 * strength; // v16.1: sombra de nuvem quase imperceptível
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(0, 0, 100, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
@@ -16305,6 +16814,7 @@ class OceanOdysseyGame {
       ctx.fillStyle = reg.inner; smoothPath(0.48, 'inner');
       this._drawIslandTexture(ctx, g, reg);
       this._drawBiomeDetails(ctx, g, reg);
+      this._drawIslandIdentity(ctx, g, reg); // v16.1: identidade de cada ilha
       // lago pescável (mesmos peixes da ilha)
       if (g.lake) {
         ctx.save(); ctx.translate(g.lake.x, g.lake.y); ctx.rotate(g.lake.rot);
@@ -16324,7 +16834,11 @@ class OceanOdysseyGame {
       }
       // característica própria de cada ilha
       ctx.save(); ctx.translate(reg.x, reg.y);
-      const R = reg.radius;
+      // v16.1: ilha maior não significa estátua gigante — a característica
+      // central mantém escala próxima da original (teto 350), deixando a
+      // ilha explorável ao redor. Vulcão/Fenda mantêm o raio real porque
+      // o desenho da lava é a própria geometria mortal (_isOnLava).
+      const R = (reg.biome === 'volcanic' || reg.biome === 'rift') ? reg.radius : Math.min(reg.radius, 350);
       // v15.6: REWORK VISUAL DAS ILHAS — característica própria e distinta
       // por região, sempre 2D top-view (vista de cima). Colisão em
       // _isBlockedByFeature: SÓ na base/pedestal (nunca na copa nem no
@@ -17381,7 +17895,7 @@ class OceanOdysseyGame {
     ctx.translate(anchor.x, anchor.y);
     ctx.rotate(anchor.tilt);
     ctx.scale(anchor.scale, anchor.scale);
-    this._drawPlayer(ctx, 0, 0, anchor.dir, false, Object.assign({}, playerOpts, { onBoat: true, heading: B.angle, tilt: anchor.tilt }));
+    this._drawPlayer(ctx, 0, 0, anchor.dir, false, Object.assign({}, playerOpts, { onBoat: true, heading: B.angle, tilt: anchor.tilt, deckScale: anchor.scale }));
     ctx.restore();
   }
 
@@ -17533,6 +18047,34 @@ class OceanOdysseyGame {
     ctx.restore();
   }
 
+  // v16.1.3: POSE ÚNICA da vara pescando (base do cabo + ângulo), usada
+  // pelas mãos (_drawPlayer), pela vara local (_drawFishingLine), pelo
+  // recolhimento (_drawFishingFx) e pelos remotos. De costas (wa ~ -PI/2)
+  // a vara está ATRÁS do personagem: a base do cabo fica escondida atrás
+  // do corpo e só a PARTE DE CIMA da vara aparece, saindo por trás do
+  // ombro/cabeça (pedido do Ryan — nada de cabo, carretilha ou mãos
+  // aparecendo dos lados). Quem esconde a parte de baixo é a oclusão por
+  // silhueta no _renderUniqueRodGeometry (parâmetro occlude). A mistura
+  // é suave (k = backK) para o barco virando não dar salto.
+  _rodBackK(wa) {
+    const upness = -Math.sin(wa); // 1 = apontando para cima da tela (costas)
+    return Math.max(0, Math.min(1, (upness - 0.35) / 0.65));
+  }
+  _rodFishingPose(wa, angleOffset = 0) {
+    const k = this._rodBackK(wa);
+    const dirX = Math.cos(wa), dirY = Math.sin(wa);
+    const rightX = -dirY, rightY = dirX; // direita do personagem
+    return {
+      // de costas: base atrás do tronco, um tiquinho para a direita,
+      // para a ponta sair por trás do ombro direito sem cruzar a cabeça
+      x: dirX * 7 * (1 - k) + rightX * 2.2 * k,
+      y: dirY * 7 * (1 - k) + rightY * 2.2 * k + 4 * k,
+      angle: wa + 0.42 * k + angleOffset,
+      backK: k,
+      shoulders: [-1, 1]
+    };
+  }
+
   _drawPlayer(ctx, x, y, dir, isDiving, opts = {}) {
     ctx.save();
     ctx.translate(x, y);
@@ -17573,6 +18115,105 @@ class OceanOdysseyGame {
     const hy = -6 + bob * 0.3;
     const moving = opts.moving !== undefined ? Boolean(opts.moving) : Boolean(this.player.isMoving);
     const swing = moving ? Math.sin(_wp) : 0;
+    // v16.1.1: SISTEMA ÚNICO DE MÃOS — exatamente duas mãos, sempre.
+    // Antes as mãos do corpo eram desenhadas sempre e vara/lamparina
+    // desenhavam uma mão extra por cima (a "terceira mão"). Agora os dois
+    // alvos abaixo são as ÚNICAS mãos: livres ao lado do corpo, as duas no
+    // cabo da vara, ou uma na vara e outra na alça da lamparina.
+    const outfitColor = suitPal ? suitPal.body : (opts.outfit || this.state.outfitColor);
+    const handFill = suitPal ? suitPal.glove : (accessory === 'luvas' ? '#7c2d12' : skinColor);
+    const handCuff = suitPal ? suitPal.trim : (accessory === 'luvas' ? '#facc15' : null);
+    const _eqRodH = opts.rodId !== undefined ? opts.rodId : this.state.equippedRod;
+    const _reelH = opts.rodId !== undefined ? false : Boolean(this._fishFx && this._fishFx.reelT < 1);
+    const _idleH = opts.fishingIdle !== undefined ? opts.fishingIdle : (this.fishing.state === 'idle');
+    const _lampIdH = opts.lanternId !== undefined ? opts.lanternId : (this.inVertigo ? this.state.equippedLantern : '');
+    const _inVertH = opts.inVertigo !== undefined ? opts.inVertigo : this.inVertigo;
+    const lampHeld = Boolean(_inVertH && _lampIdH && !onBoat && VERTIGO_LANTERNS.some(l => l.id === _lampIdH));
+    const rodHeld = Boolean(_eqRodH && !isDiving);
+    // alvo da lamparina (mesma fórmula do desenho dela, mais abaixo)
+    const lampSide = dir === 'left' ? 1 : -1;
+    const lampRaise = opts.lanternId !== undefined ? 0
+      : Math.max(0, 1 - (this.elapsed - (this._lanternEquipAt ?? -99)) / 0.55);
+    // v16.1.2: de costas a lamparina abre um pouco mais para o lado e
+    // desce, para mão + lamparina ficarem visíveis ao lado do corpo
+    // (não escondidas atrás do tronco/mochila).
+    const lampHand = { x: lampSide * (facingBack ? 13 : 11.5), y: (facingBack ? 5.5 : 4) + bob * 0.4 + (lampSide < 0 ? -swing : swing) * 2.4 - lampRaise * 7, role: 'lantern', shoulder: lampSide };
+    // alvos do cabo da vara: base do cabo + segundo ponto ao longo do cabo
+    // v16.1.3: rodBackK = 1 de costas — as mãos seguram a vara na frente
+    // do personagem (longe da câmera), então NÃO são desenhadas dos lados
+    // do tronco; só os cotovelos/mangas aparecem junto aos ombros.
+    let rodBackK = 0;
+    let rodHands = null;
+    if (rodHeld) {
+      let bx, by, ang;
+      let rodShoulders = [-1, 1];
+      if (_idleH && !_reelH) {
+        if (onBoat && Number.isFinite(opts.heading)) {
+          const la = opts.heading - (opts.tilt || 0);
+          rodBackK = this._rodBackK(la);
+          ang = la - 0.48 * (1 - rodBackK) + 0.42 * rodBackK;
+          bx = Math.cos(la - 0.48) * 7.5 * (1 - rodBackK) + 2.2 * rodBackK;
+          by = (3.5 + Math.sin(la - 0.48) * 5.5) * (1 - rodBackK) + 4 * rodBackK;
+        } else if (dir === 'up') {
+          // parado de costas: cabo atrás do corpo, só a ponta aparece
+          rodBackK = 1;
+          ang = -Math.PI / 2 + 0.42;
+          bx = 2.2; by = 4;
+        } else {
+          const side = dir === 'left' ? -1 : 1;
+          ang = side > 0 ? -0.85 : Math.PI + 0.85;
+          bx = 8 * side; by = 4;
+        }
+      } else {
+        // pescando/recolhendo: vara desenhada fora daqui (_drawFishingLine,
+        // _drawFishingFx ou remoto) a partir de origem + direção*7
+        let off = Number.isFinite(opts.rodAngleOffset) ? opts.rodAngleOffset : null;
+        if (off === null) {
+          const st = this.fishing.state, fx = this._fishFx;
+          if (_reelH) off = -0.28 * Math.sin((fx ? fx.reelT : 0) * Math.PI);
+          else if (st === 'charging') off = -0.42 + this.fishing.castValue * 0.22 + Math.sin(this.elapsed * 7) * 0.03;
+          else if (fx && fx.castT < 1) { const t = fx.castT; off = -0.5 + (1 - Math.pow(1 - t, 3)) * 0.68 - Math.sin(t * Math.PI) * 0.1; }
+          else if (st === 'waiting') off = Math.sin(this.elapsed * 1.6) * 0.045;
+          else if (st === 'bite') off = -0.22 * (fx ? Math.sin(Math.min(1, fx.biteT) * Math.PI) : 0);
+          else if (st === 'reeling') off = -0.1 + Math.sin(this.elapsed * 5.2) * 0.05;
+          else off = 0;
+        }
+        if (onBoat && Number.isFinite(opts.heading)) {
+          const sc = opts.deckScale || 1, tilt = opts.tilt || 0;
+          const wa = opts.heading, la = wa - tilt;
+          const pose = this._rodFishingPose(la, off);
+          rodBackK = pose.backK;
+          bx = pose.x / sc; by = pose.y / sc;
+          ang = pose.angle;
+          const px = -Math.sin(ang) * 2.2 / sc, py = Math.cos(ang) * 2.2 / sc;
+          rodHands = [{ x: bx + px, y: by + py, role: 'rod', shoulder: pose.shoulders[0] },
+            { x: bx + Math.cos(ang) * 6 / sc - px, y: by + Math.sin(ang) * 6 / sc - py, role: 'rod', shoulder: pose.shoulders[1] }];
+        } else {
+          const wa = dir === 'up' ? -Math.PI / 2 : dir === 'left' ? Math.PI : dir === 'right' ? 0 : Math.PI / 2;
+          const pose = this._rodFishingPose(wa, off);
+          rodBackK = pose.backK;
+          bx = pose.x; by = pose.y;
+          ang = pose.angle;
+          rodShoulders = pose.shoulders;
+        }
+      }
+      if (!rodHands) {
+        // mãos dos dois lados do cabo: contato real, mas legíveis como DUAS
+        const px = -Math.sin(ang) * 2.2, py = Math.cos(ang) * 2.2;
+        rodHands = [{ x: bx + px, y: by + py, role: 'rod', shoulder: rodShoulders[0] },
+          { x: bx + Math.cos(ang) * 6 - px, y: by + Math.sin(ang) * 6 - py, role: 'rod', shoulder: rodShoulders[1] }];
+      }
+    }
+    const freeHands = [
+      { x: -10, y: 4 + bob * 0.4 - swing * 2.4, role: 'free', shoulder: -1 },
+      { x: 10, y: 4 + bob * 0.4 + swing * 2.4, role: 'free', shoulder: 1 }
+    ];
+    if (rodHands && rodBackK > 0) rodHands.forEach(h => { h.alpha = 1 - rodBackK; });
+    let handTargets;
+    if (rodHands && lampHeld) handTargets = [Object.assign({}, rodHands[0], { shoulder: -lampSide }), lampHand];
+    else if (rodHands) handTargets = rodHands;
+    else if (lampHeld) handTargets = [lampHand, freeHands[lampSide < 0 ? 1 : 0]];
+    else handTargets = freeHands;
     if (!isDiving) {
       this._drawSoftShadow(ctx, 0, 12, onBoat ? 13.5 : 11, onBoat ? 5 : 4.2, inWater ? 0.16 : (onBoat ? 0.38 : 0.30));
     }
@@ -17602,6 +18243,24 @@ class OceanOdysseyGame {
     if (dir !== 'up' && !_eqRod && _lastRod) {
       const backRod = RODS_DATA.find(r => r.id === _lastRod);
       if (backRod) this._renderUniqueRodGeometry(ctx, backRod, -12, 13, -1.02, 44, this.elapsed);
+    }
+    if (rodHands && rodBackK > 0.03 && !isDiving) {
+      // v16.1.3: de costas segurando a vara, os braços vão para a frente
+      // (atrás do corpo): só as mangas junto aos ombros aparecem. Com
+      // lamparina, o braço dela continua visível ao lado (mão na alça).
+      ctx.save();
+      ctx.globalAlpha = rodBackK;
+      ctx.strokeStyle = outfitColor;
+      ctx.lineWidth = suit === 'cold' ? 6.2 : 5;
+      ctx.lineCap = 'round';
+      const stubSides = lampHeld ? [-lampSide] : [-1, 1];
+      stubSides.forEach(sd => {
+        ctx.beginPath();
+        ctx.moveTo(sd * (shoulderW - 1.5), 1.5 + bob * 0.4);
+        ctx.lineTo(sd * 3.5, -2.5 + bob * 0.4);
+        ctx.stroke();
+      });
+      ctx.restore();
     }
     if (isDiving) {
       ctx.fillStyle = this.inVertigo ? 'rgba(45, 212, 191, 0.24)' : 'rgba(6, 182, 212, 0.26)';
@@ -17683,30 +18342,10 @@ class OceanOdysseyGame {
         ctx.lineWidth = 0.8;
         ctx.stroke();
       });
-      // Mangas ligando ombros às mãos (só no convés).
-      if (onBoat) {
-      ctx.strokeStyle = suitPal ? suitPal.body : (opts.outfit || this.state.outfitColor);
-      ctx.lineWidth = suit === 'cold' ? 6.4 : 5.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-7.5, 0.5 + bob * 0.4); ctx.lineTo(-10.5, 4.5 + bob * 0.4 - swing * 2.4);
-      ctx.moveTo(7.5, 0.5 + bob * 0.4); ctx.lineTo(10.5, 4.5 + bob * 0.4 + swing * 2.4);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(15,23,42,0.45)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(-7.5, 2.8 + bob * 0.4); ctx.lineTo(-10.5, 6.8 + bob * 0.4 - swing * 2.4);
-      ctx.moveTo(7.5, 2.8 + bob * 0.4); ctx.lineTo(10.5, 6.8 + bob * 0.4 + swing * 2.4);
-      ctx.stroke();
-      }
     }
 
-    // braços (luvas do traje quando equipado)
-    ctx.fillStyle = suitPal ? suitPal.glove : skinColor;
-    ctx.beginPath();
-    ctx.arc(-10, 4 + bob * 0.4 - swing * 2.4, 3, 0, Math.PI * 2);
-    ctx.arc(10, 4 + bob * 0.4 + swing * 2.4, 3, 0, Math.PI * 2);
-    ctx.fill();
+    // v16.1.1: sem mãos fixas aqui — as duas mãos são desenhadas no fim,
+    // nos alvos do sistema único (livres, no cabo da vara ou na lamparina).
 
     // torso com gola e cinto (cor/volume do traje quando equipado)
     ctx.fillStyle = suitPal ? suitPal.body : (opts.outfit || this.state.outfitColor);
@@ -18155,14 +18794,8 @@ class OceanOdysseyGame {
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(tailX, hy + 14.6, 4.4, 1.3);
       } else if (accessory === 'luvas') {
-        ctx.fillStyle = '#7c2d12';
-        ctx.beginPath();
-        ctx.arc(-10, 4 + bob * 0.4 - swing * 2.4, 3.25, 0, Math.PI * 2);
-        ctx.arc(10, 4 + bob * 0.4 + swing * 2.4, 3.25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(-12.6, 1.6 + bob * 0.4 - swing * 2.4, 5.2, 1.2);
-        ctx.fillRect(7.4, 1.6 + bob * 0.4 + swing * 2.4, 5.2, 1.2);
+        // v16.1.1: a luva é a própria mão (handFill/handCuff) em qualquer
+        // posição — nada de círculos extras sobre as mãos do corpo.
       } else if (accessory === 'colar' && !facingBack) {
         ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.3;
         ctx.beginPath(); ctx.arc(ax, hy + 6.2, 4.3, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
@@ -18184,19 +18817,23 @@ class OceanOdysseyGame {
       const rod = RODS_DATA.find(r => r.id === _eqRod);
       if (rod && onBoat && Number.isFinite(opts.heading)) {
         // No barco a vara acompanha o rumo da proa em qualquer ângulo,
-        // em vez de apontar sempre para o mesmo canto da tela.
-        const localAngle = opts.heading - (opts.tilt || 0) - 0.48;
-        const handX = Math.cos(localAngle) * 7.5;
-        const handY = 3.5 + Math.sin(localAngle) * 5.5;
-        this._renderUniqueRodGeometry(ctx, rod, handX, handY, localAngle, 36, this.elapsed);
-        ctx.fillStyle = suitPal ? suitPal.glove : skinColor;
-        ctx.beginPath(); ctx.arc(handX, handY, 3.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(2,6,23,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+        // em vez de apontar sempre para o mesmo canto da tela. De costas
+        // (proa para cima) a base fica atrás do corpo e só a parte de
+        // cima da vara aparece por trás do ombro (occlude).
+        const la = opts.heading - (opts.tilt || 0);
+        const bk = this._rodBackK(la);
+        const localAngle = la - 0.48 * (1 - bk) + 0.42 * bk;
+        const handX = Math.cos(la - 0.48) * 7.5 * (1 - bk) + 2.2 * bk;
+        const handY = (3.5 + Math.sin(la - 0.48) * 5.5) * (1 - bk) + 4 * bk;
+        this._renderUniqueRodGeometry(ctx, rod, handX, handY, localAngle, 36, this.elapsed, 0,
+          bk > 0.03 ? { x: 0, y: 0, k: bk } : null);
+      } else if (rod && dir === 'up') {
+        // parado de costas: só a parte de cima da vara, por trás do ombro
+        this._renderUniqueRodGeometry(ctx, rod, 2.2, 4, -Math.PI / 2 + 0.42, 34, this.elapsed, 0,
+          { x: 0, y: 0, k: 1 });
       } else if (rod) {
         const side = dir === 'left' ? -1 : 1;
         this._renderUniqueRodGeometry(ctx, rod, 8 * side, 4, side > 0 ? -0.85 : Math.PI + 0.85, 34, this.elapsed);
-        ctx.fillStyle = suitPal ? suitPal.glove : skinColor;
-        ctx.beginPath(); ctx.arc(8 * side, 4, 3.4, 0, Math.PI * 2); ctx.fill();
       }
     }
     // de costas: vara totalmente visível, por cima de tudo (inclusive cabeça)
@@ -18212,19 +18849,14 @@ class OceanOdysseyGame {
     if (_inVert && _lampId && !onBoat) {
       const lamp = VERTIGO_LANTERNS.find(l => l.id === _lampId);
       if (lamp) {
-        const side = dir === 'left' ? 1 : -1; // mão livre (vara fica na outra)
-        const raise = opts.lanternId !== undefined ? 0
-          : Math.max(0, 1 - (this.elapsed - (this._lanternEquipAt ?? -99)) / 0.55);
-        const handX = side * 11.5;
-        const handY = 4 + bob * 0.4 + (side < 0 ? -swing : swing) * 2.4 - raise * 7;
+        const side = lampSide; // mão da lamparina (vara fica na outra)
+        const raise = lampRaise;
+        const handX = lampHand.x;
+        const handY = lampHand.y;
         const swayA = Math.sin(_wp * 0.9) * (moving ? 0.30 : 0.08) + Math.sin(this.elapsed * 1.7) * 0.05;
         const flicker = 0.9 + Math.sin(this.elapsed * 9 + handX) * 0.1;
         ctx.save();
         ctx.translate(handX, handY);
-        // braço até a alça
-        ctx.strokeStyle = suitPal ? suitPal.body : (opts.outfit || this.state.outfitColor);
-        ctx.lineWidth = 4.6; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(-side * 3.5, -2.5); ctx.lineTo(0, 0); ctx.stroke();
         ctx.rotate(swayA * side);
         // halo da chama
         const haloR = (15 + lamp.bonus * 0.055) * flicker * (1 + raise * 0.7);
@@ -18257,17 +18889,63 @@ class OceanOdysseyGame {
         ctx.beginPath(); ctx.arc(0, 8.6, 1.35 * flicker, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#1f2937';
         ctx.beginPath(); ctx.roundRect(-4.4, 11.4, 8.8, 2.4, 1.1); ctx.fill();
-        // mão segurando a alça
-        ctx.fillStyle = suitPal ? suitPal.glove : skinColor;
-        ctx.beginPath(); ctx.arc(0, 0, 3.1, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(15,23,42,0.5)'; ctx.lineWidth = 0.9; ctx.stroke();
         ctx.restore();
       }
     }
+    // v16.1.1: braços (manga na cor da roupa/traje) + AS DUAS MÃOS, nos
+    // alvos calculados no início: livres, as duas no cabo da vara, ou uma
+    // na vara e outra na alça da lamparina. Luva do acessório/traje ou tom
+    // de pele valem em todas as posições.
+    handTargets.forEach((h) => {
+      if (h.alpha !== undefined && h.alpha < 0.03) return;
+      ctx.save();
+      if (h.alpha !== undefined) ctx.globalAlpha = h.alpha;
+      const shY = 0.5 + bob * 0.4;
+      // cada mão sai do seu ombro: no cabo, os dois braços chegam de lados
+      // opostos (pegada com as duas mãos de verdade)
+      const nearShX = (h.shoulder || (h.x < 0 ? -1 : 1)) * (shoulderW - 2.6);
+      ctx.strokeStyle = outfitColor;
+      ctx.lineWidth = suit === 'cold' ? 6.2 : 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(nearShX, shY); ctx.lineTo(h.x, h.y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(nearShX, shY + 2.2); ctx.lineTo(h.x, h.y + 2.2); ctx.stroke();
+      ctx.restore();
+    });
+    handTargets.forEach(h => {
+      if (h.alpha !== undefined && h.alpha < 0.03) return;
+      ctx.save();
+      if (h.alpha !== undefined) ctx.globalAlpha = h.alpha;
+      if (handCuff) {
+        ctx.strokeStyle = handCuff; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        const dx = h.x, dy = h.y - (0.5 + bob * 0.4);
+        const len = Math.hypot(dx, dy) || 1;
+        ctx.beginPath();
+        ctx.moveTo(h.x - dx / len * 3.4, h.y - dy / len * 3.4);
+        ctx.lineTo(h.x - dx / len * 1.6, h.y - dy / len * 1.6);
+        ctx.stroke();
+      }
+      ctx.fillStyle = handFill;
+      ctx.beginPath(); ctx.arc(h.x, h.y, 3.25, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(15,23,42,0.55)'; ctx.lineWidth = 0.95; ctx.stroke();
+      if (h.role === 'rod' || h.role === 'lantern') {
+        // dedos enrolados no cabo/alça: arco curto sobre o contato
+        ctx.strokeStyle = 'rgba(15,23,42,0.45)'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(h.x, h.y, 2.1, Math.PI * 0.15, Math.PI * 1.05); ctx.stroke();
+      }
+      ctx.restore();
+    });
     ctx.restore();
   }
 
-  _renderUniqueRodGeometry(ctx, rod, x0, y0, angle, rodLen, elapsed = 0, bend = 0) {
+  // occlude (v16.1.3): {x, y, k, scale} — centro do personagem quando ele
+  // está de costas para a câmera segurando a vara. Recorta a silhueta
+  // (cabeça + tronco) do desenho da vara: cabo, carretilha e parte de
+  // baixo somem atrás do corpo e SÓ A PARTE DE CIMA aparece, saindo por
+  // trás do ombro. A ponta (tipX/tipY) continua a real — a linha e a
+  // boia nascem dela normalmente.
+  _renderUniqueRodGeometry(ctx, rod, x0, y0, angle, rodLen, elapsed = 0, bend = 0, occlude = null) {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
     const perpX = -sin;
@@ -18284,6 +18962,19 @@ class OceanOdysseyGame {
       return { x: a * x0 + b * ctrlX + c * tipX, y: a * y0 + b * ctrlY + c * tipY };
     };
     ctx.save();
+    if (occlude && occlude.k > 0.03) {
+      const os = (occlude.scale || 1) * Math.min(1, 0.45 + occlude.k * 0.75);
+      // dois recortes em sequência (cabeça, depois tronco): com um único
+      // even-odd, a sobreposição das duas elipses voltaria a ficar visível
+      ctx.beginPath();
+      ctx.rect(occlude.x - 400, occlude.y - 400, 800, 800);
+      ctx.ellipse(occlude.x, occlude.y - 6.5 * os, 11.2 * os, 11.6 * os, 0, 0, Math.PI * 2);
+      ctx.clip('evenodd');
+      ctx.beginPath();
+      ctx.rect(occlude.x - 400, occlude.y - 400, 800, 800);
+      ctx.ellipse(occlude.x, occlude.y + 3.5 * os, 12.6 * os, 10.6 * os, 0, 0, Math.PI * 2);
+      ctx.clip('evenodd');
+    }
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     if (tier >= 5) {
@@ -18426,11 +19117,14 @@ class OceanOdysseyGame {
       angleOffset = -0.1 + Math.sin(this.elapsed * 5.2) * 0.05;
       bend = 0.5 + Math.sin(this.elapsed * 9) * 0.16 + (this.reelingInput ? 0.12 : 0);
     }
-    const handX = origin.x + Math.cos(angle) * 7;
-    const handY = origin.y + Math.sin(angle) * 7;
-    const { tipX, tipY } = this._renderUniqueRodGeometry(ctx, rod, handX, handY, angle + angleOffset, rodLen, this.elapsed, bend);
-    ctx.fillStyle = { clara: '#fed7aa', media: '#f1c27d', morena: '#c68642', escura: '#8d5524' }[this.state.customAppearance?.skin] || '#fed7aa';
-    ctx.beginPath(); ctx.arc(handX, handY, 3.6, 0, Math.PI * 2); ctx.fill();
+    const pose = this._rodFishingPose(angle, angleOffset);
+    const handX = origin.x + pose.x;
+    const handY = origin.y + pose.y;
+    const { tipX, tipY } = this._renderUniqueRodGeometry(ctx, rod, handX, handY, pose.angle, rodLen, this.elapsed, bend,
+      pose.backK > 0.03 ? { x: origin.x, y: origin.y, k: pose.backK, scale: this.boat.inBoat ? 1.12 : 1 } : null);
+    // v16.1.1: nenhuma mão extra aqui — as duas mãos já estão no cabo,
+    // desenhadas pelo _drawPlayer (sistema único de mãos). De costas
+    // (v16.1.3) cabo e mãos ficam atrás do corpo: só a ponta aparece.
 
     // v10.73: durante o carregamento (charging) NÃO há linha nem boia — antes a
     // boia/linha do arremesso anterior (bobberX/bobberY antigos) eram desenhadas
@@ -18575,7 +19269,7 @@ class OceanOdysseyGame {
 
     // v11.9.1: enquadramento nas regiões (não no mundo vazio) e ilhas
     // legíveis no tamanho do HUD — antes eram pontinhos de ~3px invisíveis.
-    const VIEW_HALF = 4600;
+    const VIEW_HALF = 7800; // v16.1: acompanha o mapa ampliado
     const scale = size / (VIEW_HALF * 2);
     const toMap = (v) => (v + VIEW_HALF) * scale;
     const staticKey = [
@@ -19339,7 +20033,7 @@ class OceanOdysseyGame {
       });
       ctx.save();
       ctx.translate(x, y);
-      ctx.scale(310, 66);
+      ctx.scale(250, 50); // v16.1: bancos menores e leves
       ctx.globalAlpha = intensity;
       ctx.fillStyle = grad;
       ctx.beginPath();
@@ -19499,7 +20193,7 @@ class OceanOdysseyGame {
         break;
       case 'Nublado': // luz fechada/fria + sombras de nuvem (≠ neblina)
         tint(period === 'Pôr do sol' ? '120,72,40' : '38,54,78', night ? 0.10 : 0.16);
-        this._drawFogBlobs(ctx, w, h, intensity, '15,35,60', this._weatherQuality() === 2 ? 5 : 3, 0.16, 17);
+        this._drawFogBlobs(ctx, w, h, intensity, '170,200,230', this._weatherQuality() === 2 ? 3 : 2, 0.07, 17); // v16.1: névoa clara, não sombra
         break;
       case 'Chuvoso':
         tint('20,38,62', night ? 0.10 : 0.15);
@@ -19823,8 +20517,11 @@ class OceanOdysseyGame {
     const activeQ = QUESTS_DATA.find(q => !this.state.quests[q.id]?.done);
     if (activeQ) {
       const qs = this.state.quests[activeQ.id];
-      this._el('tracker-prog').textContent = `${qs.prog}/${activeQ.target}`;
-      this._el('tracker-text').textContent = `${activeQ.title}: ${activeQ.desc}`;
+      const ready = qs.prog >= activeQ.target;
+      this._el('tracker-prog').textContent = ready ? '✅ Resgatar!' : `${qs.prog}/${activeQ.target}`;
+      this._el('tracker-text').textContent = ready
+        ? `${activeQ.title} completa! Fale com ${activeQ.npc || 'o Mestre Barnabé'} para resgatar a recompensa.`
+        : `${activeQ.title}: ${activeQ.desc}`;
     } else {
       this._el('tracker-prog').textContent = '100%';
       this._el('tracker-text').textContent = 'Todas as missões concluídas!';
@@ -20083,7 +20780,7 @@ class OceanOdysseyGame {
     if (!list.some(m => m.id === this._invSelMat)) this._invSelMat = (list[0] || {}).id;
     const sel = list.find(m => m.id === this._invSelMat);
     const layout = document.createElement('div'); layout.className = 'oo-layout';
-    const scroll = document.createElement('div'); scroll.className = 'oo-scroll';
+    const scroll = document.createElement('div'); scroll.className = 'oo-scroll oo-shop-scroll';
     const grid = document.createElement('div'); grid.className = 'oo-grid';
     if (!list.length) grid.innerHTML = '<p class="oo-empty">Nenhum material com esse nome.</p>';
     list.forEach(m => {
@@ -20126,7 +20823,7 @@ class OceanOdysseyGame {
     if (!maps.some(m => m.uid === this._invSelMap)) this._invSelMap = maps[0].uid;
     const sel = maps.find(m => m.uid === this._invSelMap);
     const layout = document.createElement('div'); layout.className = 'oo-layout';
-    const scroll = document.createElement('div'); scroll.className = 'oo-scroll';
+    const scroll = document.createElement('div'); scroll.className = 'oo-scroll oo-shop-scroll';
     const grid = document.createElement('div'); grid.className = 'oo-grid';
     maps.forEach(m => {
       const card = document.createElement('button');
@@ -20161,7 +20858,7 @@ class OceanOdysseyGame {
     head.style.cssText = 'font-size:12.5px; color:#bae6fd; margin-bottom:8px;';
     head.textContent = 'As varas não são mais vendidas em lojas: cada uma espera num suporte ao lado da casa do Irmão Comerciante da sua ilha (ou é forjada pelo Ferreiro Hasty). Aproxime-se do suporte e aperte Interagir.';
     body.appendChild(head);
-    const wrap = document.createElement('div'); wrap.className = 'oo-guide-list oo-scroll';
+    const wrap = document.createElement('div'); wrap.className = 'oo-guide-list oo-scroll oo-shop-scroll';
     RODS_DATA.forEach(r => {
       const owned = this.state.ownedRods.includes(r.id);
       const row = document.createElement('div'); row.className = 'oo-guide-row';
@@ -20206,12 +20903,15 @@ class OceanOdysseyGame {
     const bal = document.createElement('div'); bal.className = 'oo-shop-balance';
     bal.innerHTML = `<span>🎣 Suporte de vara</span><span>Seu saldo: <b>${this._coinIcon()}${this.state.coins.toLocaleString('pt-BR')}</b></span>`;
     body.appendChild(bal);
+    const scroll = document.createElement('div');
+    scroll.className = 'oo-scroll oo-shop-scroll';
     const card = document.createElement('div');
     card.className = 'oo-rod-card oo-shop-rod';
     card.style.maxWidth = '520px'; card.style.margin = '0 auto';
     card.innerHTML = this._rodCardHtml(r);
     this._wireRodCard(card, r, () => this.openModal('rodstand', 'rod'));
-    body.appendChild(card);
+    scroll.appendChild(card);
+    body.appendChild(scroll);
   }
   _materialQuestHave(q) {
     if (q.kind === 'material') return this.state.materials[q.mat] || 0;
@@ -20265,7 +20965,7 @@ class OceanOdysseyGame {
       note.style.cssText = 'font-size:12.5px; color:#bae6fd; margin-bottom:8px;';
       note.textContent = 'Estas varas ficam nos suportes de madeira ao lado da minha casa — pode comprar por aqui ou direto no suporte, apertando Interagir.';
       body.appendChild(note);
-      const scroll = document.createElement('div'); scroll.className = 'oo-scroll';
+      const scroll = document.createElement('div'); scroll.className = 'oo-scroll oo-shop-scroll';
       const grid = document.createElement('div'); grid.className = 'oo-shop-grid';
       rods.forEach(r => {
         const card = document.createElement('div');
@@ -20592,7 +21292,7 @@ class OceanOdysseyGame {
       const layout = document.createElement('div');
       layout.className = 'oo-layout';
       const scroll = document.createElement('div');
-      scroll.className = 'oo-scroll';
+      scroll.className = 'oo-scroll oo-shop-scroll';
       const grid = document.createElement('div');
       grid.className = 'oo-grid';
       list.forEach(g => {
@@ -20709,7 +21409,7 @@ class OceanOdysseyGame {
       info.innerHTML = `<span>🏮 Lamparinas de Vertigo</span><span>Raio claro atual: <b>${vis.clear}</b> (base ${vis.base} + Máscara ${vis.maskBonus} + luz ${vis.lightBonus})</span>`;
       body.appendChild(info);
       const scroll = document.createElement('div');
-      scroll.className = 'oo-scroll';
+      scroll.className = 'oo-scroll oo-shop-scroll';
       const grid = document.createElement('div');
       grid.className = 'oo-grid';
       VERTIGO_LANTERNS.filter(lamp => !lamp.craftOnly).forEach(lamp => {
@@ -20729,7 +21429,7 @@ class OceanOdysseyGame {
 
     else if (section === 'shop' && tab === 'baits') {
       const scroll = document.createElement('div');
-      scroll.className = 'oo-scroll';
+      scroll.className = 'oo-scroll oo-shop-scroll';
       const grid = document.createElement('div');
       grid.className = 'oo-grid';
       BAITS_DATA.forEach(b => {
@@ -20912,7 +21612,7 @@ class OceanOdysseyGame {
 
     else if (section === 'shop' && tab === 'potions') {
       const scroll = document.createElement('div');
-      scroll.className = 'oo-scroll';
+      scroll.className = 'oo-scroll oo-shop-scroll';
       const grid = document.createElement('div');
       grid.className = 'oo-grid';
       POTIONS_DATA.forEach(p => {
@@ -21080,7 +21780,7 @@ class OceanOdysseyGame {
       const layout = document.createElement('div');
       layout.className = 'oo-layout';
       const left = document.createElement('div');
-      left.className = 'oo-scroll';
+      left.className = 'oo-scroll oo-shop-scroll';
       left.innerHTML = `<div class="stat-chips" style="margin-bottom:8px;">${activeChips}</div>`;
       const grid = document.createElement('div');
       grid.className = 'oo-grid';
@@ -21141,7 +21841,7 @@ class OceanOdysseyGame {
         body.appendChild(empty);
       }
       const scroll = document.createElement('div');
-      scroll.className = 'oo-scroll';
+      scroll.className = 'oo-scroll oo-shop-scroll';
       const grid = document.createElement('div');
       grid.className = 'oo-grid';
       VERTIGO_LANTERNS.forEach(lamp => {
@@ -21217,7 +21917,7 @@ class OceanOdysseyGame {
       const layout = document.createElement('div');
       layout.className = 'oo-layout';
       const scroll = document.createElement('div');
-      scroll.className = 'oo-scroll';
+      scroll.className = 'oo-scroll oo-shop-scroll';
       const grid = document.createElement('div');
       grid.className = 'oo-grid';
       const card = document.createElement('button');
@@ -21382,7 +22082,7 @@ class OceanOdysseyGame {
           <input class="oo-search" type="search" placeholder="🔎 Buscar peixe descoberto..." value="${escapeHtml(this._bestiarySearch || '')}" aria-label="Buscar peixe">
         </div>
         <div class="oo-best-grid"></div>
-        <div class="oo-progress">${discoveredInRegion}/${cur.list.length} peixes descobertos — ${pct}%<div class="oo-progress-bar"><i style="width:${pct}%;"></i></div></div>`;
+        <div class="oo-progress">${discoveredInRegion}/${cur.list.length} peixes descobertos — ${pct}%${cur.id === 'vertigo' ? ' • A Serpente Anciã é bônus: a Vertigem pede as 16 espécies normais' : ''}<div class="oo-progress-bar"><i style="width:${pct}%;"></i></div></div>`;
       const grid = main.querySelector('.oo-best-grid');
       if (!list.length) {
         grid.innerHTML = '<p class="oo-empty">Nenhum peixe descoberto com esse nome.</p>';
@@ -21662,7 +22362,7 @@ class OceanOdysseyGame {
       body.appendChild(mapCvs);
       {
         const c = mapCvs.getContext('2d');
-        const VH = 4600, sc = 288 / (VH * 2);
+        const VH = 7800, sc = 288 / (VH * 2); // v16.1
         const mx = v => 380 + v * sc, my = v => 150 + v * sc;
         const ocean = c.createRadialGradient(380, 150, 30, 380, 150, 430);
         ocean.addColorStop(0, '#0a3557'); ocean.addColorStop(1, '#04182e');
@@ -21778,7 +22478,7 @@ class OceanOdysseyGame {
         <div class="item-card" style="margin-bottom:10px; border-color:#38bdf8; background:rgba(8,34,58,0.92);">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
             <div>
-              <h5 style="color:#7dd3fc;">🌐 Jogar Online (v16.0 — servidor próprio ou modo público)</h5>
+              <h5 style="color:#7dd3fc;">🌐 Jogar Online (v16.1.3 — servidor próprio ou modo público)</h5>
               <p>Veja outros jogadores no mundo, converse pelo chat 💬, adicione amigos ⭐, crie grupo privado e pesque junto 🎣. Combine o <b>mesmo código de sala</b> com seus amigos — amigos, grupo e trocas reais (só no servidor próprio) ficam no painel do botão 🌐.</p>
               <p style="margin-top:4px;">${mpStatusTxt}</p>
             </div>
@@ -25169,7 +25869,7 @@ class OceanOdysseyGame {
         walkPhase: r.walkPhase || 0,
         moving: Boolean(r.moving || (r.renderSpeed || 0) > 12),
         swimming: r.state === 'nadando',
-        rodId: '', lastRod: r.lastRod || '',
+        rodId: r.rodId || '', lastRod: r.lastRod || '',
         fishingIdle: false,
         lanternId: r.vertigo ? (r.lanternId || '') : '', inVertigo: Boolean(r.vertigo),
         maskLvl: r.maskLvl || 1, tankLvl: r.tankLvl || 1
@@ -25178,8 +25878,18 @@ class OceanOdysseyGame {
         r.rodState === 'reeling' || r.rodState === 'casting';
       if (!fishingNow) {
         // parado/caminhando: vara na mão (idle) ou guardada nas costas
-        playerOpts.rodId = r.rodId || '';
         playerOpts.fishingIdle = true;
+      }
+      // v16.1.1: ângulo da vara remota calculado ANTES do corpo, para as
+      // duas mãos do remoto nascerem já no cabo (sem mão extra depois).
+      let remoteAngleOffset = 0, remoteBend = 0.09;
+      if (fishingNow) {
+        if (r.rodState === 'casting' && !r.bobber) { remoteAngleOffset = -0.34 + Math.sin(this.elapsed * 7) * 0.05; remoteBend = 0.32; }
+        else if (r.rodState === 'casting') { remoteAngleOffset = 0.10; remoteBend = 0.28; }
+        else if (r.rodState === 'waiting') { remoteAngleOffset = Math.sin(this.elapsed * 1.6) * 0.045; remoteBend = 0.09 + Math.sin(this.elapsed * 2.1) * 0.035; }
+        else if (r.rodState === 'bite') { remoteAngleOffset = -0.16; remoteBend = 0.55 + Math.sin(this.elapsed * 18) * 0.18; }
+        else if (r.rodState === 'reeling') { remoteAngleOffset = -0.1 + Math.sin(this.elapsed * 5.2) * 0.05; remoteBend = 0.5 + Math.sin(this.elapsed * 9) * 0.16; }
+        playerOpts.rodAngleOffset = remoteAngleOffset;
       }
       let originX = r.rx, originY = r.ry;
       if (onBoat) {
@@ -25198,28 +25908,16 @@ class OceanOdysseyGame {
           const a = onBoat ? (r.angle || 0)
             : r.dir === 'left' ? Math.PI : r.dir === 'right' ? 0
             : r.dir === 'up' ? -Math.PI / 2 : Math.PI / 2;
-          let angleOffset = 0, bend = 0.09;
-          if (r.rodState === 'casting' && !r.bobber) {
-            angleOffset = -0.34 + Math.sin(this.elapsed * 7) * 0.05; bend = 0.32; // preparação
-          } else if (r.rodState === 'casting') {
-            angleOffset = 0.10; bend = 0.28; // voo do arremesso
-          } else if (r.rodState === 'waiting') {
-            angleOffset = Math.sin(this.elapsed * 1.6) * 0.045;
-            bend = 0.09 + Math.sin(this.elapsed * 2.1) * 0.035;
-          } else if (r.rodState === 'bite') {
-            angleOffset = -0.16; bend = 0.55 + Math.sin(this.elapsed * 18) * 0.18;
-          } else if (r.rodState === 'reeling') {
-            angleOffset = -0.1 + Math.sin(this.elapsed * 5.2) * 0.05;
-            bend = 0.5 + Math.sin(this.elapsed * 9) * 0.16;
-          }
-          const handX = originX + Math.cos(a) * 7;
-          const handY = originY + Math.sin(a) * 7;
+          const angleOffset = remoteAngleOffset, bend = remoteBend;
+          const pose = this._rodFishingPose(a, angleOffset);
+          const handX = originX + pose.x;
+          const handY = originY + pose.y;
           const rodLen = 30 + (rod.tier || 1) * 3;
-          const tip = this._renderUniqueRodGeometry(ctx, rod, handX, handY, a + angleOffset, rodLen, this.elapsed, bend) || {};
-          const tipX = Number.isFinite(tip.tipX) ? tip.tipX : handX + Math.cos(a + angleOffset) * rodLen;
-          const tipY = Number.isFinite(tip.tipY) ? tip.tipY : handY + Math.sin(a + angleOffset) * rodLen;
-          ctx.fillStyle = { clara: '#fed7aa', media: '#f1c27d', morena: '#c68642', escura: '#8d5524' }[r.skin] || '#fed7aa';
-          ctx.beginPath(); ctx.arc(handX, handY, 3.6, 0, Math.PI * 2); ctx.fill();
+          const tip = this._renderUniqueRodGeometry(ctx, rod, handX, handY, pose.angle, rodLen, this.elapsed, bend,
+            pose.backK > 0.03 ? { x: originX, y: originY, k: pose.backK, scale: onBoat ? 1.12 : 1 } : null) || {};
+          const tipX = Number.isFinite(tip.tipX) ? tip.tipX : handX + Math.cos(pose.angle) * rodLen;
+          const tipY = Number.isFinite(tip.tipY) ? tip.tipY : handY + Math.sin(pose.angle) * rodLen;
+          // v16.1.1: sem mão extra — as duas mãos do remoto estão no cabo.
           if (r.bobber && bobRx !== null) {
             ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
             ctx.beginPath(); ctx.moveTo(tipX, tipY);
