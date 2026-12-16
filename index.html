@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v17.2 SEGURANÇA E PERSISTÊNCIA</title>
+<title>Ocean Odyssey v18.0 CONTA, ATIVIDADES E GUILDAS</title>
 <style>
   :root {
     color-scheme: dark;
@@ -3482,6 +3482,80 @@
   @media (prefers-reduced-motion: reduce) {
     .rainbow-text, .rainbow-tag, .rainbow-frame { animation: none; }
   }
+  /* ===== v18.0: conta, atividades, guilda, cerimônia, arte animada ===== */
+  .oo-secret-once{ border:1px solid #f59e0b !important; background:rgba(69,26,3,.85) !important; color:#fde68a !important; user-select:text; }
+  .oo-act-meter{ height:12px; border-radius:999px; background:rgba(15,23,42,.85); border:1px solid rgba(125,211,252,.5); overflow:hidden; margin:4px 0 8px; }
+  .oo-act-meter-fill{ height:100%; background:linear-gradient(90deg,#0ea5e9,#22d3ee,#a5f3fc); transition:width .5s ease; }
+  #oo-act-hud{ position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top,0px) + 64px); z-index:60;
+    width:min(92vw,420px); background:rgba(2,12,26,.88); border:1px solid rgba(253,164,175,.65); border-radius:14px;
+    padding:8px 12px; color:#e0f2fe; font:700 12px system-ui,sans-serif; text-align:center; pointer-events:auto; }
+  #oo-act-hud.hidden{ display:none; }
+  .oo-act-hud-btns{ display:flex; gap:8px; justify-content:center; margin-top:4px; }
+  .oo-act-hud-btns button{ border:1px solid rgba(125,211,252,.7); background:rgba(8,47,73,.9); color:#e0f2fe;
+    border-radius:999px; padding:6px 14px; font-weight:800; }
+  .oo-guild-chat{ max-height:120px; overflow-y:auto; padding:4px 2px; }
+  #oo-mp-activities .oo-mp-row{ flex-wrap:wrap; }
+  #oo-mp-activities .oo-grow{ flex:1 1 150px; }
+  /* Arte de peixe animada por família (CSS; desligada em qualidade baixa
+     via classe ausente e em prefers-reduced-motion). */
+  .oo-fish-anim-wrap svg{ transform-origin:50% 55%; }
+  .oo-fish-anim-dart svg,.oo-fish-anim-school svg,.oo-fish-anim-predator svg,
+  .oo-fish-anim-lantern svg,.oo-fish-anim-rune svg,.oo-fish-anim-leviathan svg{ animation:ooSwim 1.6s ease-in-out infinite; }
+  .oo-fish-anim-serpent svg,.oo-fish-anim-serpente_ancia svg{ animation:ooSlither 2.2s ease-in-out infinite; }
+  .oo-fish-anim-jelly svg,.oo-fish-anim-octopus svg{ animation:ooPulse 2.4s ease-in-out infinite; }
+  .oo-fish-anim-ray svg{ animation:ooGlide 2.8s ease-in-out infinite; }
+  .oo-fish-anim-crab svg{ animation:ooScuttle 1.2s ease-in-out infinite; }
+  .oo-fish-anim-turtle svg,.oo-fish-anim-seahorse svg,.oo-fish-anim-puffer svg{ animation:ooBob 2.6s ease-in-out infinite; }
+  @keyframes ooSwim{ 0%,100%{ transform:translateX(0) rotate(-1.5deg);} 50%{ transform:translateX(4px) rotate(1.5deg);} }
+  @keyframes ooSlither{ 0%,100%{ transform:translateX(0) skewX(-2deg);} 50%{ transform:translateX(3px) skewX(2deg);} }
+  @keyframes ooPulse{ 0%,100%{ transform:scale(1,1);} 50%{ transform:scale(1.04,.94);} }
+  @keyframes ooGlide{ 0%,100%{ transform:translateY(0) rotate(-1deg);} 50%{ transform:translateY(-4px) rotate(1deg);} }
+  @keyframes ooScuttle{ 0%,100%{ transform:translateX(-2px);} 50%{ transform:translateX(2px);} }
+  @keyframes ooBob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-3px);} }
+  @media (prefers-reduced-motion: reduce){
+    .oo-fish-anim-wrap svg{ animation:none !important; }
+    .oo-ceremony,.oo-region-card{ transition:none !important; }
+  }
+  /* Cerimônia de captura rara (não bloqueia input) */
+  .oo-ceremony{ position:fixed; left:50%; top:16%; transform:translate(-50%,-14px) scale(.96); z-index:70;
+    width:min(92vw,380px); text-align:center; pointer-events:none; opacity:0;
+    background:linear-gradient(180deg,rgba(2,12,26,.92),rgba(4,24,46,.88));
+    border:1px solid rgba(250,204,21,.65); border-radius:18px; padding:12px 16px 14px;
+    color:#e0f2fe; font-family:system-ui,sans-serif; transition:opacity .45s ease,transform .45s ease;
+    box-shadow:0 18px 50px rgba(0,0,0,.55); }
+  .oo-ceremony-show{ opacity:1; transform:translate(-50%,0) scale(1); }
+  .oo-ceremony-hide{ opacity:0; }
+  .oo-ceremony-art{ width:170px; margin:0 auto; }
+  .oo-ceremony-art svg{ width:100%; height:auto; display:block; }
+  .oo-ceremony-rarity{ font-size:12px; font-weight:900; letter-spacing:.22em; text-transform:uppercase; }
+  .oo-ceremony-name{ font-size:24px; font-weight:900; line-height:1.15; }
+  .oo-ceremony-meta{ font-size:13px; font-weight:700; color:#bae6fd; margin-top:4px; }
+  .oo-ceremony-exotico{ border-color:transparent;
+    background:linear-gradient(rgba(2,12,26,.94),rgba(4,24,46,.9)) padding-box,
+    linear-gradient(90deg,#f87171,#fbbf24,#34d399,#38bdf8,#a78bfa,#f472b6) border-box;
+    border:2px solid transparent; }
+  .oo-ceremony-secreto{ box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 18px 50px rgba(0,0,0,.7); border-color:#e2e8f0; }
+  .oo-ceremony-reliquia{ border-color:#7dd3fc; box-shadow:0 0 34px rgba(56,189,248,.45),0 18px 50px rgba(0,0,0,.55); }
+  /* Cartão de chegada à região */
+  #oo-region-card{ position:fixed; left:50%; top:calc(env(safe-area-inset-top,0px) + 12px);
+    transform:translate(-50%,-16px); z-index:65; display:flex; gap:12px; align-items:center;
+    background:rgba(2,12,26,.9); border:1px solid rgba(125,211,252,.6); border-radius:16px;
+    padding:10px 18px 10px 14px; color:#e0f2fe; font-family:system-ui,sans-serif;
+    pointer-events:none; opacity:0; transition:opacity .4s ease,transform .4s ease; max-width:92vw; }
+  #oo-region-card.oo-region-show{ opacity:1; transform:translate(-50%,0); }
+  #oo-region-card.oo-region-hide{ opacity:0; }
+  .oo-region-icon{ font-size:30px; }
+  .oo-region-name{ font-size:19px; font-weight:900; line-height:1.1; }
+  .oo-region-sub{ font-size:12px; font-weight:700; color:#93c5fd; }
+  /* Aquário: peixes nadando com a arte real */
+  .oo-aquarium-swim{ animation:ooAquariumSwim 7s ease-in-out infinite alternate; }
+  @keyframes ooAquariumSwim{ from{ transform:translateX(-14px) scaleX(1);} 49%{ transform:translateX(14px) scaleX(1);}
+    51%{ transform:translateX(14px) scaleX(-1);} to{ transform:translateX(-14px) scaleX(-1);} }
+  @media (orientation:portrait){
+    .oo-ceremony{ top:11%; }
+    #oo-act-hud{ top:calc(env(safe-area-inset-top,0px) + 96px); }
+  }
+
 </style>
 </head>
 <body>
@@ -3549,7 +3623,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v17.2 SEGURANÇA E PERSISTÊNCIA</div>
+  <div class="title-badge">OCEAN ODYSSEY v18.0 CONTA, ATIVIDADES E GUILDAS</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -3786,12 +3860,14 @@
     <button type="button" data-mp-tab="players">👥 Jogadores</button>
     <button type="button" data-mp-tab="friends">⭐ Amigos</button>
     <button type="button" data-mp-tab="trade">🔄 Troca</button>
+    <button type="button" data-mp-tab="activities">🏆 Atividades</button>
   </div>
   <div id="oo-mp-status" role="status" aria-live="polite"></div>
   <div id="oo-chat-msgs" class="oo-mp-page oo-page-on" style="display:flex;"></div>
   <div id="oo-mp-players" class="oo-mp-page"></div>
   <div id="oo-mp-friends" class="oo-mp-page"></div>
   <div id="oo-mp-trade" class="oo-mp-page"></div>
+  <div id="oo-mp-activities" class="oo-mp-page"></div>
   <div id="oo-chat-form">
     <input id="oo-chat-input" type="text" maxlength="120" placeholder="Mensagem para a sala…" autocomplete="off" />
     <button id="oo-chat-send" type="button">Enviar</button>
@@ -5094,6 +5170,16 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v18.0', title: 'Conta Autoritativa, Atividades, Guildas e Apresentação', items: [
+    'CONTA NO SERVIDOR PRÓPRIO 👤: registre uma conta no painel online (aba Jogadores) — o servidor gera um segredo e um código de recuperação mostrados UMA VEZ, para copiar e guardar fora do jogo. Dá para entrar com a conta guardada neste aparelho, recuperar com ID + código, rotacionar o segredo e revogar sessões. Status sempre honesto: sincronizado, aguardando ou offline.',
+    'PERFIL AUTORITATIVO SEM BIFURCAR 🛡️: com a conta sincronizada, moedas, inventário, varas, barcos, materiais e progresso valem no servidor. Se a conta ainda não tem perfil, você importa este slot uma única vez (backup forçado antes). Seu save local nunca é apagado nem sobrescrito: ao desconectar, o progresso local do slot volta intacto. Sem sincronizar no modo servidor, economia e pesca autoritativa ficam bloqueadas com aviso — movimento e chat continuam. Solo e modo público (broker) seguem exatamente como antes.',
+    'PESCA VALIDADA POR TICKET 🎣: no servidor sincronizado, a fisgada pede um ticket ao servidor (raridade e forma sorteadas lá, linha pode arrebentar) e a captura só entra na bolsa quando ele confirma. Se o ticket expirar, o peixe escapa sem recompensa local. Solo e broker pescam como sempre.',
+    'ATIVIDADES 🏆: nova aba Atividades no painel online — chefe cooperativo (lobby por chefe, iniciar com 2+, atirar arpão com HUD de HP), expedição em grupo com 4 checkpoints ao redor do local, torneio automático por captura validada com ranking e temporada, missões de colaboração, medidor de evento mundial e recompensas creditadas pelo servidor. No modo público tudo aparece como indisponível, sem simulação.',
+    'GUILDAS 🛡️: na aba Amigos — criar guilda com nome e TAG, convidar, aceitar/recusar, membros e cargos (promover/rebaixar/expulsar), chat da guilda, ranking e TAG exibida junto ao nome. Só no servidor próprio.',
+    'PEIXES VIVOS 🐟: arte animada por família no banner, no detalhe do Bestiário e no aquário (desligada na qualidade Baixa e com movimento reduzido), variação por espécie (barbatana, crista, barriga, listras, olho e escamas) e cerimônia de captura para Lendário a Relíquia — Exótico arco-íris, Secreto com vinheta, valor/XP/novo/recorde — sem bloquear o jogo.',
+    'MUNDO COM MEMÓRIA 🌊: criaturas gigantes com escala, virada suave, esteira e ciclo de mergulho, nome ??? até serem vistas; NPCs com retrato próprio, variação de pele/cabelo, expressão, pose do trabalho, rotinas curtas em terra firme (pausam perto de você e no diálogo; doca e Vertigo fixos) e opção de lore com memória de conversa; cartão de chegada à região com regiões visitadas registradas.',
+    'SEGREDOS E LONGO PRAZO ✨: fragmentos únicos por local com mudança permanente, 1 segredo escondido por região sem marcador (brilho só de perto; o Diário mostra só a contagem), 3 câmaras de lore em Vertigo, segunda observação de criatura com álbum, companheiro visível ao seu lado e no barco, introdução e fase 2 de chefe com loot, selos de maestria por espécie/região, títulos de Conhecimento acima de 300, contador Marés Eternas pós-100, contrato semanal e a sequência do mistério final. Tudo aditivo: saves antigos carregam normalmente.'
+  ] },
   { version: 'v17.2', title: 'Segurança e Persistência do Servidor', items: [
     'SESSÃO PROTEGIDA 🔒: no servidor próprio, cada código de jogador ganha uma chave de sessão guardada só no seu aparelho (fora dos slots de save). Reconectar exige a chave, ela muda a cada entrada e outra pessoa não consegue mais entrar se passando pelo seu código. Se a chave não for reconhecida, o jogo explica e oferece entrar como nova identidade — seu save e seus peixes ficam intactos.',
     'MUNDO QUE SOBREVIVE 🔄: o servidor agora salva o estado compartilhado (relógio, clima, Aurora, eventos, redemoinho, Bolsa Fantasma, criatura, meta coletiva, mecanismos cooperativos e trocas) e restaura ao religar, sem duplicar recompensas. No plano gratuito do Render o disco é temporário entre deploys, então a proteção vale contra queda do processo; disco persistente é opcional.',
@@ -7122,7 +7208,7 @@ class SaveManager {
 
       const envelope = {
         id,
-        gameVersion: parsed.gameVersion || '16.0.0',
+        gameVersion: parsed.gameVersion || '18.0',
         formatVersion,
         savedAt,
         reason: parsed.reason || 'legacy',
@@ -7151,7 +7237,7 @@ class SaveManager {
     const now = Date.now();
     return {
       id: `save_${now}_${Math.random().toString(36).slice(2, 7)}`,
-      gameVersion: '17.0',
+      gameVersion: '18.0',
       slotId: this.activeSlot,
       saveSystemVersion: this.saveSystemVersion,
       formatVersion: 2.8,
@@ -8504,7 +8590,7 @@ class OceanOdysseyGame {
       vertigoVisited: [],
       materialQuests: {},
       rodWorldSeen: [],
-      rebirth: { discoveries: [], mysteriesDone: [], creaturesSeen: [], knowledge: 0, coopDone: 0, sites: {}, creaturesObserved: [], mysteryHints: {}, coopUnlocks: [], dailyInv: { date: '', siteId: '', done: false } }, // v17.1 REBIRTH EXPANSION (aditivo)
+      rebirth: { discoveries: [], mysteriesDone: [], creaturesSeen: [], knowledge: 0, coopDone: 0, sites: {}, creaturesObserved: [], mysteryHints: {}, coopUnlocks: [], dailyInv: { date: '', siteId: '', done: false }, secrets: [], visitedRegions: [], siteFragments: {}, siteChanges: {}, vertigoChambers: [], creatureAlbum: {}, mastery: { species: {}, regions: {} }, eternalTides: 0, weeklyContract: { week: '', prog: 0, claimed: false }, npcMemory: {}, finalMystery: { step: 0 } }, // v17.1 + v18 aditivo
       craftedUpgrades: { thermalSuit: false, omniSuit: false, abyssLantern: false, boatRadar: false },
       companions: { owned: [], active: '' },
       reputation: { porto: 10, palmeiras: 0, recife: 0, naufragios: 0, vulcanica: 0, glacial: 0, submersa: 0, cristalina: 0, tempestades: 0, abismo: 0, fantasma: 0, santuario: 0, atlantida: 0, celestial: 0, fenda_vulc: 0, cemiterio: 0 },
@@ -8629,6 +8715,13 @@ class OceanOdysseyGame {
     // o progresso de uma aventura no slot de outra.
     const slotId = this.saver.activeSlot;
     const snapshot = JSON.parse(JSON.stringify(this._captureFullSnapshot()));
+    // v18 fork-guard: perfil do servidor ativo NÃO vai para o save do slot;
+    // o subconjunto autoritativo local preservado é o que é gravado.
+    if (this._v18 && this._v18.synced && this._v18.localSubset) {
+      for (const k of this._v18ProfileKeys()) {
+        if (this._v18.localSubset[k] !== undefined) snapshot[k] = JSON.parse(JSON.stringify(this._v18.localSubset[k]));
+      }
+    }
     this._saveQueue = (this._saveQueue || Promise.resolve()).catch(() => null).then(async () => {
       this.isSaving = true;
       try {
@@ -9306,7 +9399,18 @@ class OceanOdysseyGame {
           ? { date: String(rb.dailyInv.date || '').slice(0, 10),
               siteId: validDisc.has(rb.dailyInv.siteId) ? rb.dailyInv.siteId : '',
               done: rb.dailyInv.done === true }
-          : { date: '', siteId: '', done: false }
+          : { date: '', siteId: '', done: false },
+        secrets: [...new Set((Array.isArray(rb.secrets) ? rb.secrets : []).filter(id => REGIONS.some(r => r.id === id)))],
+        visitedRegions: [...new Set((Array.isArray(rb.visitedRegions) ? rb.visitedRegions : []).filter(id => REGIONS.some(r => r.id === id)))],
+        siteFragments: (rb.siteFragments && typeof rb.siteFragments === 'object' && !Array.isArray(rb.siteFragments)) ? rb.siteFragments : {},
+        siteChanges: (rb.siteChanges && typeof rb.siteChanges === 'object' && !Array.isArray(rb.siteChanges)) ? rb.siteChanges : {},
+        vertigoChambers: [...new Set((Array.isArray(rb.vertigoChambers) ? rb.vertigoChambers : []).filter(n => [3,11,19].includes(n)))],
+        creatureAlbum: (rb.creatureAlbum && typeof rb.creatureAlbum === 'object' && !Array.isArray(rb.creatureAlbum)) ? rb.creatureAlbum : {},
+        mastery: (rb.mastery && typeof rb.mastery === 'object') ? { species: rb.mastery.species || {}, regions: rb.mastery.regions || {} } : { species: {}, regions: {} },
+        eternalTides: Math.max(0, Math.floor(Number(rb.eternalTides) || 0)),
+        weeklyContract: (rb.weeklyContract && typeof rb.weeklyContract === 'object') ? rb.weeklyContract : { week: '', prog: 0, claimed: false },
+        npcMemory: (rb.npcMemory && typeof rb.npcMemory === 'object' && !Array.isArray(rb.npcMemory)) ? rb.npcMemory : {},
+        finalMystery: (rb.finalMystery && typeof rb.finalMystery === 'object') ? { step: Math.max(0, Math.min(3, Math.floor(Number(rb.finalMystery.step) || 0))) } : { step: 0 }
       };
     }    // v15.8.0: online (aditivo). Nome/sala sanitizados: sem caracteres de
     // tópico MQTT (# + /), sem HTML; desligado se o save não diz o contrário.
@@ -9885,7 +9989,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.2 SEGURANÇA E PERSISTÊNCIA, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.0 CONTA, ATIVIDADES E GUILDAS, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10148,7 +10252,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.2 SEGURANÇA E PERSISTÊNCIA, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.0 CONTA, ATIVIDADES E GUILDAS, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -11101,7 +11205,8 @@ class OceanOdysseyGame {
           this.openModal('escritor', 'mapa');
           return;
         }
-        this.state.coins -= price;
+        this._econTx('buy-vertigo-map', { price }, () => {
+this.state.coins -= price;
         this.state.vertigoMapOwned = true;
         this._vmapStaticKey = null;
         this.audio.playCoin();
@@ -11109,6 +11214,7 @@ class OceanOdysseyGame {
         this._updateHUD();
         this.requestSave('buy_vertigo_map', true);
         this.openModal('escritor', 'mapa');
+});
       };
     }
     body.appendChild(card);
@@ -11197,12 +11303,23 @@ class OceanOdysseyGame {
     if (!spot) { // reserva segura: Porto, terra firme conhecida
       region = REGIONS[0]; spot = { x: 120, y: 90 };
     }
-    map.state = 'active';
-    map.x = spot.x; map.y = spot.y; map.regionId = region.id;
-    this.audio.playUnlock();
-    this.notify(`🗺️ O mapa se abriu! Um X vermelho apareceu em ${region.icon} ${region.name}. Siga o X no minimapa e cave no local!`, true);
-    this.requestSave('treasure_map_opened', true);
-    this.openModal('quests', 'map');
+    const applyOpen = () => {
+      map.state = 'active';
+      map.x = spot.x; map.y = spot.y; map.regionId = region.id;
+      this.audio.playUnlock();
+      this.notify(`🗺️ O mapa se abriu! Um X vermelho apareceu em ${region.icon} ${region.name}. Siga o X no minimapa e cave no local!`, true);
+      this.requestSave('treasure_map_opened', true);
+      this.openModal('quests', 'map');
+    };
+    if (this._v18ServerMode()) {
+      return this._econTx('claim-treasure-open',
+        { mapUid: map.uid, x: spot.x, y: spot.y, regionId: region.id }, applyOpen,
+        (ok) => { if (ok && this._v18Synced()) {
+          this.notify(`🗺️ O mapa se abriu! Um X vermelho apareceu em ${region.icon} ${region.name}. Siga o X no minimapa e cave no local!`, true);
+          this.openModal('quests', 'map');
+        } });
+    }
+    applyOpen();
     return true;
   }
   _activeTreasureMaps() {
@@ -11215,7 +11332,8 @@ class OceanOdysseyGame {
     const p = this.player;
     const map = this._activeTreasureMaps().find(m => Math.hypot(p.x - m.x, p.y - m.y) <= 48);
     if (!map) return false;
-    map.state = 'done';
+    this._econTx('claim-treasure', { mapUid: map.uid, tier: map.tier || 1 }, () => {
+map.state = 'done';
     this.state.treasureMaps = this.state.treasureMaps.filter(m => m.uid !== map.uid);
     this.requestSave('treasure_dug', true);
     const tier = Math.max(1, Math.min(5, map.tier || 1));
@@ -11263,6 +11381,7 @@ class OceanOdysseyGame {
     this.notify(`🏴‍☠️ TESOURO DESENTERRADO (Nível ${tier})! +🪙 ${coins.toLocaleString('pt-BR')} moedas, ${gains.join(', ')}.${relicTxt}`, true);
     this._updateHUD();
     this.requestSave('treasure_reward', true);
+});
     return true;
   }
   // X vermelho no mundo (perto da ilha): pulsante, com pá quando perto.
@@ -11436,6 +11555,11 @@ class OceanOdysseyGame {
     if (!this._mpWorldFollower()) this._updateAuroraCycle(prevTimeOfDay); // Aurora da sala vem da autoridade
     this._updateOceanEvents(dt); // v14.0: eventos oceânicos (Aurora independente)
     this._updateRebirth(dt); // v17.0 REBIRTH: criaturas itinerantes + dicas de descoberta
+    this._v18UpdateNpcRoutines(dt); // v18: rotinas curtas dos NPCs
+    if (!this.inVertigo && this.player) {
+      const _regNow = this._getRegionAtCoords(this.player.x, this.player.y);
+      if (_regNow && _regNow.inZone && _regNow.region) this._v18RegionArrival(_regNow.region);
+    }
 
     // v11.0/v15.4 vida: regeneração gradual (+0,5/s), mas a vida guardada
     // e exibida é sempre inteira (1 ponto a cada 2s), sem decimais.
@@ -11843,10 +11967,12 @@ class OceanOdysseyGame {
     if(this.state.level<ex.reqLvl || this.state.coins<ex.cost) return;
     if(rec.startedAt && !rec.resolved && now < rec.startedAt+300000) { this.notify('Esta expedição já está em andamento.',true); return; }
     if((rec.cooldownUntil||0)>now) { this.notify(`⏳ Cooldown: ${Math.ceil((rec.cooldownUntil-now)/60000)} min.`,true); return; }
-    this.state.coins-=ex.cost;
+    this._econTx('expedition-start', { expeditionId: expId }, () => {
+this.state.coins-=ex.cost;
     this.state.expeditionRuns[expId]={startedAt:now,resolved:false,cooldownUntil:0,roll:null};
     this.audio.playUnlock(); this.notify(`🧭 ${ex.name} iniciada! Duração: 5 minutos.`,true);
     this._updateHUD(); this.requestSave('expedition_started',true); this.openModal('expeditions','exp');
+});
   }
 
   _refreshExpeditionCards() {
@@ -11867,11 +11993,13 @@ class OceanOdysseyGame {
 
   _processExpeditionTimers() {
     if(!this.state || !this.state.expeditionRuns) return;
+    if (this._v18ServerMode() && !this._v18Synced()) return; // recompensa não bifurca offline
     const now=Date.now(); let changed=false;
     for(const ex of this._expeditionDefinitions()) {
       const rec=this.state.expeditionRuns[ex.id]; if(!rec || rec.resolved || !rec.startedAt) continue;
       if(now < rec.startedAt+300000) continue;
-      rec.resolved=true; rec.resolvedAt=now; rec.cooldownUntil=rec.startedAt+300000+1800000;
+      this._econTx('expedition-claim', { expeditionId: ex.id }, () => {
+rec.resolved=true; rec.resolvedAt=now; rec.cooldownUntil=rec.startedAt+300000+1800000;
       const success=Math.random()<0.5; rec.success=success;
       if(success) {
         const reward=Math.round(ex.cost*1.25);
@@ -11886,6 +12014,7 @@ class OceanOdysseyGame {
         this.audio.playSnap();
       }
       changed=true;
+});
     }
     if(changed) { this._updateHUD(); this.requestSave('expedition_resolved',true); }
   }
@@ -12094,6 +12223,10 @@ class OceanOdysseyGame {
         b.hp = Math.max(0, Math.round(b.hp - dmg));
         b.phase = b.hp < b.maxHp * 0.45 ? 2 : 1;
         if (b.phase === 2 && wasPhase === 1) {
+          b._phase2FxUntil = this.elapsed + 2.2; // v18: visual da fase 2 (anel + partículas)
+          for (let i = 0; i < this._effectCount(26, 10); i++) {
+            this._spawnParticle(b.x + (Math.random() - 0.5) * 120, b.y + (Math.random() - 0.5) * 80, '#fb7185', 4.2);
+          }
           this.notify(`🔥 ${b.name} entrou na FASE 2! ${b.attackName} mais rápido e forte (${this._bossAttackDamage(b)} de dano).`, true);
         }
         this._spawnParticle(b.x, b.y, '#67e8f9', 8);
@@ -12226,6 +12359,17 @@ class OceanOdysseyGame {
     document.getElementById('btn-boss-aim').classList.remove('aim-active');
     document.getElementById('btn-boss-aim').textContent = '🎯 Mirar';
     this._updateBossHUD();
+    { // v18: cartão de introdução do chefe (não bloqueia)
+      let el = document.getElementById('oo-ceremony');
+      if (!el) { el = document.createElement('div'); el.id = 'oo-ceremony'; document.body.appendChild(el); }
+      el.className = 'oo-ceremony oo-ceremony-secreto';
+      el.innerHTML = `<div class="oo-ceremony-rarity" style="color:#fda4af">⚔️ CHEFE OCEÂNICO</div>`
+        + `<div class="oo-ceremony-name">${escapeHtml(boss.name)}</div>`
+        + `<div class="oo-ceremony-meta">${escapeHtml(boss.attackName || '')} • Fase 2 abaixo de 45% de HP • Loot: moedas, relíquias, escamas e troféu</div>`;
+      el.classList.remove('oo-ceremony-hide'); void el.offsetWidth; el.classList.add('oo-ceremony-show');
+      clearTimeout(this._ceremonyTimer);
+      this._ceremonyTimer = setTimeout(() => { el.classList.remove('oo-ceremony-show'); el.classList.add('oo-ceremony-hide'); }, 3600);
+    }
     this.notify(`⚔️ ${boss.name} despertou! Ataque: ${boss.attackName} (${boss.damage[0]} de dano; Fase 2: ${boss.damage[1]}). Desvie do aviso e mire com o joystick.`, true);
   }
 
@@ -12417,7 +12561,14 @@ class OceanOdysseyGame {
     if (this.deathState) return;
     const coinsBefore = Math.max(0, Math.round(this.state.coins || 0));
     const loss = Math.min(coinsBefore, Math.round(coinsBefore * 0.01));
-    this.state.coins = Math.max(0, coinsBefore - loss);
+    if (this._v18ServerMode()) {
+      // penalidade autoritativa: servidor confirma; offline não bifurca
+      // (morte/renascimento acontecem, a perda de moedas aguarda o servidor)
+      this._econTx('death-penalty', { loss, cause: String(cause).slice(0, 80) },
+        () => { this.state.coins = Math.max(0, coinsBefore - loss); });
+    } else {
+      this.state.coins = Math.max(0, coinsBefore - loss);
+    }
     this.deathState = { cause, loss, coinsBefore, phase: 'waiting', deadline: Date.now() + 7000, fadeEndsAt: 0, timers: [] };
     // Limpeza completa do combate/pesca/diálogo.
     if (this.activeBoss) {
@@ -12523,7 +12674,8 @@ class OceanOdysseyGame {
     document.getElementById('btn-boss-aim').classList.add('hidden');
     document.getElementById('btn-boss-aim').classList.remove('aim-active');
     if (victory) {
-      const coinReward = Math.round(defeated.rewardCoins * 1.10);
+      this._econTx('claim-boss', { bossId: defeated.id }, () => {
+const coinReward = Math.round(defeated.rewardCoins * 1.10);
       this.state.coins += coinReward;
       this._addRelicItems(defeated.rewardRelics + 1); // v15.6.7: relíquias como peixes no inventário
       this.state.materials.escama_chefe = (this.state.materials.escama_chefe || 0) + 2;
@@ -12533,6 +12685,7 @@ class OceanOdysseyGame {
       this.addXP(defeated.rewardXp); this._unlockTitlesCheck();
       this.audio.playUnlock();
       this.notify(`🏆 ${defeated.name} derrotado! +🪙 ${coinReward.toLocaleString('pt-BR')} • +${defeated.rewardRelics+1}🔮 Relíquia Encantada • +2 escamas • +1 troféu`, true);
+});
     } else {
       if (!escaped) {
         this._die(`Você foi derrotado por ${defeated.name}.`);
@@ -12705,7 +12858,8 @@ class OceanOdysseyGame {
     const dc = this._ensureDailyContracts();
     const c = dc.items.find(x => x.id === id);
     if (!c || c.claimed || c.prog < c.target) return;
-    c.claimed = true;
+    this._econTx('claim-contract', { contractId: id }, () => {
+c.claimed = true;
     const r = this._ensureAchStats();
     r.contractsDone = (r.contractsDone || 0) + 1;
     this.state.coins += c.rewardCoins;
@@ -12723,6 +12877,7 @@ class OceanOdysseyGame {
     this._updateHUD();
     this.openModal('contracts', 'daily');
     this.requestSave('contract_claim', true);
+});
   }
 
   _onCatchContractsAch(fish, mut, copies, oceanEvent) {
@@ -13198,6 +13353,16 @@ class OceanOdysseyGame {
   }
 
   usePotion(potionId) {
+    if (this._v18ServerMode()) {
+      // ack-first: só consome/ativa quando o servidor confirmar
+      let result = { ok: false, reason: 'Aguardando servidor.' };
+      const sent = this._econTx('use-potion', { potionId }, () => { result = this._usePotionLocal(potionId); },
+        (ok) => { if (ok && this._v18Synced()) this.openModal(this.currentModalSection || 'inventory', this.currentModalTab || 'consum'); });
+      return sent ? { ok: true, pending: true } : result;
+    }
+    return this._usePotionLocal(potionId);
+  }
+  _usePotionLocal(potionId) {
     const pot = POTIONS_DATA.find(p => p.id === potionId);
     if (!pot) return { ok: false, reason: 'Poção inválida.' };
     if (!this.state.potions) this.state.potions = {};
@@ -13969,6 +14134,7 @@ class OceanOdysseyGame {
         this._loseMomentum('peixe escapou');
         this._spawnFishingSplash(f.bobberX, f.bobberY, 1.0);
         this._armReelFx();
+        if (this._v18ServerMode() && this._v18.catchTicket) this._v18SendCatchClaim('escaped', false);
         this.resetFishing();
         this.notify(`🐟 ${escapedFishName} escapou! O progresso chegou a 0%.`, true);
       }
@@ -13979,6 +14145,14 @@ class OceanOdysseyGame {
     const stats = this.getEffectiveStats();
     if (!stats) {
       this.resetFishing();
+      return;
+    }
+    // v18: no servidor próprio a fisgada é por ticket (sorteio no servidor);
+    // solo/broker seguem o sorteio local exatamente como antes.
+    if (this._v18ServerMode()) {
+      this.fishing.pendingBait = (this.state.equippedBait && (this.state.baits[this.state.equippedBait] || 0) > 0)
+        ? this.state.equippedBait : '';
+      this._v18StartServerCatch(stats);
       return;
     }
     const { fish, mutation, weightKg } = this._rollFish(stats);
@@ -14304,6 +14478,7 @@ class OceanOdysseyGame {
 
   _completeCatch() {
     const f = this.fishing;
+    if (this._v18ServerMode() && this._v18.catchTicket) { this._v18CompleteServerCatch(); return; }
     const stats = this.getEffectiveStats();
     const fish = f.targetFish;
     const mut = f.targetMutation;
@@ -14340,6 +14515,8 @@ class OceanOdysseyGame {
     }
 
     // Bestiário
+    const _v18PrevCount = (this.state.bestiary[fish.id] || {}).count || 0;
+    const _v18PrevMax = (this.state.bestiary[fish.id] || {}).maxKg || 0;
     const prev = this.state.bestiary[fish.id] || { count: 0, maxKg: 0, mutations: [] };
     prev.count += copies;
     prev.maxKg = Math.max(prev.maxKg, weight);
@@ -14440,7 +14617,7 @@ class OceanOdysseyGame {
 
     const banner = document.getElementById('catch-banner');
     const message = document.getElementById('catch-message');
-    { const art = document.createElement('span'); art.className = 'catch-fish-art';
+    { const art = document.createElement('span'); art.className = 'catch-fish-art oo-fish-anim-wrap';
       art.innerHTML = this._fishArtSvg(fish, false, mut && mut.id !== 'none' ? mut.id : null);
       banner.querySelector('.catch-fish-art')?.remove(); banner.prepend(art); }
     const sentence = document.createTextNode('Você capturou um ');
@@ -14472,6 +14649,9 @@ class OceanOdysseyGame {
       this._cbHideTimeout = setTimeout(() => banner.classList.add('hidden'), 460);
     }, 3600);
 
+    this._v18CatchCeremony(fish, mut, weight, totalValue, xpGain, _v18PrevCount === 0, weight > _v18PrevMax && _v18PrevCount > 0);
+    this._v18OnCatchProgress(fish);
+    if (this.state.level >= 100) { const _rb = this._v18EnsureAdditive(); _rb.eternalTides = (_rb.eternalTides || 0) + 1; }
     this._spawnFishingSplash(f.bobberX, f.bobberY, 1.2);
     this._armReelFx();
     this.resetFishing();
@@ -14938,13 +15118,15 @@ class OceanOdysseyGame {
       this.notify(`🪙 Moedas insuficientes: ${r.name} custa ${r.price.toLocaleString('pt-BR')} e você tem ${this.state.coins.toLocaleString('pt-BR')}.`, true);
       return false;
     }
-    this.state.coins -= r.price;
+    this._econTx('buy-rod', { rodId: r.id }, () => {
+this.state.coins -= r.price;
     this.state.ownedRods.push(r.id);
     this.state.equippedRod = r.id; this.state.lastRod = r.id; this.state.rodAutoStowed = false;
     this.audio.playCoin();
     this.notify(`🎣 Adquiriu e equipou ${r.name}!`, true);
     this._updateHUD();
     this.requestSave('buy_rod_world', true);
+});
     return true;
   }
   _drawMerchantHousesAndStands(ctx) {
@@ -15147,7 +15329,12 @@ class OceanOdysseyGame {
     const _mistLine = this._mysteryNpcLine ? this._mysteryNpcLine(n) : null;
     this._dialogue = { npc: n, lines: _mistLine ? [_mistLine, n.dialog, this._npcContextLine(n)] : [n.dialog, this._npcContextLine(n), this._npcAmbientLine(n)],
       line: 0, chars: 0, service: svc };
-    document.getElementById('npc-dialogue-portrait').textContent = n.icon || '💬';
+    const _portrait = document.getElementById('npc-dialogue-portrait');
+    _portrait.innerHTML = this._v18NpcPortraitSvg(n);
+    const _rbNpc = this._v18EnsureAdditive();
+    const _mem = _rbNpc.npcMemory[n.id] || { talks: 0 };
+    _mem.talks = (_mem.talks || 0) + 1; _mem.lastAt = Date.now();
+    _rbNpc.npcMemory[n.id] = _mem;
     document.getElementById('npc-dialogue-portrait').style.borderColor = n.color || '#38bdf8';
     document.getElementById('npc-dialogue-name').textContent = n.name;
     const reg = REGIONS.find(r => r.id === n.region);
@@ -15171,6 +15358,11 @@ class OceanOdysseyGame {
       wrap.appendChild(b);
     };
     if (d.service) mk(d.service[0], 'btn-gold', () => { const fn = d.service[1]; this.closeNpcDialogue(); fn(); });
+    mk('🌊 História do lugar', 'btn-ghost', () => {
+      d.lines = [this._v18NpcLoreLine(d.npc), ...d.lines];
+      d.line = 0; d.chars = 0;
+      this._renderDialogueOptions(); this._updateDialogue(0);
+    });
     mk(d.line < d.lines.length - 1 ? '💬 Conversar mais' : '💬 Conversar de novo', 'btn-primary', () => this._advanceDialogue());
     mk('Encerrar', 'btn-ghost', () => this.closeNpcDialogue());
   }
@@ -15314,7 +15506,12 @@ class OceanOdysseyGame {
   }
   _completeSite(d, s) {
     const rb = this._rebirthState();
+    this._econTx('claim-site', { siteId: d.id }, () => {
     s.done = true;
+    const _rb18s = this._v18EnsureAdditive();
+    _rb18s.siteFragments[d.id] = `fragmento-${d.id}`;
+    _rb18s.siteChanges[d.id] = 'restaurado';
+    this._v18CheckFinalMystery();
     if (!rb.discoveries.includes(d.id)) rb.discoveries.push(d.id);
     rb.knowledge += 10;
     if (d.coop) rb.coopDone += 1;
@@ -15329,6 +15526,7 @@ class OceanOdysseyGame {
     this._checkAchievements?.();
     this._updateHUD();
     this.requestSave('rebirth_site', true);
+});
   }
   _mysteryClueProgress() {
     const rb = this._rebirthState();
@@ -15367,7 +15565,8 @@ class OceanOdysseyGame {
         this.notify(`🔎 ${m.name}: falta ouvir quem conhece esta história. Fale com ${m.npcName} antes de tentar a solução.`, true);
         return true;
       }
-      rb.mysteriesDone.push(m.id);
+      this._econTx('claim-mystery', { mysteryId: m.id }, () => {
+rb.mysteriesDone.push(m.id);
       rb.knowledge += 50;
       this.state.coins += m.coins;
       const [mm, mq] = m.mat;
@@ -15379,6 +15578,7 @@ class OceanOdysseyGame {
       this._checkAchievements?.();
       this._updateHUD();
       this.requestSave('rebirth_mystery', true);
+});
       return true;
     }
     return false;
@@ -15454,10 +15654,12 @@ class OceanOdysseyGame {
     const daily = this._dailyInvestigation();
     let bonus = '';
     if (daily.siteId === d.id && !daily.done) {
-      daily.done = true;
+      this._econTx('claim-daily', { siteId: d.id }, () => {
+daily.done = true;
       this.state.coins += DAILY_INVESTIGATION_BONUS.coins;
       rb.knowledge += DAILY_INVESTIGATION_BONUS.knowledge;
       bonus = ` Investigação do dia cumprida: +🪙 ${DAILY_INVESTIGATION_BONUS.coins.toLocaleString('pt-BR')}!`;
+});
     }
     if (pt.secret) {
       this.notify(`🔎 ${pt.name}: ${pt.frag}${bonus}`, true);
@@ -15618,16 +15820,31 @@ class OceanOdysseyGame {
     // observar com calma: perto, devagar, sem pescar — 6s contínuos
     const boatSpeed = this.boat.inBoat ? Math.abs(this.boat.speed || 0) : 0;
     const calm = dist > 80 && dist < 300 && boatSpeed < 70 && this.fishing.state === 'idle' && c.state !== 'escondido';
-    if (calm && !rb.creaturesObserved.includes(c.def.id)) {
+    const _rb18 = this._v18EnsureAdditive();
+    const _album = _rb18.creatureAlbum[c.def.id] || {};
+    const _secondCond = this.auroraActive || this.weather === 'Tempestade' || this.timeOfDay >= 19.5 || this.timeOfDay < 5;
+    const _wantObserve = calm && (!rb.creaturesObserved.includes(c.def.id) || (!_album.second && _secondCond));
+    if (_wantObserve) {
       c.observeT = (c.observeT || 0) + dt;
       if (c.observeT >= 6) {
-        rb.creaturesObserved.push(c.def.id);
-        rb.knowledge += 10;
-        const matName = this._grantMat(c.def.rewardMat[0], c.def.rewardMat[1]);
-        this._creatureSound(c.def);
-        this.notify(`👁️ OBSERVAÇÃO COMPLETA: ${c.def.name} ${c.def.observeText} (+10 de Conhecimento, +${c.def.rewardMat[1]} ${matName})`, true);
-        this._checkAchievements?.();
-        this.requestSave('rebirth_observe', true);
+        c.observeT = 0;
+        const second = rb.creaturesObserved.includes(c.def.id);
+        this._econTx('claim-creature', { creatureId: c.def.id, second }, () => {
+          if (!second) {
+            rb.creaturesObserved.push(c.def.id);
+            rb.knowledge += 10;
+            const matName = this._grantMat(c.def.rewardMat[0], c.def.rewardMat[1]);
+            this.notify(`👁️ OBSERVAÇÃO COMPLETA: ${c.def.name} ${c.def.observeText} (+10 de Conhecimento, +${c.def.rewardMat[1]} ${matName})`, true);
+          } else {
+            _rb18.creatureAlbum[c.def.id] = { first: true, second: true, at: Date.now() };
+            rb.knowledge += 15;
+            this.notify(`📸 ÁLBUM COMPLETO: ${c.def.name} observado de novo em condição especial (noite/Aurora/tempestade)! +15 de Conhecimento.`, true);
+          }
+          if (!_rb18.creatureAlbum[c.def.id]) _rb18.creatureAlbum[c.def.id] = { first: true };
+          this._creatureSound(c.def);
+          this._checkAchievements?.();
+          this.requestSave('rebirth_observe', true);
+        });
       }
     } else if (!calm) c.observeT = Math.max(0, (c.observeT || 0) - dt * 2);
   }
@@ -15764,9 +15981,10 @@ class OceanOdysseyGame {
   _drawSite(ctx, d, pos) {
     const rb = this._rebirthState();
     const s = this._siteState(d);
+    const _changed18 = this._v18EnsureAdditive().siteChanges[d.id];
     const pulse = 0.5 + Math.sin(this.elapsed * 2 + pos.x * 0.01) * 0.5;
     ctx.save(); ctx.translate(pos.x, pos.y);
-    ctx.globalAlpha = s.done ? 0.6 : 0.95;
+    ctx.globalAlpha = s.done ? (_changed18 ? 0.92 : 0.6) : 0.95;
     ctx.fillStyle = 'rgba(10,34,58,0.82)';
     ctx.strokeStyle = s.done ? 'rgba(148,163,184,0.7)' : `rgba(250,204,21,${0.5 + pulse * 0.4})`;
     ctx.lineWidth = 2.2;
@@ -15841,11 +16059,34 @@ class OceanOdysseyGame {
   }
   /* Criaturas: silhueta própria por espécie. */
   _drawCreature(ctx, c) {
-    const s = c.def.size;
+    // v18: escala gigante, virada suave, ciclo de mergulho, esteira,
+    // rótulo ??? até ser vista e fade nas bordas do ciclo.
+    const divePh = (c.phase % 24) / 24;
+    const diveScale = divePh > 0.78 ? Math.max(0.55, 1 - (divePh - 0.78) * 2.2) : 1;
+    const s = c.def.size * 1.35 * diveScale;
     const ang = Math.atan2(c.vy, c.vx);
     const moving = Math.hypot(c.vx, c.vy) > 4;
-    const heading = moving ? ang : (c._lastAng || 0);
+    let heading = c._lastAng || 0;
+    if (moving) {
+      let diff = ang - heading;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      heading += diff * 0.06; // virada suave, sem salto
+    }
     c._lastAng = heading;
+    const speedNow = Math.hypot(c.vx, c.vy);
+    if (speedNow > 8 && this._graphicsQuality() !== 'low') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(224,242,254,0.35)';
+      ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      for (let w = 1; w <= 3; w++) {
+        const wx = c.x - Math.cos(heading) * s * (0.9 + w * 0.55);
+        const wy = c.y - Math.sin(heading) * s * (0.9 + w * 0.55);
+        ctx.globalAlpha = 0.32 / w;
+        ctx.beginPath(); ctx.ellipse(wx, wy, s * 0.34 * w, s * 0.13 * w, heading, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
     const ph = c.phase;
     ctx.save(); ctx.translate(c.x, c.y);
     // sombra
@@ -15986,7 +16227,8 @@ class OceanOdysseyGame {
     // rótulo + progresso de observação
     ctx.save();
     ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'center';
-    const label = c.def.name;
+    const _seen18 = this._rebirthState().creaturesSeen.includes(c.def.id);
+    const label = _seen18 ? c.def.name : '???';
     const tw = ctx.measureText(label).width + 14;
     ctx.fillStyle = 'rgba(2,12,26,0.65)';
     ctx.beginPath(); ctx.roundRect(c.x - tw / 2, c.y - s - 30, tw, 18, 9); ctx.fill();
@@ -16059,9 +16301,12 @@ class OceanOdysseyGame {
         if (Math.hypot(reg.x - this.camera.x, reg.y - this.camera.y) > R + 700) continue;
         const vis = REGION_VISUAL[reg.id];
         if (!vis) continue;
-        const grad = ctx.createRadialGradient(reg.x, reg.y, reg.radius * 0.4, reg.x, reg.y, R);
-        grad.addColorStop(0, vis.tint + '55');
-        grad.addColorStop(1, vis.tint + '00');
+        const grad = this._v18Gradient(ctx, `tint-${reg.id}-${Math.round(reg.x)}-${Math.round(reg.y)}`, (c2) => {
+          const g = c2.createRadialGradient(reg.x, reg.y, reg.radius * 0.4, reg.x, reg.y, R);
+          g.addColorStop(0, vis.tint + '55');
+          g.addColorStop(1, vis.tint + '00');
+          return g;
+        });
         ctx.save(); ctx.fillStyle = grad;
         ctx.beginPath(); ctx.arc(reg.x, reg.y, R, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
@@ -16076,7 +16321,9 @@ class OceanOdysseyGame {
     }
     // Criatura itinerante (silhueta própria por espécie)
     const c = this._rebCreature;
-    if (c && this._isWorldPointVisible(c.x, c.y, 220)) this._drawCreature(ctx, c);
+    if (c && this._isWorldPointVisible(c.x, c.y, 320)) this._drawCreature(ctx, c);
+    this._v18DrawSecrets(ctx);
+    this._v18DrawCompanion(ctx);
     // Partículas ambientais por região + esteira do barco (v17.0)
     const q = this._graphicsQuality();
     if (q !== 'low') {
@@ -16226,6 +16473,10 @@ class OceanOdysseyGame {
         <span class="oo-name">🧭 Diário de Descobertas — REBIRTH EXPANSION</span>
         <span class="oo-sub">Conhecimento: <b>${rb.knowledge}</b> • ${escapeHtml(this._knowledgeTitle(rb.knowledge))} • Lugares explorados ${rb.discoveries.length}/16 • Mistérios ${rb.mysteriesDone.length}/${REBIRTH_MYSTERIES.length} • Criaturas ${rb.creaturesSeen.length}/6 (observadas ${rb.creaturesObserved.length}/6)${rb.coopDone ? ` • Cooperativas ${rb.coopDone}` : ''}</span>
         <span class="oo-sub">Cada lugar antigo tem 3 pontos de investigação e um segredo. Aproxime-se de barco ou nadando e use Interagir em cada ponto marcado.</span>
+        <span class="oo-sub">${(() => { const r18 = this._v18EnsureAdditive(); const wk = this._v18WeeklyContract();
+          const seals = Object.values(r18.mastery.species).filter(m => m.seal).length + Object.values(r18.mastery.regions).filter(m => m.seal).length;
+          const album = Object.values(r18.creatureAlbum).filter(a => a.second).length;
+          return `✨ Segredos de região: <b>${r18.secrets.length}/16</b> (sem marcador) • 🌀 Câmaras de Vertigo: <b>${r18.vertigoChambers.length}/3</b> • 📸 Álbum de criaturas: <b>${album}/6</b> • 🏅 Selos de maestria: <b>${seals}</b> • 📜 Contrato semanal: <b>${wk.prog}/${wk.target || 40}</b>${wk.claimed ? ' ✓' : ''} • 🌊 Marés Eternas (pós-100): <b>${r18.eternalTides}</b> • 🗝️ Mistério final: etapa <b>${r18.finalMystery.step}/3</b> • Regiões visitadas: <b>${r18.visitedRegions.length}/16</b>`; })()}</span>
         ${pending.length ? `<span class="oo-sub"><b>Pendentes:</b> ${pending.map(escapeHtml).join(' • ')}</span>` : ''}
       </div>
       ${goalHtml('🎯 Objetivos de curto prazo', goals.short)}
@@ -16285,6 +16536,7 @@ class OceanOdysseyGame {
         this.openNpcDialogue(shoreNpc);
         return;
       }
+      if (this._v18TrySecretInteract()) return;
       if (this._tryDiscoveryInteract()) return; // v17.0: descoberta da baía, de barco
       this._disembarkFromBoat();
       return;
@@ -16343,6 +16595,8 @@ class OceanOdysseyGame {
       return;
     }
 
+    if (this._v18TrySecretInteract()) return;
+    if (this._v18TryVertigoChamber()) return;
     if (this._tryDiscoveryInteract()) return; // v17.0: descoberta antiga próxima
     // Mapa do Tesouro ativo: cavar no X tem prioridade (a pé, no local).
     if (this._tryDigTreasure()) return;
@@ -16354,7 +16608,8 @@ class OceanOdysseyGame {
           this.notify(`🔒 Baú de ${reg.name} requer Nível ${reg.requiredLevel}!`, true);
           return;
         }
-        this.state.openedChests.push(c.id);
+        this._econTx('claim-chest', { chestId: c.id, regionId: c.regionId }, () => {
+this.state.openedChests.push(c.id);
         const coins = Math.round((250 + this.state.level * 65) * (this.state.companions?.active === 'comp_explorador' ? 1.2 : 1));
         this.state.coins += coins;
         // v15.9.5: baú não dá mais Relíquia Encantada — materiais no lugar.
@@ -16367,6 +16622,7 @@ class OceanOdysseyGame {
         this.notify(`🧰 Baú de ${c.regionName}! +🪙 ${coins} e +${matQty} ${matName}!`, true);
         this._updateHUD();
         this.requestSave('chest_opened', true);
+});
         return;
       }
     }
@@ -19483,6 +19739,21 @@ class OceanOdysseyGame {
     ctx.beginPath(); ctx.ellipse(-2, 4, L * 0.52, W * 0.52, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(L * 0.30, 0, L * 0.30, W * 0.55, 0, -0.7, 0.7); ctx.stroke();
+    // v18: espuma de proa proporcional à velocidade
+    if (this._graphicsQuality() !== 'low') {
+      const _sp = Math.abs((speedOverride !== undefined ? speedOverride : this.boat.speed) || 0);
+      if (_sp > 24) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.85, _sp / 260);
+        ctx.fillStyle = 'rgba(240,249,255,0.9)';
+        for (let i = 0; i < 5; i++) {
+          const fx = L * 0.52 + i * 5 + Math.sin(this.elapsed * 9 + i * 1.7) * 2.4;
+          const fy = (i - 2) * W * 0.16;
+          ctx.beginPath(); ctx.arc(fx, fy, 3.2 - Math.abs(i - 2) * 0.55, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
     if (this._graphicsQuality() !== 'low') {
       const wake = Math.min(1, Math.abs((speedOverride !== undefined ? speedOverride : this.boat.speed) || 0) / 180);
       ctx.strokeStyle = `rgba(255,255,255,${0.13 + wake * 0.24})`;
@@ -21323,12 +21594,18 @@ class OceanOdysseyGame {
       this.notify('🌌 Sem conexão com o servidor agora: o Totem não foi consumido. Tente de novo quando reconectar.', true);
       return false;
     }
+    if (this._v18ServerMode() && !this._v18Synced()) {
+      this.notify('🌌 Totem bloqueado: perfil da conta não sincronizado no servidor. O totem não foi consumido.', true);
+      return false;
+    }
     if (this._mpOnline() && this._mp.mode === 'server') {
       // autoridade é o servidor: pede, e o totem só é consumido quando o
       // servidor confirmar a Aurora no estado do mundo.
       if (this._mp.pendingTotem) return false;
       this._mp.pendingTotem = true;
-      this._mpWsSend({ t: 'aurora-totem' });
+      // UM envio só: o econ debita o totem e ativa a Aurora atomicamente.
+      // (Enviar também {t:'aurora-totem'} debitaria um segundo totem.)
+      this._mpWsSend({ t: 'econ', opId: this._v18OpId('econ'), kind: 'aurora-totem', payload: {} });
       this.notify('🌌 Pedindo a Aurora ao servidor…', true);
       setTimeout(() => { if (this._mp) this._mp.pendingTotem = false; }, 8000);
       return true;
@@ -22186,24 +22463,28 @@ class OceanOdysseyGame {
       this.notify(`🪙 Moedas insuficientes para ${lamp.name}: faltam ${(lamp.price - this.state.coins).toLocaleString('pt-BR')} moedas.`, true, true);
       return;
     }
-    this.state.coins -= lamp.price;
+    this._econTx('buy-lantern', { lanternId: id }, () => {
+this.state.coins -= lamp.price;
     this.state.vertigoLanterns = [...(this.state.vertigoLanterns || []), id];
     this.state.equippedLantern = id;
     this._lanternEquipAt = this.elapsed;
     this.notify(`🏮 ${lamp.name} comprada e equipada! Raio claro de visão em Vertigo: ${this._vertigoVisionRadius().clear}.`, false, true);
     this.requestSave('buy_lantern', true);
     this.openModal('shop', 'lanterns', 'vertigo');
+});
   }
 
   equipVertigoLantern(id, from = 'shop') {
     if (!(this.state.vertigoLanterns || []).includes(id)) return;
-    this.state.equippedLantern = id;
+    this._econTx('equip-lantern', { lanternId: id }, () => {
+this.state.equippedLantern = id;
     this._lanternEquipAt = this.elapsed; // animação de erguer a lamparina
     const lamp = VERTIGO_LANTERNS.find(l => l.id === id);
     this.notify(`🏮 ${lamp.name} equipada. Raio claro de visão em Vertigo: ${this._vertigoVisionRadius().clear}.`, false, true);
     this.requestSave('equip_lantern', true);
     if (from === 'inventory') this.openModal('inventory', 'lanterns');
     else this.openModal('shop', 'lanterns', 'vertigo');
+});
   }
 
   _shopInfo() {
@@ -22343,7 +22624,23 @@ class OceanOdysseyGame {
     }
     const eyeX = shape === 'crab' ? 70 : shape === 'ray' ? 62 : 34;
     const eyeY = shape === 'jelly' || shape === 'octopus' ? 40 : 47;
-    return `<svg viewBox="0 0 170 104" role="img" aria-hidden="true">${extra}<path d="${body}" fill="${escapeHtml(color)}" opacity="${unknown ? '0.85' : '0.96'}"/><ellipse cx="78" cy="66" rx="46" ry="16" fill="rgba(255,255,255,.20)"/>${pattern}<path d="M42 38 Q66 52 42 68 Q56 52 42 38Z" fill="rgba(255,255,255,.28)"/>${mutFx}<circle cx="${eyeX}" cy="${eyeY}" r="4.4" fill="${unknown ? '#475569' : '#041324'}"/><circle cx="${eyeX + 1.4}" cy="${eyeY - 1.4}" r="1.4" fill="#fff" opacity="${unknown ? '0' : '0.9'}"/>${unknown ? '<text x="88" y="62" text-anchor="middle" font-size="30" font-weight="900" fill="#64748b">?</text>' : ''}</svg>`;
+    // v18: variação por espécie (seed do id) — barbatana, crista, barriga,
+    // listras, olho e escamas próprios, sem mudar a silhueta da família.
+    const _seed18 = this._v18Hash(fish.id || fish.name || 'x');
+    let variation = '';
+    if (!unknown) {
+      const finH = 10 + (_seed18 % 14);
+      const crest = (_seed18 >> 4) % 3;
+      const bellyTone = ['rgba(255,255,255,.28)','rgba(254,240,138,.30)','rgba(186,230,253,.30)'][(_seed18 >> 6) % 3];
+      variation = `<path d="M74 34 Q86 ${34 - finH} 98 34 Q86 40 74 34Z" fill="${accent}" opacity="0.75"/>`
+        + (crest ? `<path d="M52 32 L58 ${20 - crest * 3} L64 32 M66 30 L72 ${18 - crest * 3} L78 30" fill="none" stroke="${accent}" stroke-width="3" opacity="0.8"/>` : '')
+        + `<ellipse cx="80" cy="70" rx="${38 + (_seed18 % 16)}" ry="12" fill="${bellyTone}"/>`
+        + [0,1,2].map(i => `<path d="M${62 + i * 18 + (_seed18 % 5)} 34 Q${68 + i * 18} 52 ${62 + i * 18} 70" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`).join('');
+    }
+    const eyeR = 3.6 + ((_seed18 >> 9) % 3) * 0.7;
+    const animCls = (!unknown && this._graphicsQuality && this._graphicsQuality() !== 'low')
+      ? ` class="oo-fish-anim-${escapeHtml(shape)}"` : '';
+    return `<svg${animCls} viewBox="0 0 170 104" role="img" aria-hidden="true">${extra}<path d="${body}" fill="${escapeHtml(color)}" opacity="${unknown ? '0.85' : '0.96'}"/><ellipse cx="78" cy="66" rx="46" ry="16" fill="rgba(255,255,255,.20)"/>${pattern}${variation}<path d="M42 38 Q66 52 42 68 Q56 52 42 38Z" fill="rgba(255,255,255,.28)"/>${mutFx}<circle cx="${eyeX}" cy="${eyeY}" r="${eyeR}" fill="${unknown ? '#475569' : '#041324'}"/><circle cx="${eyeX + 1.4}" cy="${eyeY - 1.4}" r="1.4" fill="#fff" opacity="${unknown ? '0' : '0.9'}"/>${unknown ? '<text x="88" y="62" text-anchor="middle" font-size="30" font-weight="900" fill="#64748b">?</text>' : ''}</svg>`;
   }
 
   _regionLabel(regionId) {
@@ -22587,7 +22884,8 @@ class OceanOdysseyGame {
     const remain = (st.lastAt || 0) + q.cooldownMs - Date.now();
     if (remain > 0) { this.notify(`⏳ ${q.title} volta em ${this.formatDuration(Math.ceil(remain / 1000))}.`, true); return false; }
     if (this._materialQuestHave(q) < q.qty) { this.notify('Ainda falta o que entregar para essa missão.', true); return false; }
-    if (q.kind === 'material') {
+    this._econTx('claim-material-quest', { questId: q.id }, () => {
+if (q.kind === 'material') {
       this.state.materials[q.mat] -= q.qty;
     } else {
       const minRank = RARITY_RANK[q.rarity] ?? 3;
@@ -22607,6 +22905,7 @@ class OceanOdysseyGame {
     this.notify(`🧺 Missão entregue! +${q.rewardQty} ${mat.icon} ${mat.name}.`, true);
     this._updateHUD();
     this.requestSave('material_quest', true);
+});
     return true;
   }
   _renderMerchantModal(body, tab) {
@@ -22678,7 +22977,8 @@ class OceanOdysseyGame {
         <button class="btn btn-gold btn-sm" data-buy-stock="1" ${this.state.coins < price ? 'disabled' : ''}>${this._coinIcon()}Comprar (${price.toLocaleString('pt-BR')})</button>`;
       card.querySelector('[data-buy-stock]').onclick = () => {
         if (this.state.coins < price) { this.notify('🪙 Moedas insuficientes.', true); return; }
-        this.state.coins -= price;
+        this._econTx('buy-merchant', { region: bro.region, kind, itemId: id, qty: 1 }, () => {
+this.state.coins -= price;
         if (kind === 'bait') { this.state.baits[id] = (this.state.baits[id] || 0) + qty; this.state.equippedBait = id; }
         else if (kind === 'potion') this.state.potions[id] = (this.state.potions[id] || 0) + qty;
         else this.state.materials[id] = (this.state.materials[id] || 0) + qty;
@@ -22687,6 +22987,7 @@ class OceanOdysseyGame {
         this._updateHUD();
         this.openModal('merchant', 'loja');
         this.requestSave('buy_merchant_stock', false);
+});
       };
       grid.appendChild(card);
     });
@@ -23001,37 +23302,43 @@ class OceanOdysseyGame {
       detail.querySelector('[data-inv-fav]').onclick = () => {
         const i = this._invUnlockedIndex(sel.key);
         if (i < 0) { if (this._invHasLocked(sel.key)) this.notify('🔄 Esse peixe está ofertado numa troca e fica travado até ela acabar.', true); return; }
-        const f = this.state.fishBag[i];
+        this._econTx('toggle-favorite', { uid: this.state.fishBag[i].uid }, () => {
+const f = this.state.fishBag[i];
         f.fav = !f.fav;
         if (f.fav) { const r = this._ensureAchStats(); r.favoritesMade = (r.favoritesMade || 0) + 1; this._checkAchievements(); }
         this.notify(f.fav ? `⭐ ${f.name} favoritado! Estrelinha amarela e protegido da venda em massa.` : `${f.name} desfavoritado.`);
         this._invSelFish = `${f.fishId || f.id}|${f.mutation || 'none'}|${f.fav ? 'fav' : ''}`;
         this.openModal('inventory', tab);
         this.requestSave('toggle_favorite', false);
+});
       };
       detail.querySelector('[data-inv-sell]').onclick = () => {
         const i = this._invUnlockedIndex(sel.key);
         if (i < 0) { if (this._invHasLocked(sel.key)) this.notify('🔄 Esse peixe está ofertado numa troca e fica travado até ela acabar.', true); return; }
         const f0 = this.state.fishBag[i];
         if (f0.fav && !window.confirm(`⭐ ${f0.name} é um peixe FAVORITO. Vender mesmo assim por ${f0.value.toLocaleString('pt-BR')} moedas?`)) return;
-        const f = this.state.fishBag.splice(i, 1)[0];
+        this._econTx('sell-fish', { uid: f0.uid }, () => {
+const f = this.state.fishBag.splice(i, 1)[0];
         this.state.coins += f.value;
         this.audio.playSell(f.value, 1);
         this._onSellContractsAch(f.value, 1);
         this._updateHUD();
         this.openModal('inventory', tab);
         this.requestSave('sell_fish', false);
+});
       };
       detail.querySelector('[data-inv-aq]').onclick = () => {
         if (this.state.aquarium.length >= 16) { this.notify('Aquário lotado (máx. 16)!', true); return; }
         const i = this._invUnlockedIndex(sel.key);
         if (i < 0) { if (this._invHasLocked(sel.key)) this.notify('🔄 Esse peixe está ofertado numa troca e fica travado até ela acabar.', true); return; }
-        const f = this.state.fishBag.splice(i, 1)[0];
+        this._econTx('aquarium-add', { uid: this.state.fishBag[i].uid }, () => {
+const f = this.state.fishBag.splice(i, 1)[0];
         this.state.aquarium.push(f); // favorito mantém a ⭐ no aquário
         this.notify(`🐠 ${f.name} colocado no Aquário!`);
         this._updateHUD();
         this.openModal('inventory', tab);
         this.requestSave('aquarium_add', false);
+});
       };
       layout.append(scroll, detail);
       body.appendChild(layout);
@@ -23055,7 +23362,8 @@ class OceanOdysseyGame {
       const sellAllBtn = document.getElementById('btn-sell-all');
       if (sellAllBtn) {
         sellAllBtn.onclick = () => {
-          this.state.coins += sellTotal;
+          this._econTx('sell-bulk', { uids: sellFish.map(b => b.uid), rarities: sellSet }, () => {
+this.state.coins += sellTotal;
           this.state.fishBag = this.state.fishBag.filter(b => !sellSet[b.rarity] || b.fav || _tradeLocked.has(b.uid)); // favoritos e ofertados em troca ficam
           this._onSellContractsAch(sellTotal, sellFish.length);
           this.audio.playSell(sellTotal, sellFish.length);
@@ -23063,6 +23371,7 @@ class OceanOdysseyGame {
           this._updateHUD();
           this.openModal('shop', 'sell');
           this.requestSave('sell_all', true);
+});
         };
       }
     }
@@ -23117,13 +23426,15 @@ class OceanOdysseyGame {
             const q = Number(btn.dataset.qty);
             const cost = q * b.price;
             if (this.state.coins < cost) { this.notify(`🪙 Moedas insuficientes: faltam ${(cost - this.state.coins).toLocaleString('pt-BR')} moedas.`, true); return; }
-            this.state.coins -= cost;
+            this._econTx('buy-bait', { baitId: b.id, qty: q }, () => {
+this.state.coins -= cost;
             this.state.baits[b.id] = (this.state.baits[b.id] || 0) + q;
             this.state.equippedBait = b.id;
             this.audio.playCoin();
             this._updateHUD();
             this.openModal('shop', 'baits');
             this.requestSave('buy_bait', false);
+});
           };
         });
         grid.appendChild(card);
@@ -23190,7 +23501,8 @@ class OceanOdysseyGame {
       document.getElementById('btn-repair-rod').onclick = () => {
         if (!this._altarAwake()) { this._notifyAltarAsleep(); this.openModal('altar', 'enchant'); return; }
         if (this._rodDurability(rod) >= this._rodDurabilityMax(rod) || this.state.coins < repairCost) return;
-        this.state.coins -= repairCost;
+        this._econTx('repair-rod', { rodId: rod.id }, () => {
+this.state.coins -= repairCost;
         if (!this.state.rodDurability) this.state.rodDurability = {};
         this.state.rodDurability[rod.id] = this._rodDurabilityMax(rod);
         this.audio.playCoin();
@@ -23198,6 +23510,7 @@ class OceanOdysseyGame {
         this._updateHUD();
         this.openModal('altar', 'enchant');
         this.requestSave('repair_rod', true);
+});
       };
       document.getElementById('btn-roll-enchant').onclick = () => {
         if (!this._altarAwake()) { this._notifyAltarAsleep(); this.openModal('altar', 'enchant'); return; }
@@ -23206,7 +23519,8 @@ class OceanOdysseyGame {
           if (this._favRelicCount() > 0) this.notify('⭐ Suas Relíquias Encantadas estão favoritas e protegidas — desfavorite uma no inventário para encantar.', true);
           return;
         }
-        this._enchanting = true;
+        this._econTx('enchant-rod', { rodId: rod.id }, () => {
+this._enchanting = true;
         try {
           // v11.1 (§14.2): reencantar exclui o encantamento atual do sorteio
           // (1/28, probabilidades iguais entre os disponíveis) e a relíquia só
@@ -23238,6 +23552,7 @@ class OceanOdysseyGame {
         } finally {
           this._enchanting = false;
         }
+});
       };
     }
 
@@ -23263,13 +23578,15 @@ class OceanOdysseyGame {
         `;
         card.querySelector('button').onclick = () => {
           if (maxed || this.state.coins < it.cost) return;
-          this.state.coins -= it.cost;
+          this._econTx('buy-dive', { gear: it.key }, () => {
+this.state.coins -= it.cost;
           this.state.diveGear[it.key]++;
           this.player.oxygen = this.getMaxOxygen();
           this.audio.playCoin();
           this._updateHUD();
           this.openModal('shop', 'diving');
           this.requestSave('upgrade_diving', true);
+});
         };
         grid.appendChild(card);
       });
@@ -23306,7 +23623,8 @@ class OceanOdysseyGame {
         btn.onclick = () => {
           const p = POTIONS_DATA.find(x => x.id === btn.dataset.buy1);
           if (!p) return; if (this.state.coins < p.cost) { this.notify(`🪙 Moedas insuficientes para ${p.name}.`, true); return; }
-          this.state.coins -= p.cost;
+          this._econTx('buy-potion', { potionId: p.id, qty: 1 }, () => {
+this.state.coins -= p.cost;
           if (!this.state.potions) this.state.potions = {};
           this.state.potions[p.id] = (this.state.potions[p.id] || 0) + 1;
           this.audio.playCoin();
@@ -23314,6 +23632,7 @@ class OceanOdysseyGame {
           this._updateHUD();
           this.openModal('shop', 'potions');
           this.requestSave('buy_potion', true);
+});
         };
       });
       body.querySelectorAll('[data-buy3]').forEach(btn => {
@@ -23321,7 +23640,8 @@ class OceanOdysseyGame {
           const p = POTIONS_DATA.find(x => x.id === btn.dataset.buy3);
           const totalCost = p ? p.cost * 3 : 0;
           if (!p) return; if (this.state.coins < totalCost) { this.notify(`🪙 Moedas insuficientes para 3x ${p.name}.`, true); return; }
-          this.state.coins -= totalCost;
+          this._econTx('buy-potion', { potionId: p.id, qty: 3 }, () => {
+this.state.coins -= totalCost;
           if (!this.state.potions) this.state.potions = {};
           this.state.potions[p.id] = (this.state.potions[p.id] || 0) + 3;
           this.audio.playCoin();
@@ -23329,6 +23649,7 @@ class OceanOdysseyGame {
           this._updateHUD();
           this.openModal('shop', 'potions');
           this.requestSave('buy_potion_3', true);
+});
         };
       });
     }
@@ -23372,17 +23693,20 @@ class OceanOdysseyGame {
         };
         const equipBtn = card.querySelector('[data-equip-inv]');
         if (equipBtn) equipBtn.onclick = () => {
-          this.state.equippedRod = r.id;
+          this._econTx('equip-rod', { rodId: r.id }, () => {
+this.state.equippedRod = r.id;
           this.state.lastRod = r.id;
           this.state.rodAutoStowed = false;
           this._invSelRod = r.id;
           this._updateHUD();
           this.openModal('inventory', 'equip');
           this.requestSave('equip_rod', false);
+});
         };
         const unequipBtn = card.querySelector('[data-unequip-inv]');
         if (unequipBtn) unequipBtn.onclick = () => {
-          this.state.lastRod = r.id;
+          this._econTx('equip-rod', { rodId: '' }, () => {
+this.state.lastRod = r.id;
           this.state.equippedRod = '';
           this.state.rodAutoStowed = false;
           this.resetFishing();
@@ -23390,6 +23714,7 @@ class OceanOdysseyGame {
           this._updateHUD();
           this.openModal('inventory', 'equip');
           this.requestSave('unequip_rod', false);
+});
         };
         const prevCvs = card.querySelector('.rod-preview-canvas');
         if (prevCvs) this._renderUniqueRodGeometry(prevCvs.getContext('2d'), r, 26, 234, -1.16, 218, 1.2);
@@ -23416,6 +23741,8 @@ class OceanOdysseyGame {
         row.innerHTML = `<span class="oo-bait-name">[${escapeHtml(b.name)}]</span><span class="oo-bait-equip">${eq ? '✓ Equipada' : 'Equipar'}</span><span class="oo-sub">Sorte preferida: +${b.luck}<br>Resiliência: +${b.res} • Lure: +${b.lure}%</span><span class="oo-bait-art">${baitIcons[b.id] || '🪱'}</span><span class="oo-bait-qty">x${count}</span>`;
         row.onclick = () => {
           if (count <= 0 || eq) return;
+          if (!this._econGate('equip-bait')) return;
+          if (this._v18ServerMode()) this._econTx('equip-bait', { baitId: b.id }, null);
           this.state.equippedBait = b.id;
           this._updateHUD();
           this.openModal('inventory', 'equip');
@@ -23557,10 +23884,12 @@ class OceanOdysseyGame {
           ${owned ? `<button class="btn ${eq ? 'btn-ghost' : 'btn-primary'} btn-sm" data-suit-equip="${def.id}">${eq ? 'Desequipar' : 'Equipar'}</button>` : ''}`;
         const btn = card.querySelector('[data-suit-equip]');
         if (btn) btn.onclick = () => {
-          const now = this._equipSuit(eq ? '' : def.id);
+          this._econTx('equip-suit', { suitId: eq ? '' : def.id }, () => {
+const now = this._equipSuit(eq ? '' : def.id);
           this.notify(now ? `${def.icon} ${def.name} equipado (só um traje por vez).` : `${def.icon} ${def.name} desequipado.`);
           this.openModal('inventory', 'equip');
           this.requestSave('equip_suit', false);
+});
         };
         grid.appendChild(card);
       });
@@ -23637,13 +23966,15 @@ class OceanOdysseyGame {
       const buyBtn = body.querySelector('#btn-buy-aurora-totem');
       if (buyBtn) buyBtn.onclick = () => {
         if (this.state.coins < price) { this.notify('🪙 Moedas insuficientes para o Totem de Aurora.', true); return; }
-        this.state.coins -= price;
+        this._econTx('buy-totem', {}, () => {
+this.state.coins -= price;
         this.state.auroraTotems = (this.state.auroraTotems || 0) + 1;
         this.audio.playCoin();
         this.notify(`🌌 Totem de Aurora comprado! Você tem ${this.state.auroraTotems}.`, true);
         this._updateHUD();
         this.openModal('aurora', 'totem');
         this.requestSave('buy_aurora_totem', false);
+});
       };
     }
 
@@ -23675,7 +24006,8 @@ class OceanOdysseyGame {
       if (buyBtn) buyBtn.onclick = () => {
         if (this.state.coldSuitOwned) return;
         if (this.state.coins < price) { this.notify(`🪙 Moedas insuficientes para o Traje de Frio. Faltam ${(price - this.state.coins).toLocaleString('pt-BR')}.`, true); return; }
-        this.state.coins -= price;
+        this._econTx('buy-suit', { suitId: 'cold' }, () => {
+this.state.coins -= price;
         this.state.coldSuitOwned = true;
         this._equipSuit('cold'); // já sai vestido da loja da Yuki (desequipa outro traje)
         this.audio.playCoin();
@@ -23683,13 +24015,16 @@ class OceanOdysseyGame {
         this._updateHUD();
         this.openModal('coldsuit', 'suit');
         this.requestSave('buy_cold_suit', true);
+});
       };
       const toggleBtn = body.querySelector('#btn-toggle-cold-suit');
       if (toggleBtn) toggleBtn.onclick = () => {
-        const now = this._equipSuit(this._equippedSuit() === 'cold' ? '' : 'cold');
+        this._econTx('equip-suit', { suitId: 'cold' }, () => {
+const now = this._equipSuit(this._equippedSuit() === 'cold' ? '' : 'cold');
         this.notify(now ? '🧥 Traje de Frio equipado.' : '🧥 Traje de Frio desequipado. Cuidado com o gelo!');
         this.openModal('coldsuit', 'suit');
         this.requestSave('toggle_cold_suit', false);
+});
       };
     }
 
@@ -23792,7 +24127,7 @@ class OceanOdysseyGame {
           <div class="oo-kv"><span>Clima</span><span>${escapeHtml(sel.prefWeather)}</span></div>
           <div class="oo-kv"><span>Horário</span><span>${escapeHtml(sel.prefTime)}</span></div>
           <div class="oo-kv"><span>Estação</span><span>${escapeHtml(sel.prefSeason)}</span></div>
-          <div class="oo-fish-art" style="margin-top:10px;">${this._fishArtSvg(sel)}</div>
+          <div class="oo-fish-art oo-fish-anim-wrap" style="margin-top:10px;">${this._fishArtSvg(sel)}</div>
           <h3 class="${rarityTextClass(sel.rarity).trim()}" style="color:${rar.color};${sel.rarity === 'Secreto' ? ' text-shadow:0 0 8px #fff, 0 0 3px #fff;' : ''}">${escapeHtml(sel.name)}</h3>
           <div class="oo-rarity${rarityTextClass(sel.rarity)}" style="color:${rar.color};">${rar.label}</div>
           <div class="oo-kv"><span>Localização</span><span>${escapeHtml(this._regionLabel(sel.region))}</span></div>
@@ -23856,7 +24191,8 @@ class OceanOdysseyGame {
         const buyBtn = card.querySelector('[data-dock-buy]');
         if (buyBtn) buyBtn.onclick = () => {
           if (this.state.coins < b.price) return;
-          this.state.coins -= b.price;
+          this._econTx('buy-boat', { boatId: b.id }, () => {
+this.state.coins -= b.price;
           this.state.ownedBoats.push(b.id);
           this.state.equippedBoat = b.id;
           this.audio.playCoin();
@@ -23864,14 +24200,17 @@ class OceanOdysseyGame {
           this._updateHUD();
           this.openModal('dock', 'boats');
           this.requestSave('buy_boat', true);
+});
         };
         const eqBtn = card.querySelector('[data-dock-equip]');
         if (eqBtn) eqBtn.onclick = () => {
-          this.state.equippedBoat = b.id;
+          this._econTx('equip-boat', { boatId: b.id }, () => {
+this.state.equippedBoat = b.id;
           this.notify(`⛵ ${b.name} equipado!`);
           this._updateHUD();
           this.openModal('dock', 'boats');
           this.requestSave('equip_boat', true);
+});
         };
         const sailBtn = card.querySelector('[data-dock-sail]');
         if (sailBtn) sailBtn.onclick = () => {
@@ -23893,7 +24232,20 @@ class OceanOdysseyGame {
       tankCvs.className = 'aquarium-canvas-box';
       tankCvs.width = 760;
       tankCvs.height = 210;
-      body.appendChild(tankCvs);
+      const tankWrap = document.createElement('div');
+      tankWrap.style.cssText = 'position:relative;';
+      tankWrap.appendChild(tankCvs);
+      // v18: arte real das espécies nadando sobre o tanque
+      this.state.aquarium.slice(0, 16).forEach((af, idx) => {
+        if (af.rarity === 'Lixo') return;
+        const def = FISH_DATABASE.find(x => x.id === (af.fishId || af.id)) || af;
+        const el = document.createElement('div');
+        el.className = 'oo-fish-anim-wrap oo-aquarium-swim';
+        el.style.cssText = `position:absolute;width:${64 + (idx % 4) * 14}px;left:${6 + (idx * 23) % 78}%;top:${8 + (idx * 29) % 62}%;pointer-events:none;animation-delay:${(idx % 7) * 0.7}s;`;
+        el.innerHTML = this._fishArtSvg(def, false, af.mutation || null);
+        tankWrap.appendChild(el);
+      });
+      body.appendChild(tankWrap);
       const tctx = tankCvs.getContext('2d');
       tctx.fillStyle = '#041f38';
       tctx.fillRect(0, 0, 760, 210);
@@ -23940,11 +24292,13 @@ class OceanOdysseyGame {
           <button class="btn btn-ghost btn-sm">Devolver à Mochila</button>
         `;
         card.querySelector('button').onclick = () => {
-          const item = this.state.aquarium.splice(idx, 1)[0];
+          this._econTx('aquarium-remove', { uid: this.state.aquarium[idx].uid }, () => {
+const item = this.state.aquarium.splice(idx, 1)[0];
           this.state.fishBag.push(item);
           this._updateHUD();
           this.openModal('aquarium');
           this.requestSave('aquarium_remove', false);
+});
         };
         grid.appendChild(card);
       });
@@ -23981,7 +24335,8 @@ class OceanOdysseyGame {
         const btn = card.querySelector('button');
         if (canClaim) {
           btn.onclick = () => {
-            st.done = true;
+            this._econTx('claim-quest', { questId: q.id }, () => {
+st.done = true;
             this.state.coins += q.rewardCoins;
             this.addXP(q.rewardXp);
             if (q.rewardRelics) this._addRelicItems(q.rewardRelics); // v15.6.7: relíquias como peixes no inventário
@@ -23994,6 +24349,7 @@ class OceanOdysseyGame {
             this._updateHUD();
             this.openModal('quests', 'list');
             this.requestSave('quest_claimed', true);
+});
           };
         }
         grid.appendChild(card);
@@ -24442,7 +24798,8 @@ class OceanOdysseyGame {
           `;
           card.querySelector('button').onclick = () => {
             if (!canCraft) return;
-            this.state.coins -= rec.coins;
+            this._econTx('craft', { recipeId: rec.id }, () => {
+this.state.coins -= rec.coins;
             Object.entries(rec.mats).forEach(([mk, mq]) => { this.state.materials[mk] -= mq; });
             if (rec.effectKey) this.state.craftedUpgrades[rec.effectKey] = true;
             if (rec.effectKey === 'thermalSuit') this._equipSuit('thermal');
@@ -24462,6 +24819,7 @@ class OceanOdysseyGame {
             this._updateHUD();
             this.openModal('crafting', 'recipes');
             this.requestSave('craft_item', true);
+});
           };
           grid.appendChild(card);
         });
@@ -24514,7 +24872,8 @@ class OceanOdysseyGame {
             </button>
           `;
           card.querySelector('button').onclick = () => {
-            if (!owned) {
+            this._econTx('buy-companion', { companionId: c.id }, () => {
+if (!owned) {
               if (this.state.coins < c.cost || this.state.level < c.reqLevel) return;
               this.state.coins -= c.cost;
               this.state.companions.owned.push(c.id);
@@ -24525,6 +24884,7 @@ class OceanOdysseyGame {
             this._updateHUD();
             this.openModal('expeditions', 'comp');
             this.requestSave('companion_select', false);
+});
           };
           grid.appendChild(card);
         });
@@ -24944,7 +25304,1413 @@ class OceanOdysseyGame {
      moedas, inventário ou IDs do save (o id de sessão é aleatório e some ao
      fechar). Desligado por padrão; sem internet o solo segue normal.
      ========================================================================== */
+  /* ==========================================================================
+     v18.0 — CONTA AUTORITATIVA (só servidor próprio), ATIVIDADES, GUILDAS,
+     APRESENTAÇÃO E PROGRESSÃO LONGA. Solo e broker (modo público) seguem
+     exatamente como antes: nada aqui roda sem endereço de servidor próprio,
+     e no broker as atividades aparecem rotuladas como indisponíveis.
+     Fork-guard: enquanto o perfil do servidor está ativo, o subconjunto
+     autoritativo LOCAL fica guardado e é ele que vai para o save do slot;
+     ao desconectar/sair do modo, o subconjunto local é restaurado. O save
+     local nunca é apagado nem sobrescrito pelo perfil do servidor.
+     ========================================================================== */
+  _v18Init() {
+    this._v18 = {
+      synced: false, localSubset: null, account: null, caps: null,
+      pending: new Map(), act: null, guild: null, guildChat: [],
+      secretOnce: null, catchTicket: null, catchClaimPending: null,
+      importArmed: false, lastRegionId: '', regionCardAt: 0,
+      gradCache: new Map(), npcRoutineAt: 0, secretCheckAt: 0,
+      actHudKey: '', companionPos: null, weeklyChecked: ''
+    };
+  }
+  _v18ProfileKeys() {
+    return ['level','xp','coins','equippedRod','lastRod','ownedRods','rodEnchants',
+      'rodDurability','baits','potions','activePotions','auroraTotems','coldSuitOwned',
+      'coldSuitEquipped','equippedSuit','ownedBoats','equippedBoat','equippedBait',
+      'diveGear','vertigoLanterns','equippedLantern','fishBag','aquarium','bestiary',
+      'unlockedRegions','openedChests','quests','materials','treasureMaps',
+      'vertigoMapOwned','materialQuests','rebirth','craftedUpgrades','companions',
+      'reputation','defeatedBosses','bossTrophies','playerHp','expeditionRuns',
+      'titles','equippedTitle','achievements','achStats','dailyContracts',
+      'tournaments','stats','momentumStacks','rareFinds'];
+  }
+  _v18Subset(state) {
+    const out = {};
+    for (const k of this._v18ProfileKeys()) {
+      if (state && state[k] !== undefined) out[k] = JSON.parse(JSON.stringify(state[k]));
+    }
+    return out;
+  }
+  _v18Fingerprint(subset) {
+    const s = JSON.stringify(subset || {});
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (let i = 0; i < s.length; i++) {
+      h1 = Math.imul(h1 ^ s.charCodeAt(i), 0x01000193) >>> 0;
+      h2 = (Math.imul(h2, 31) + s.charCodeAt(i)) >>> 0;
+    }
+    return `fp${h1.toString(36)}-${h2.toString(36)}-${s.length}`;
+  }
+  _v18ServerMode() { return Boolean(this._mpCfg && this._mpCfg().serverUrl); }
+  _v18Synced() {
+    return Boolean(this._v18 && this._v18.synced && this._mp && this._mp.mode === 'server'
+      && this._mp.status === 'on' && this._mp.ws && this._mp.ws.readyState === 1);
+  }
+  _v18OpId(prefix) {
+    return `${prefix || 'op'}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+  }
+  _v18AccountKey() {
+    const url = this._mpCfg().serverUrl;
+    return url ? `oo_account_v1:${url}` : '';
+  }
+  _v18StoredAccount() {
+    const key = this._v18AccountKey();
+    if (!key) return null;
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) || 'null');
+      if (raw && raw.accountId && raw.secret) {
+        return { accountId: String(raw.accountId).slice(0, 64), secret: String(raw.secret).slice(0, 256) };
+      }
+    } catch {}
+    return null;
+  }
+  _v18StoreAccount(accountId, secret) {
+    const key = this._v18AccountKey();
+    if (!key || !accountId || !secret) return false;
+    try { localStorage.setItem(key, JSON.stringify({ accountId, secret })); return true; } catch { return false; }
+  }
+  // Adota o subconjunto do servidor SEM tocar no save local: o subconjunto
+  // local atual é capturado antes (uma vez) e volta na desconexão.
+  _v18AdoptProfile(profile, rev) {
+    if (!profile || typeof profile !== 'object') return false;
+    const v = this._v18;
+    if (!v.synced || !v.localSubset) v.localSubset = this._v18Subset(this.state);
+    const prevRebirth = (this.state.rebirth && typeof this.state.rebirth === 'object')
+      ? JSON.parse(JSON.stringify(this.state.rebirth)) : {};
+    for (const k of this._v18ProfileKeys()) {
+      if (profile[k] !== undefined) {
+        try { this.state[k] = JSON.parse(JSON.stringify(profile[k])); } catch {}
+      }
+    }
+    // Normaliza o perfil do servidor p/ o formato do cliente:
+    // - peixes ganham cor/cor da mutação (servidor guarda ids)
+    // - aquário do servidor é lista de uids (peixe continua na bolsa lá);
+    //   aqui vira lista de objetos e sai da bolsa, como no solo.
+    if (Array.isArray(this.state.fishBag)) {
+      for (const f of this.state.fishBag) {
+        const def = FISH_DATABASE.find(x => x.id === f.fishId);
+        const mut = MUTATIONS.find(m => m.id === f.mutation) || MUTATIONS[0];
+        if (def) { f.name = f.name || def.name; f.color = def.color; f.shape = f.shape || def.shape; }
+        f.mutationName = mut.name; f.mutationColor = mut.color;
+      }
+      if (Array.isArray(this.state.aquarium)) {
+        const aqUids = this.state.aquarium.map(a => (typeof a === 'string' ? a : a && a.uid)).filter(Boolean);
+        const byUid = new Map(this.state.fishBag.map(f => [f.uid, f]));
+        this.state.aquarium = aqUids.map(u => byUid.get(u)).filter(Boolean).slice(0, 16);
+        const aqSet = new Set(this.state.aquarium.map(f => f.uid));
+        this.state.fishBag = this.state.fishBag.filter(f => !aqSet.has(f.uid));
+      }
+    }
+    // Campos aditivos do Diário que o servidor não guarda não somem a cada ack.
+    if (this.state.rebirth && typeof this.state.rebirth === 'object') {
+      for (const k of ['secrets','visitedRegions','siteFragments','siteChanges',
+        'vertigoChambers','creatureAlbum','mastery','eternalTides','weeklyContract',
+        'npcMemory','finalMystery']) {
+        if (this.state.rebirth[k] === undefined && prevRebirth[k] !== undefined) {
+          this.state.rebirth[k] = prevRebirth[k];
+        }
+      }
+      // segredos: união cliente+servidor (servidor é dono do resgate)
+      const srvSecrets = Array.isArray(profile.rebirth && profile.rebirth.secrets)
+        ? profile.rebirth.secrets : [];
+      this.state.rebirth.secrets = [...new Set([...(prevRebirth.secrets || []), ...srvSecrets])];
+    }
+    v.synced = true;
+    v.rev = Number(rev) || v.rev || 0;
+    this._v18EnsureAdditive();
+    try { this._updateHUD(); } catch {}
+    return true;
+  }
+  _v18RestoreLocal(reason) {
+    const v = this._v18;
+    if (!v || !v.synced) return;
+    if (v.localSubset) {
+      for (const k of this._v18ProfileKeys()) {
+        if (v.localSubset[k] !== undefined) {
+          try { this.state[k] = JSON.parse(JSON.stringify(v.localSubset[k])); } catch {}
+        }
+      }
+    }
+    v.synced = false;
+    v.localSubset = null;
+    v.catchTicket = null;
+    try { this._updateHUD(); } catch {}
+    if (reason) this._mpSysMsg(`🛡️ Perfil do servidor encerrado (${reason}). Seu progresso local deste slot foi restaurado intacto — nada do servidor sobrescreveu seu save.`);
+  }
+  _v18EnsureAdditive() {
+    const st = this.state;
+    if (!st.rebirth || typeof st.rebirth !== 'object') st.rebirth = {};
+    const rb = st.rebirth;
+    if (!Array.isArray(rb.secrets)) rb.secrets = [];
+    if (!Array.isArray(rb.visitedRegions)) rb.visitedRegions = [];
+    if (!rb.siteFragments || typeof rb.siteFragments !== 'object') rb.siteFragments = {};
+    if (!rb.siteChanges || typeof rb.siteChanges !== 'object') rb.siteChanges = {};
+    if (!Array.isArray(rb.vertigoChambers)) rb.vertigoChambers = [];
+    if (!rb.creatureAlbum || typeof rb.creatureAlbum !== 'object') rb.creatureAlbum = {};
+    if (!rb.mastery || typeof rb.mastery !== 'object') rb.mastery = { species: {}, regions: {} };
+    if (!rb.mastery.species) rb.mastery.species = {};
+    if (!rb.mastery.regions) rb.mastery.regions = {};
+    if (!Number.isFinite(rb.eternalTides)) rb.eternalTides = 0;
+    if (!rb.weeklyContract || typeof rb.weeklyContract !== 'object') rb.weeklyContract = { week: '', prog: 0, claimed: false };
+    if (!rb.npcMemory || typeof rb.npcMemory !== 'object') rb.npcMemory = {};
+    if (!rb.finalMystery || typeof rb.finalMystery !== 'object') rb.finalMystery = { step: 0 };
+    return rb;
+  }
+  // Servidor: guild = snapshot|null (+invites à parte); cliente usa {mine,invites,ranking}.
+  _v18NormalizeGuild(snapshot, invites) {
+    const prev = this._v18.guild || {};
+    return { mine: snapshot || null,
+      invites: Array.isArray(invites) ? invites : (prev.invites || []),
+      ranking: (this._v18.act && this._v18.act.guildRanking) || prev.ranking || [] };
+  }
+  _v18OnWelcome(msg) {
+    const v = this._v18;
+    v.caps = Array.isArray(msg.caps) ? msg.caps : ((msg.caps && typeof msg.caps === 'object') ? msg.caps : null);
+    v.protocol = Number(msg.protocol) || 0;
+    if (msg.act) v.act = msg.act;
+    v.guild = this._v18NormalizeGuild(msg.guild || null, msg.guildInvites);
+    const acc = (msg.account && typeof msg.account === 'object') ? msg.account : null;
+    v.account = acc;
+    if (acc && acc.profile && typeof acc.profile === 'object') {
+      this._v18AdoptProfile(acc.profile, acc.rev);
+      this._mpSysMsg('👤 Conta do servidor sincronizada: inventário, moedas e progresso autoritativos ativos neste slot. Seu save local continua guardado e volta ao desconectar.');
+    } else if (acc && acc.exists) {
+      this._mpSysMsg('👤 Conta encontrada neste servidor, mas ainda sem perfil. Abra o painel online (aba Jogadores) para importar este slot uma única vez — um backup é feito antes.');
+    } else if (this._v18ServerMode()) {
+      this._mpSysMsg('👤 Sem conta neste servidor ainda: abra o painel online (aba Jogadores) para registrar uma conta ou recuperar a sua. Até sincronizar, ações de economia ficam bloqueadas neste modo (movimento e chat funcionam).');
+    }
+    // Reenvia transações pendentes (opId idempotente no servidor), no
+    // formato de fio já traduzido; sem perfil sincronizado, espera.
+    if (v.synced) {
+      for (const [opId, tx] of v.pending) {
+        if (tx.wire) this._mpWsSend(tx.wire);
+      }
+    }
+    if (v.catchClaimPending) this._mpWsSend(v.catchClaimPending);
+    this._v18RenderActHud();
+  }
+  _v18OnAuthOk(msg) {
+    const v = this._v18;
+    const accountId = String(msg.accountId || (msg.account && msg.account.id) || '').slice(0, 64);
+    const secret = typeof msg.secret === 'string' ? msg.secret : '';
+    const recovery = typeof msg.recoveryCode === 'string' ? msg.recoveryCode : '';
+    if (accountId && secret) this._v18StoreAccount(accountId, secret);
+    if (secret || recovery) {
+      v.secretOnce = { accountId, secret, recoveryCode: recovery, at: Date.now() };
+      this._mpSysMsg('🔐 Conta pronta! O código secreto e o código de recuperação aparecem UMA VEZ na aba Jogadores — copie e guarde fora do jogo. Quem tiver esses códigos entra na sua conta.');
+      this.notify('🔐 Conta criada/rotacionada: copie o segredo e o código de recuperação na aba Jogadores (mostrados uma vez).', true);
+    } else {
+      this._mpSysMsg('👤 Conta reconhecida pelo servidor.');
+    }
+    if (msg.account && typeof msg.account === 'object') {
+      v.account = msg.account;
+      if (msg.account.profile) this._v18AdoptProfile(msg.account.profile, msg.account.rev);
+    }
+    if (msg.guild !== undefined) v.guild = this._v18NormalizeGuild(msg.guild || null, msg.guildInvites);
+    if (msg.sessionToken && typeof msg.sessionToken === 'string') this._mpStoreSessionToken(msg.sessionToken);
+    this._mpRenderPanel(); this._mpSyncUi(true);
+  }
+  async _v18ImportSlot() {
+    const v = this._v18;
+    if (!this._v18ServerMode() || this._mp.status !== 'on') {
+      this.notify('👤 Importação só conectado ao servidor próprio.', true); return;
+    }
+    if (v.synced) { this.notify('👤 Este slot já está sincronizado com o perfil do servidor.', true); return; }
+    if (!v.importArmed) {
+      v.importArmed = true;
+      this._mpSysMsg('⚠️ Importar este slot para a conta do servidor é uma vez só: o perfil do servidor passa a valer neste modo. Um backup completo do slot é feito antes, e seu save local continua existindo (ele volta ao desconectar). Toque de novo para confirmar.');
+      this._mpRenderPanel();
+      return;
+    }
+    v.importArmed = false;
+    try {
+      const snapshot = JSON.parse(JSON.stringify(this._captureFullSnapshot()));
+      await this.saver.createManualBackup(snapshot, 'pre-v18-import', this.saver.activeSlot);
+      this._mpSysMsg('💾 Backup pré-importação criado neste slot.');
+    } catch {
+      this.notify('⚠️ Não consegui criar o backup pré-importação; importação cancelada para proteger seu save.', true);
+      return;
+    }
+    const subset = this._v18Subset(this.state);
+    // Teto de mensagem do servidor (256KB): se o save for gigante, importa
+    // os peixes mais valiosos (o save local continua intacto com todos).
+    let trimmed = 0;
+    if (Array.isArray(subset.fishBag)) {
+      subset.fishBag = [...subset.fishBag].sort((a, b) => (b.value || 0) - (a.value || 0)).slice(0, 600);
+      while (JSON.stringify(subset).length > 235000 && subset.fishBag.length > 20) {
+        subset.fishBag = subset.fishBag.slice(0, Math.floor(subset.fishBag.length * 0.7));
+        trimmed++;
+      }
+      if (trimmed) this._mpSysMsg('⚠️ Save muito grande p/ uma mensagem: a importação levou os peixes mais valiosos; seu save local continua com todos.');
+    }
+    const opId = this._v18OpId('import');
+    const wire = { t: 'profile-import', opId, slotId: this.saver.activeSlot,
+      profile: subset, fingerprint: this._v18Fingerprint(subset) };
+    v.pending.set(opId, { kind: 'profile-import', payload: {}, applyLocal: null, wire,
+      onAck: (ok) => { if (ok) this.notify('👤 Slot importado para a conta do servidor!', true); } });
+    this._mpWsSend(wire);
+    this._mpSysMsg('👤 Importando este slot para a conta do servidor… aguardando confirmação.');
+  }
+  // Traduz os kinds internos da UI p/ o contrato do servidor (README §8.2):
+  // buy{cat,id,qty}, equip{cat,id}, fav, aquarium{dir}, claim{source,id}...
+  _v18WireEcon(kind, p) {
+    const buy = (cat, id, qty) => ({ kind: 'buy', payload: { cat, id, qty: qty || 1 } });
+    const equip = (cat, id) => ({ kind: 'equip', payload: { cat, id: id || '' } });
+    const claim = (source, id, extra) => ({ kind: 'claim', payload: Object.assign({ source, id }, extra || {}) });
+    switch (kind) {
+      case 'buy-rod': return buy('rod', p.rodId);
+      case 'buy-boat': return buy('boat', p.boatId);
+      case 'buy-lantern': return buy('lantern', p.lanternId);
+      case 'buy-bait': return buy('bait', p.baitId, p.qty);
+      case 'buy-potion': return buy('potion', p.potionId, p.qty);
+      case 'buy-totem': return buy('totem', 'aurora-totem', 1);
+      case 'buy-suit': return buy('suit', p.suitId || 'cold');
+      case 'buy-companion':
+        return ((this.state.companions && this.state.companions.owned) || []).includes(p.companionId)
+          ? equip('companion', p.companionId) : buy('companion', p.companionId);
+      case 'buy-vertigo-map': return buy('vertigo-map', 'vertigo-map');
+      case 'buy-dive': return buy('dive', p.gear);
+      case 'buy-merchant': return buy('merchant', `${p.region}:${p.kind}:${p.itemId}`, p.qty || 1);
+      case 'equip-rod': return equip('rod', p.rodId);
+      case 'equip-boat': return equip('boat', p.boatId);
+      case 'equip-lantern': return equip('lantern', p.lanternId);
+      case 'equip-suit': return equip('suit', p.suitId);
+      case 'equip-bait': return equip('bait', p.baitId);
+      case 'toggle-favorite': return { kind: 'fav', payload: { uid: p.uid } };
+      case 'aquarium-add': return { kind: 'aquarium', payload: { uid: p.uid, dir: 'in' } };
+      case 'aquarium-remove': return { kind: 'aquarium', payload: { uid: p.uid, dir: 'out' } };
+      case 'use-potion': return { kind: 'use-potion', payload: { id: p.potionId || p.id } };
+      case 'enchant-rod': return { kind: 'enchant', payload: { rodId: p.rodId } };
+      case 'repair-rod': return { kind: 'repair', payload: { rodId: p.rodId } };
+      case 'expedition-start': return { kind: 'expedition-start', payload: { id: p.expeditionId || p.id } };
+      case 'expedition-claim': return { kind: 'expedition-claim', payload: { id: p.expeditionId || p.id } };
+      case 'claim-quest': return claim('quest', p.questId);
+      case 'claim-contract': return claim('contract', p.contractId);
+      case 'claim-material-quest': return claim('material-quest', p.questId);
+      case 'claim-boss': return claim('boss', p.bossId);
+      case 'claim-chest': return claim('chest', p.regionId || p.chestId);
+      case 'claim-site': return claim('site', p.siteId);
+      case 'claim-mystery': return claim('mystery', p.mysteryId);
+      case 'claim-daily': return claim('daily', p.siteId || 'daily');
+      case 'claim-creature': return claim('creature', p.creatureId);
+      case 'claim-treasure': return claim('treasure', p.mapUid);
+      case 'claim-treasure-open': return claim('treasure-open', p.mapUid, { x: p.x, y: p.y, regionId: p.regionId });
+      case 'claim-secret': return claim('secret', p.regionId);
+      case 'claim-weekly': return claim('weekly', p.week);
+      default: return { kind, payload: p }; // sell-fish/sell-bulk/craft/death-penalty já são o contrato
+    }
+  }
+  /* Economia autoritativa. Solo/broker: aplica local na hora (como sempre).
+     Servidor sincronizado: envia e só aplica no ack (perfil do servidor ou,
+     se ele não mandar perfil, o applyLocal após o ack). Servidor sem
+     sincronizar/offline: bloqueia com aviso honesto — nunca bifurca. */
+  _econTx(kind, payload, applyLocal, onAck) {
+    if (!this._v18ServerMode()) {
+      const r = applyLocal ? applyLocal() : true;
+      if (onAck) onAck(true, null);
+      return r === undefined ? true : r;
+    }
+    if (!this._v18Synced()) {
+      const txt = '🖥️ Ação de economia bloqueada: você está no modo servidor próprio, mas o perfil da conta não está sincronizado (offline, sem conta ou sem importar o slot). Movimento e chat continuam; moedas/inventário só mudam com o servidor confirmando, para não bifurcar seu progresso.';
+      this.notify(txt, true);
+      this._mpSysMsg(txt);
+      if (onAck) onAck(false, { reason: 'not-synced' });
+      return false;
+    }
+    const opId = this._v18OpId('econ');
+    const wireEcon = this._v18WireEcon(kind, payload || {});
+    const wire = { t: 'econ', opId, kind: wireEcon.kind, payload: wireEcon.payload };
+    this._v18.pending.set(opId, { kind, payload: payload || {}, applyLocal, onAck, wire, sentAt: Date.now() });
+    const sent = this._mpWsSend(wire);
+    if (!sent) {
+      this.notify('🖥️ Sem conexão com o servidor agora: a ação ficou pendente e será reenviada ao reconectar (sem aplicar nada localmente).', true);
+    }
+    return true;
+  }
+  _econGate(kind) {
+    if (!this._v18ServerMode()) return true;
+    if (this._v18Synced()) return true;
+    this.notify('🖥️ Ação bloqueada no modo servidor próprio sem perfil sincronizado — conecte, entre na conta e importe/sincronize o slot. Nada foi alterado localmente.', true);
+    return false;
+  }
+  _v18OnEconResult(msg) {
+    const v = this._v18;
+    const opId = String(msg.opId || '');
+    const tx = v.pending.get(opId);
+    if (tx) v.pending.delete(opId);
+    const ok = msg.ok !== false && !msg.error;
+    if (msg.account && typeof msg.account === 'object') v.account = msg.account;
+    const profile = msg.profile || (msg.account && msg.account.profile);
+    if (ok) {
+      if (profile) this._v18AdoptProfile(profile, msg.rev || (msg.account && msg.account.rev));
+      else if (tx && tx.applyLocal) tx.applyLocal();
+      if (msg.message) this.notify(String(msg.message).slice(0, 240), true);
+      else if (tx && profile) {
+        const r = msg.result || {};
+        const bits = [];
+        if (r.price) bits.push(`-🪙 ${Number(r.price).toLocaleString('pt-BR')}`);
+        if (r.coins) bits.push(`+🪙 ${Number(r.coins).toLocaleString('pt-BR')}`);
+        if (r.reward && r.reward.coins) bits.push(`+🪙 ${Number(r.reward.coins).toLocaleString('pt-BR')}`);
+        this.notify(`🖥️ Servidor confirmou${bits.length ? ': ' + bits.join(' ') : ''}.`, false);
+        // No solo, comprar já equipa: replica no servidor com um equip.
+        const follow = { 'buy-rod': ['equip-rod', { rodId: tx.payload.rodId }],
+          'buy-bait': ['equip-bait', { baitId: tx.payload.baitId }],
+          'buy-lantern': ['equip-lantern', { lanternId: tx.payload.lanternId }],
+          'buy-boat': ['equip-boat', { boatId: tx.payload.boatId }] }[tx.kind];
+        if (follow) this._econTx(follow[0], follow[1], null);
+        if (tx.kind === 'buy-companion' && (!this.state.companions || this.state.companions.active !== tx.payload.companionId)) this._econTx('buy-companion', tx.payload, null);
+      }
+      // refresca o modal aberto com o inventário confirmado
+      try {
+        const bd = document.getElementById('modal-backdrop');
+        if (bd && !bd.classList.contains('hidden') && this.currentModalSection) {
+          this.openModal(this.currentModalSection, this.currentModalTab);
+        }
+      } catch {}
+    } else {
+      const why = String(msg.message || msg.reason || msg.error || 'recusada pelo servidor').slice(0, 200);
+      this.notify(`🖥️ O servidor recusou a ação (${why}). Nada foi alterado.`, true);
+      this._mpSysMsg(`🖥️ Transação recusada pelo servidor: ${why}. Seu inventário continua como estava.`);
+    }
+    if (tx && tx.onAck) { try { tx.onAck(ok, msg); } catch {} }
+    try { this._updateHUD(); } catch {}
+    this._mpRenderPanel();
+  }
+  /* ===== Pesca por ticket (só servidor sincronizado) ===== */
+  _v18CatchContext() {
+    const st = this.state;
+    const ap = st.activePotions || {};
+    const tier = (p) => {
+      if (!p) return 0;
+      const id = String(p.id || p.potionId || '');
+      const m = id.match(/_(\d)$/);
+      return m ? Number(m[1]) : (Number(p.tier) || 0);
+    };
+    return {
+      rodId: st.equippedRod || '', baitId: this.fishing.pendingBait || st.equippedBait || '',
+      enchantId: (st.rodEnchants && st.rodEnchants[st.equippedRod]) || '',
+      bobber: [Math.round(this.fishing.bobberX), Math.round(this.fishing.bobberY)],
+      vertigo: Boolean(this.inVertigo),
+      luckPotionTier: tier(ap.luck), xpPotionTier: tier(ap.xp),
+      hunt: Boolean(this.huntUntil && this.elapsed < this.huntUntil),
+      playerHp: Math.round(st.playerHp ?? 100),
+      companionId: (st.companions && st.companions.active) || ''
+    };
+  }
+  _v18StartServerCatch(stats) {
+    const f = this.fishing;
+    if (!this._v18Synced()) {
+      this.resetFishing();
+      this.notify('🖥️ Pesca bloqueada no modo servidor próprio sem perfil sincronizado: o peixe escapou sem recompensa local. Conecte e sincronize a conta para pescar valendo no servidor.', true);
+      this._updateHUD();
+      return;
+    }
+    const opId = this._v18OpId('ticket');
+    f.state = 'bitePending';
+    f._v18Stats = stats;
+    this._v18.catchTicket = { opId, ticketId: '', requestedAt: Date.now(), stats };
+    const sent = this._mpWsSend(Object.assign({ t: 'catch-ticket', opId }, this._v18CatchContext()));
+    if (!sent) this._v18CatchTicketTimeout('sem conexão');
+    clearTimeout(this._v18TicketTimer);
+    this._v18TicketTimer = setTimeout(() => {
+      if (this._v18.catchTicket && this._v18.catchTicket.opId === opId && !this._v18.catchTicket.ticketId) {
+        this._v18CatchTicketTimeout('tempo esgotado');
+      }
+    }, 8000);
+  }
+  _v18CatchTicketTimeout(why) {
+    if (this.fishing.state !== 'bitePending') return;
+    this._v18.catchTicket = null;
+    this.resetFishing();
+    this.notify(`🎣 O servidor não respondeu ao ticket de pesca (${why}): o peixe escapou e nada foi concedido localmente.`, true);
+    this._updateHUD();
+  }
+  _v18OnCatchTicket(msg) {
+    const v = this._v18;
+    const f = this.fishing;
+    if (!v.catchTicket || f.state !== 'bitePending') return;
+    if (msg.ok === false || msg.error) { this._v18CatchTicketTimeout(String(msg.message || msg.reason || msg.error || 'recusado')); return; }
+    const ticketId = String(msg.ticketId || msg.id || '');
+    if (!ticketId) { this._v18CatchTicketTimeout('ticket inválido'); return; }
+    clearTimeout(this._v18TicketTimer);
+    const stats = v.catchTicket.stats || this.getEffectiveStats();
+    const rarity = String(msg.rarity || 'Comum');
+    const shape = String(msg.shape || 'dart');
+    // Peixe-placeholder só para comportamento/exclamação do minigame;
+    // espécie, peso e valor reais vêm no catch-result do servidor.
+    let fish = null;
+    const fishId = msg.fishId || msg.speciesId;
+    if (fishId) fish = FISH_DATABASE.find(x => x.id === fishId) || null;
+    if (!fish) {
+      fish = FISH_DATABASE.find(x => x.rarity === rarity && x.shape === shape)
+        || FISH_DATABASE.find(x => x.rarity === rarity) || FISH_DATABASE[0];
+    }
+    v.catchTicket = { opId: v.catchTicket.opId, ticketId, rarity, shape,
+      lineBreak: msg.lineBreak === true, expiresAt: Number(msg.expiresAt) || 0, stats };
+    if (msg.lineBreak === true) {
+      this.audio.playSnap();
+      this._v18SendCatchClaim('escaped', false, 'line-break');
+      this.resetFishing();
+      this.notify('💥 A linha arrebentou! O servidor sorteou um peixe pesado demais para esta vara.', true);
+      this._updateHUD();
+      return;
+    }
+    f.state = 'reeling';
+    f.targetFish = fish;
+    f.targetMutation = MUTATIONS[0];
+    f.targetWeight = fish.minKg || 1;
+    f.barWidth = stats.control;
+    f.barPos = 0.5; f.barVel = 0; f.fishPos = 0.5; f.fishVel = 0;
+    f.fishTarget = 0.5; f.fishTimer = 0.45; f.progress = 0;
+    f.stunTimer = 0; f._serpPhase = 'espreita'; f._serpT = 0;
+    f._serpNext = 0.9 + Math.random() * 0.7; f._serpDir = Math.random() < 0.5 ? -1 : 1;
+    f._boltCd = 0; f._lastFishDir = 0; f.freezeTimer = 0; f.slashGrace = 1.2;
+    f.perfectEligible = true; f.flashMult = 1;
+    if (stats.ench && stats.ench.special === 'flashline') f.flashMult = Math.random() < 0.25 ? 2 : 1.15;
+    this._el('mg-fish-hint').textContent = '';
+    document.body.classList.add('fishing-focus');
+    this._setFishingProgress(0);
+    document.getElementById('fishing-minigame').classList.remove('hidden');
+    // exclamação/som pela raridade que o servidor sorteou
+    this.audio.playBiteAlert(rarity);
+    this.biteAlert = { start: this.elapsed, rarity };
+    this._fishFx.biteT = 0;
+    this._spawnFishingSplash(f.bobberX, f.bobberY, 1.15);
+    this.audio.playBobberSplash(true);
+    f.state = 'bite';
+    f.biteWindow = 1.0;
+    this.reelingInput = false;
+    this._updateHUD();
+  }
+  _v18SendCatchClaim(outcome, perfect, reason) {
+    const v = this._v18;
+    if (!v.catchTicket || !v.catchTicket.ticketId || v.catchTicket.claimed) return false;
+    v.catchTicket.claimed = true;
+    const msg = { t: 'catch-claim', ticketId: v.catchTicket.ticketId,
+      opId: this._v18OpId('claim'), perfect: Boolean(perfect), outcome };
+    if (reason) msg.reason = reason;
+    v.catchClaimPending = msg;
+    const sent = this._mpWsSend(msg);
+    if (!sent) this.notify('🎣 Resultado da pesca pendente: será enviado ao reconectar (opId idempotente).', true);
+    return true;
+  }
+  _v18CompleteServerCatch() {
+    const f = this.fishing;
+    const perfect = Boolean(f.perfectEligible);
+    this._v18SendCatchClaim('caught', perfect);
+    this._spawnFishingSplash(f.bobberX, f.bobberY, 1.2);
+    this._armReelFx();
+    this.resetFishing();
+    document.body.classList.remove('fishing-focus');
+    this.notify('🎣 Captura enviada ao servidor para confirmação…', false);
+    this._updateHUD();
+  }
+  _v18OnCatchResult(msg) {
+    const v = this._v18;
+    v.catchClaimPending = null;
+    v.catchTicket = null;
+    const ok = msg.ok !== false && !msg.error && msg.outcome === 'caught' && !!msg.fish;
+    if (msg.profile) this._v18AdoptProfile(msg.profile, msg.rev);
+    if (!ok) {
+      if (msg.outcome === 'escaped' || msg.escaped) this.notify('🐟 O peixe escapou. Nenhuma recompensa foi concedida.', true);
+      else if (msg.outcome === 'line-break') this.notify('💥 A linha arrebentou! O servidor sorteou um peixe pesado demais para esta vara.', true);
+      else this.notify(`🎣 O servidor não confirmou a captura (${String(msg.message || msg.reason || msg.error || 'recusada').slice(0, 160)}). Nada foi concedido localmente.`, true);
+      this._updateHUD();
+      return;
+    }
+    const d = (msg.fish && typeof msg.fish === 'object') ? msg.fish : {};
+    const fishDef = FISH_DATABASE.find(x => x.id === (d.fishId || d.id)) || null;
+    const fish = fishDef || { id: d.fishId || 'desconhecido', name: d.name || 'Peixe',
+      rarity: d.rarity || 'Comum', shape: d.shape || 'dart', color: d.color || '#38bdf8',
+      region: d.region || 'ocean', baseValue: d.value || 0, minKg: d.weight || 1, maxKg: d.weight || 1 };
+    const weight = Number(d.weight) || 0;
+    const value = Math.floor(Number(d.value) || 0);
+    const xp = Number(msg.xpGain ?? d.xpGain ?? 0) || 0;
+    const mut = MUTATIONS.find(m => m.id === d.mutation) || MUTATIONS[0];
+    if (!msg.profile) {
+      // Servidor confirmou mas não mandou perfil: aplica só o peixe confirmado.
+      this.state.fishBag.push({ uid: d.uid || `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        fishId: fish.id, name: fish.name, rarity: fish.rarity, mutation: mut.id,
+        mutationName: mut.name, mutationColor: mut.color, weight, value,
+        color: fish.color, shape: fish.shape, region: fish.region });
+      const prev = this.state.bestiary[fish.id] || { count: 0, maxKg: 0, mutations: [] };
+      prev.count += 1; prev.maxKg = Math.max(prev.maxKg, weight);
+      if (!prev.mutations.includes(mut.id)) prev.mutations.push(mut.id);
+      this.state.bestiary[fish.id] = prev;
+      if (xp > 0) this.addXP(xp);
+      this._consumePendingBait();
+    }
+    this.audio.playCatch(fish.rarity);
+    this._v18ShowCatchBanner(fish, mut, weight);
+    this._v18CatchCeremony(fish, mut, weight, value, xp, msg.isNew === true, msg.isRecord === true);
+    // Sem broadcast legado: o servidor já contou a meta e avisou a sala.
+    if ((msg.copies || 1) > 1) this.notify(`✨ Cópia dupla! +${msg.copies} peixes na bolsa.`, true);
+    const extras = msg.extras || {};
+    const matNames = Object.entries(extras.materials || {})
+      .map(([id, q]) => `+${q} ${(MATERIALS_DATA[id] || {}).name || id}`);
+    if (matNames.length) this.notify(`🎁 Extras da captura: ${matNames.join(', ')}.`, false);
+    if (extras.map) this.notify('🗺️ Um MAPA DO TESOURO veio preso no anzol! Veja em Inventário → Mapas.', true);
+    this._updateHUD();
+    this.requestSave('fish_caught_server', false);
+  }
+  _v18ShowCatchBanner(fish, mut, weight) {
+    const banner = document.getElementById('catch-banner');
+    const message = document.getElementById('catch-message');
+    if (!banner || !message) return;
+    const art = document.createElement('span');
+    art.className = 'catch-fish-art oo-fish-anim-wrap';
+    art.innerHTML = this._fishArtSvg(fish, false, mut && mut.id !== 'none' ? mut.id : null);
+    banner.querySelector('.catch-fish-art')?.remove();
+    banner.prepend(art);
+    const parts = [document.createTextNode('Você capturou um ')];
+    if (mut && mut.id !== 'none') {
+      const mn = document.createElement('span');
+      mn.className = 'catch-fish-name'; mn.textContent = `[${mut.name}] `; mn.style.color = mut.color;
+      parts.push(mn);
+    }
+    const fn = document.createElement('span');
+    fn.className = 'catch-fish-name'; fn.textContent = fish.name;
+    fn.style.color = (RARITIES[fish.rarity] || {}).color || '#fff';
+    if (fish.rarity === 'Exotico') fn.classList.add('rainbow-text');
+    parts.push(fn, document.createTextNode(` que pesa ${weight} kg.`));
+    message.replaceChildren(...parts);
+    clearTimeout(this._cbTimeout); clearTimeout(this._cbHideTimeout);
+    banner.classList.remove('hidden');
+    requestAnimationFrame(() => banner.classList.add('show'));
+    this._cbTimeout = setTimeout(() => {
+      banner.classList.remove('show');
+      this._cbHideTimeout = setTimeout(() => banner.classList.add('hidden'), 460);
+    }, 3600);
+  }
+  /* Cerimônia de captura rara: não bloqueia movimento nem input. */
+  _v18CatchCeremony(fish, mut, weight, value, xp, isNew, isRecord) {
+    const rare = ['Lendario','Mitico','Exotico','Secreto','Reliquia'].includes(fish.rarity);
+    if (!rare) return;
+    let el = document.getElementById('oo-ceremony');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'oo-ceremony';
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    const rar = RARITIES[fish.rarity] || {};
+    el.className = `oo-ceremony oo-ceremony-${fish.rarity.toLowerCase()}`;
+    const nameCls = fish.rarity === 'Exotico' ? 'rainbow-text' : '';
+    el.innerHTML = `<div class="oo-ceremony-art oo-fish-anim-wrap">${this._fishArtSvg(fish, false, mut && mut.id !== 'none' ? mut.id : null)}</div>`
+      + `<div class="oo-ceremony-rarity" style="color:${escapeHtml(rar.color || '#fff')}">${escapeHtml(rar.label || fish.rarity)}</div>`
+      + `<div class="oo-ceremony-name ${nameCls}">${mut && mut.id !== 'none' ? `[${escapeHtml(mut.name)}] ` : ''}${escapeHtml(fish.name)}</div>`
+      + `<div class="oo-ceremony-meta">${weight} kg • 🪙 ${Math.floor(value || 0).toLocaleString('pt-BR')} • +${xp || 0} XP`
+      + `${isNew ? ' • ✨ Espécie nova!' : ''}${isRecord ? ' • 🏆 Novo recorde!' : ''}</div>`;
+    el.classList.remove('oo-ceremony-hide');
+    void el.offsetWidth;
+    el.classList.add('oo-ceremony-show');
+    clearTimeout(this._ceremonyTimer);
+    this._ceremonyTimer = setTimeout(() => {
+      el.classList.remove('oo-ceremony-show');
+      el.classList.add('oo-ceremony-hide');
+    }, 4200);
+  }
+  /* ===== Conta: UI no painel online (aba Jogadores) ===== */
+  _v18RenderAccount(box) {
+    const v = this._v18;
+    const serverMode = this._v18ServerMode();
+    box.appendChild(this._mpEl('div', 'oo-mp-sec', '👤 Conta do servidor (v18)'));
+    if (!serverMode) {
+      box.appendChild(this._mpEl('div', 'oo-mp-note',
+        'Modo público (broker): sem conta e sem autoridade — seu progresso é só local, como sempre. Conta, perfil autoritativo, atividades e guildas só existem no servidor próprio (cole o endereço wss:// em Configurações).'));
+      return;
+    }
+    const stored = this._v18StoredAccount();
+    const acc = v.account;
+    const status = this._v18Synced()
+      ? `🟢 Perfil sincronizado${acc && acc.rev ? ` (rev ${acc.rev})` : ''} — economia e pesca valem no servidor. Save local preservado.`
+      : this._mp.status === 'on'
+        ? (acc && acc.exists ? '🟡 Conta existe, perfil ainda não sincronizado/importado.' : '🟡 Conectado, sem conta sincronizada neste servidor.')
+        : '🔴 Offline do servidor: movimento/chat local seguem, economia e pesca autoritativa bloqueadas até reconectar.';
+    box.appendChild(this._mpEl('div', 'oo-mp-note', status));
+    if (stored) box.appendChild(this._mpEl('div', 'oo-mp-sub', `Conta guardada neste aparelho: ${stored.accountId} (segredo nunca é exibido).`));
+    if (v.secretOnce) {
+      const s = v.secretOnce;
+      const warn = this._mpEl('div', 'oo-mp-note oo-secret-once',
+        `🔐 MOSTRADO UMA VEZ — copie agora e guarde fora do jogo!\nConta: ${s.accountId || '(ver acima)'}\nSegredo: ${s.secret || '(não enviado)'}\nCódigo de recuperação: ${s.recoveryCode || '(não enviado)'}\nQuem tiver esses códigos entra na sua conta. Não compartilhe.`);
+      warn.style.whiteSpace = 'pre-line';
+      box.appendChild(warn);
+      const row = this._mpEl('div', 'oo-mp-row');
+      row.appendChild(this._mpBtn('📋 Copiar segredo + recuperação', 'v18-copy-secret'));
+      row.appendChild(this._mpBtn('Já guardei, esconder', 'v18-hide-secret', '', 'oo-ghost'));
+      box.appendChild(row);
+    }
+    const btns = this._mpEl('div', 'oo-mp-row');
+    if (!stored) btns.appendChild(this._mpBtn('📝 Registrar conta', 'v18-register', '', '', this._mp.status !== 'on'));
+    if (stored && !this._v18Synced()) btns.appendChild(this._mpBtn('🔑 Entrar com conta guardada', 'v18-login-stored'));
+    if (stored) {
+      btns.appendChild(this._mpBtn('🔄 Rotacionar segredo', 'v18-rotate', '', 'oo-ghost', this._mp.status !== 'on'));
+      btns.appendChild(this._mpBtn('🚫 Revogar sessões', 'v18-revoke', '', 'oo-danger', this._mp.status !== 'on'));
+    }
+    box.appendChild(btns);
+    // recuperação
+    const recRow = this._mpEl('div', 'oo-mp-row');
+    const recId = this._mpEl('input', 'oo-mp-input'); recId.id = 'oo-v18-rec-id';
+    recId.placeholder = 'ID da conta'; recId.maxLength = 64;
+    const recCode = this._mpEl('input', 'oo-mp-input'); recCode.id = 'oo-v18-rec-code';
+    recCode.placeholder = 'código de recuperação'; recCode.maxLength = 128;
+    recRow.appendChild(recId); recRow.appendChild(recCode);
+    recRow.appendChild(this._mpBtn('Recuperar', 'v18-recover', '', 'oo-ghost', this._mp.status !== 'on'));
+    box.appendChild(recRow);
+    // importação / pendências
+    if (acc && acc.exists && !acc.profile && !v.synced) {
+      const row = this._mpEl('div', 'oo-mp-row');
+      row.appendChild(this._mpBtn(v.importArmed ? '⚠️ Confirmar importação deste slot' : '⬆️ Importar este slot (uma vez, com backup)',
+        'v18-import', '', v.importArmed ? 'oo-danger' : ''));
+      box.appendChild(row);
+      box.appendChild(this._mpEl('div', 'oo-mp-sub',
+        'A conta ainda não tem perfil. Importar envia moedas, inventário e progresso deste slot para o servidor (backup forçado antes). Depois, o perfil do servidor vale neste modo; seu save local continua existindo e volta ao desconectar.'));
+    }
+    const claims = (acc && Array.isArray(acc.pendingClaims)) ? acc.pendingClaims : [];
+    if (claims.length) {
+      box.appendChild(this._mpEl('div', 'oo-mp-sec', `🎁 Recompensas pendentes (${claims.length})`));
+      claims.slice(0, 10).forEach((c) => {
+        box.appendChild(this._mpRow(this._v18ClaimLabel(c),
+          c.credited ? 'já creditada no perfil — confirme o recebimento' : 'aguardando importar o slot p/ creditar',
+          c.credited ? [ this._mpBtn('Confirmar', 'v18-claim-pending', String(c.claimId || '')) ] : []));
+      });
+    }
+    if (v.pending.size) {
+      box.appendChild(this._mpEl('div', 'oo-mp-sub',
+        `⏳ ${v.pending.size} transação(ões) aguardando confirmação do servidor (reenviadas ao reconectar).`));
+    }
+  }
+  /* ===== Atividades (Fase 2) ===== */
+  _v18ActSend(kind, extra) {
+    if (!this._v18ServerMode()) {
+      this._mpSysMsg('🏆 Atividades indisponíveis no modo público (broker): sem autoridade central, nada é simulado. Use o servidor próprio.');
+      return false;
+    }
+    if (this._mp.status !== 'on') {
+      this._mpSysMsg('🏆 Sem conexão com o servidor: atividade não enviada (nada simulado localmente).');
+      return false;
+    }
+    return this._mpWsSend(Object.assign({ t: 'act', kind, opId: this._v18OpId('act') }, extra || {}));
+  }
+  _v18GuildSend(kind, extra) {
+    if (!this._v18ServerMode()) {
+      this._mpSysMsg('🛡️ Guildas indisponíveis no modo público (broker): sem autoridade central, nada é simulado. Use o servidor próprio.');
+      return false;
+    }
+    if (this._mp.status !== 'on') {
+      this._mpSysMsg('🛡️ Sem conexão com o servidor: ação de guilda não enviada.');
+      return false;
+    }
+    return this._mpWsSend(Object.assign({ t: 'guild', kind, opId: this._v18OpId('guild') }, extra || {}));
+  }
+  _v18RenderActivities() {
+    const box = document.getElementById('oo-mp-activities');
+    if (!box) return;
+    box.textContent = '';
+    if (!this._v18ServerMode()) {
+      box.appendChild(this._mpEl('div', 'oo-mp-note',
+        '🏆 ATIVIDADES INDISPONÍVEIS no modo público (broker): chefe cooperativo, expedição em grupo, torneio, missões de colaboração e evento mundial precisam da autoridade do servidor próprio. Nada aqui é simulado localmente.'));
+      return;
+    }
+    if (this._mp.status !== 'on') {
+      box.appendChild(this._mpEl('div', 'oo-mp-note',
+        '🔴 Sem conexão com o servidor próprio: atividades aguardam o servidor (estado honesto, sem simulação). Movimento e chat local continuam.'));
+    }
+    const act = this._v18.act || {};
+    const sec = (t) => box.appendChild(this._mpEl('div', 'oo-mp-sec', t));
+    const row = (name, sub, btns) => box.appendChild(this._mpRow(name, sub, btns || []));
+    const fmtTime = (ts) => ts ? new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+    // Chefe cooperativo (servidor: boss{bossId,status,hp,maxHp,x,y,participants[]})
+    const boss = act.boss || null;
+    sec('🐉 Chefe cooperativo');
+    if (boss) {
+      const def = BOSSES_DATA.find(b => b.id === boss.bossId);
+      const n = Array.isArray(boss.participants) ? boss.participants.length : 0;
+      row(def ? def.name : boss.bossId,
+        `${boss.status === 'fight' ? '⚔️ lutando' : boss.status === 'lobby' ? 'lobby aberto' : boss.status} • HP ${Math.max(0, Math.round(boss.hp || 0))}/${Math.round(boss.maxHp || 0)} • ${n} participante(s)${boss.endsAt && boss.status === 'fight' ? ` • até ${fmtTime(boss.endsAt)}` : ''}`,
+        [ this._mpBtn('▶️ Iniciar (mín. 2)', 'v18-act-boss-start'),
+          this._mpBtn('🎯 Atirar arpão', 'v18-act-boss-shoot', '', 'oo-ghost'),
+          this._mpBtn('Sair', 'v18-act-boss-leave', '', 'oo-ghost') ]);
+      (boss.participants || []).slice(0, 10).forEach(p => {
+        row(`• ${p.name || p.pid}`, `${Math.round(p.damage || 0)} de dano • ${p.shots || 0} tiro(s)${p.down ? ' • caiu' : ''}`, []);
+      });
+    } else {
+      row('Nenhum lobby aberto', 'Entre no lobby de um chefe na região dele (nível exigido) e chame um amigo: a luta precisa de 2+ jogadores.', []);
+    }
+    BOSSES_DATA.forEach(b => {
+      const reg = REGIONS.find(r => r.id === b.region);
+      row(`${b.name} (Nv.${b.minLevel}+)`, `${reg ? reg.name : b.region} • HP ${b.maxHp} • recompensa 🪙 ${b.rewardCoins.toLocaleString('pt-BR')}`,
+        [ this._mpBtn('Entrar no lobby', 'v18-act-boss-join', b.id) ]);
+    });
+    // Expedição em grupo (servidor: expeditions[{siteId,checkpoints,contributors}])
+    sec('🧭 Expedição em grupo');
+    const exps = Array.isArray(act.expeditions) ? act.expeditions : [];
+    exps.forEach(ex => {
+      const d = REBIRTH_DISCOVERIES.find(x => x.id === ex.siteId);
+      const done = (ex.checkpoints || []).filter(c => c.contributors > 0).length;
+      row(d ? d.name : ex.siteId, `checkpoints ${done}/4 • ${ex.contributors || 0} contribuidor(es) • expira ${fmtTime(ex.expiresAt)}`, []);
+    });
+    // local mais perto do jogador p/ participar/checkpoints
+    const px = this.boat && this.boat.inBoat ? this.boat.x : this.player.x;
+    const py = this.boat && this.boat.inBoat ? this.boat.y : this.player.y;
+    let near = null, nearD = Infinity;
+    for (const d of REBIRTH_DISCOVERIES) {
+      const reg = REGIONS.find(r => r.id === d.region);
+      if (!reg) continue;
+      const pos = this._discoveryPos ? this._discoveryPos(d) : null;
+      const sx = pos ? pos.x : reg.x, sy = pos ? pos.y : reg.y;
+      const dist = Math.hypot(px - sx, py - sy);
+      if (dist < nearD) { nearD = dist; near = d; }
+    }
+    if (near) {
+      row(`Mais perto: ${near.name}`, 'Os 4 checkpoints ficam ao redor do local; 2+ jogadores precisam contribuir. O servidor confere sua posição em cada checkpoint.',
+        [ this._mpBtn('Participar', 'v18-act-exp-join', near.id),
+          this._mpBtn('Checkpoint 1', 'v18-act-exp-check', `${near.id}:0`, 'oo-ghost'),
+          this._mpBtn('Checkpoint 2', 'v18-act-exp-check', `${near.id}:1`, 'oo-ghost'),
+          this._mpBtn('Checkpoint 3', 'v18-act-exp-check', `${near.id}:2`, 'oo-ghost'),
+          this._mpBtn('Checkpoint 4', 'v18-act-exp-check', `${near.id}:3`, 'oo-ghost') ]);
+    }
+    // Torneio (automático: pontos por captura validada) + temporada
+    const tour = act.tournament || {};
+    sec('🏆 Torneio de pesca (10 min)');
+    row('Pontos automáticos por captura validada',
+      `raridade maior = mais pontos${tour.endsAt ? ` • janela termina ${fmtTime(tour.endsAt)}` : ''} • pódio é creditado ao virar a janela`, []);
+    (Array.isArray(tour.ranking) ? tour.ranking : []).slice(0, 10).forEach((r, i) => {
+      row(`${i + 1}. ${r.name || 'Pescador'}`, `${r.points ?? 0} ponto(s) • ${r.catches ?? 0} captura(s) • maior ${r.bestKg ?? 0} kg`, []);
+    });
+    if (!(tour.ranking || []).length) box.appendChild(this._mpEl('div', 'oo-mp-sub', 'Ninguém pontuou nesta janela ainda — pesque valendo no servidor!'));
+    const season = act.season || {};
+    if ((season.ranking || []).length) {
+      sec(`📊 Ranking da temporada ${season.id || ''}`);
+      season.ranking.slice(0, 10).forEach((r, i) => {
+        row(`${i + 1}. ${r.name || 'Pescador'}`, `${r.points ?? 0} ponto(s) • ${r.wins ?? 0} vitória(s)`, []);
+      });
+    }
+    // Missões colaborativas (progresso só de ações validadas)
+    sec('🤝 Missões colaborativas (6h)');
+    const missions = (act.missions && Array.isArray(act.missions.items)) ? act.missions.items : [];
+    const missionNames = { catch_any: 'Pescar juntos', catch_rarity: 'Capturas raras juntos',
+      catch_mutation: 'Mutações juntos', event_catches: 'Pescar em evento/Aurora',
+      boss_kills: 'Derrotar chefe cooperativo', group_expeditions: 'Expedições em grupo' };
+    if (!missions.length) box.appendChild(this._mpEl('div', 'oo-mp-sub', 'Aguardando missões do servidor…'));
+    missions.forEach(m => {
+      row(`${missionNames[m.type] || m.type}${m.rarity ? ` (${m.rarity}+)` : ''}`,
+        `${m.prog ?? 0}/${m.target ?? '?'} • ${m.contributors ?? 0} contribuidor(es) • recompensa 🪙 ${(m.rewardCoins || 0).toLocaleString('pt-BR')}${m.done ? ' • ✅ completa' : ''}`, []);
+    });
+    // Medidor de evento mundial
+    const meter = act.eventMeter || {};
+    sec('🌊 Medidor de evento mundial');
+    const tiers = Array.isArray(meter.tiers) ? meter.tiers : [10, 25, 50, 100];
+    const nextTier = tiers.find(t => !(meter.tiersDone || []).includes(t)) || tiers[tiers.length - 1];
+    const pct = Math.max(0, Math.min(100, nextTier ? ((meter.points || 0) / nextTier) * 100 : 0));
+    row('Capturas em evento oceânico/Aurora somam pontos',
+      `${meter.points ?? 0} ponto(s) • próximo tier ${nextTier} • tiers feitos: ${(meter.tiersDone || []).join(', ') || 'nenhum'}`, []);
+    const meterEl = this._mpEl('div', 'oo-act-meter');
+    const fill = this._mpEl('div', 'oo-act-meter-fill');
+    fill.style.width = `${pct}%`;
+    meterEl.appendChild(fill);
+    box.appendChild(meterEl);
+    // Resgates pendentes da conta
+    const claims = (this._v18.account && Array.isArray(this._v18.account.pendingClaims))
+      ? this._v18.account.pendingClaims : [];
+    if (claims.length) {
+      sec('🎁 Recompensas pendentes');
+      claims.slice(0, 10).forEach(c => {
+        row(this._v18ClaimLabel(c), c.credited ? 'já creditada no perfil — toque p/ confirmar' : 'aguardando perfil importado',
+          c.credited ? [ this._mpBtn('Confirmar', 'v18-claim-pending', String(c.claimId || '')) ] : []);
+      });
+    }
+  }
+  _v18ClaimLabel(c) {
+    if (!c || typeof c !== 'object') return 'Recompensa';
+    const names = { 'boss-coop': 'Chefe cooperativo', 'group-expedition': 'Expedição em grupo',
+      tournament: 'Torneio', mission: 'Missão colaborativa', 'event-meter': 'Evento mundial' };
+    const r = c.reward || {};
+    const bits = [];
+    if (r.coins) bits.push(`🪙 ${Number(r.coins).toLocaleString('pt-BR')}`);
+    if (r.xp) bits.push(`${r.xp} XP`);
+    if (r.relics) bits.push(`${r.relics} Relíquia(s)`);
+    return `${names[c.source] || c.source || 'Recompensa'}${bits.length ? ' — ' + bits.join(' • ') : ''}`;
+  }
+  _v18RenderActHud() {
+    let el = document.getElementById('oo-act-hud');
+    const act = this._v18 && this._v18.act;
+    const boss = act && act.boss;
+    const show = Boolean(boss && boss.status === 'fight');
+    if (!show) { if (el) el.classList.add('hidden'); return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'oo-act-hud';
+      document.body.appendChild(el);
+    }
+    const def = BOSSES_DATA.find(b => b.id === boss.bossId);
+    const n = Array.isArray(boss.participants) ? boss.participants.length : 0;
+    const pct = boss.maxHp ? Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100)) : 0;
+    const key = `${boss.bossId}|${boss.status}|${Math.round(pct)}|${n}|${boss.x}|${boss.y}`;
+    if (this._v18.actHudKey === key && !el.classList.contains('hidden')) return;
+    this._v18.actHudKey = key;
+    el.classList.remove('hidden');
+    el.innerHTML = `<div class="oo-act-hud-title">🐉 ${escapeHtml(def ? def.name : boss.bossId)} • HP ${Math.round(boss.hp || 0)}/${Math.round(boss.maxHp || 0)} • ${n} jogador(es)</div>`
+      + `<div class="oo-act-meter"><div class="oo-act-meter-fill" style="width:${pct}%"></div></div>`
+      + `<div class="oo-act-hud-btns"><button type="button" data-act-hud="shoot">🎯 Atirar arpão</button></div>`;
+    el.querySelectorAll('[data-act-hud]').forEach(b => {
+      b.onclick = () => this._v18BossShoot();
+    });
+  }
+  _v18BossShoot() {
+    const boss = this._v18.act && this._v18.act.boss;
+    if (!boss) { this._mpSysMsg('🐉 Nenhuma luta de chefe ativa.'); return; }
+    this._v18ActSend('boss-shoot', { shotId: this._v18OpId('shot'), x: boss.x, y: boss.y });
+  }
+  _v18GuildTag() {
+    const g = this._v18 && this._v18.guild;
+    return (g && g.mine && g.mine.tag) ? String(g.mine.tag).slice(0, 6) : '';
+  }
+  _v18RenderGuild(box) {
+    const g = this._v18.guild || {};
+    box.appendChild(this._mpEl('div', 'oo-mp-sec', '🛡️ Guilda'));
+    if (!this._v18ServerMode()) {
+      box.appendChild(this._mpEl('div', 'oo-mp-note',
+        'Guildas indisponíveis no modo público (broker): sem autoridade central, nada é simulado. Use o servidor próprio.'));
+      return;
+    }
+    if (this._mp.status !== 'on') {
+      box.appendChild(this._mpEl('div', 'oo-mp-note', '🔴 Sem conexão com o servidor: guilda aguardando o servidor.'));
+    }
+    const invites = Array.isArray(g.invites) ? g.invites : [];
+    invites.slice(0, 8).forEach((inv) => {
+      box.appendChild(this._mpRow(`Convite: [${inv.tag || '?'}] ${inv.name || 'Guilda'}`,
+        inv.by ? `de ${inv.by}` : '',
+        [ this._mpBtn('Aceitar', 'v18-guild-accept', String(inv.guildId || '')),
+          this._mpBtn('Recusar', 'v18-guild-decline', String(inv.guildId || ''), 'oo-ghost') ]));
+    });
+    const mine = g.mine;
+    if (!mine) {
+      const row = this._mpEl('div', 'oo-mp-row');
+      const nameIn = this._mpEl('input', 'oo-mp-input'); nameIn.id = 'oo-v18-guild-name';
+      nameIn.placeholder = 'nome da guilda (3-24)'; nameIn.maxLength = 24;
+      const tagIn = this._mpEl('input', 'oo-mp-input'); tagIn.id = 'oo-v18-guild-tag';
+      tagIn.placeholder = 'TAG'; tagIn.maxLength = 5; tagIn.style.cssText = 'flex:none;width:74px;';
+      row.appendChild(nameIn); row.appendChild(tagIn);
+      row.appendChild(this._mpBtn('Criar guilda', 'v18-guild-create'));
+      box.appendChild(row);
+    } else {
+      box.appendChild(this._mpRow(`[${mine.tag || '?'}] ${mine.name || 'Minha guilda'}`,
+        `seu cargo: ${mine.myRole || 'membro'} • ${mine.memberCount ?? (mine.members || []).length}/${mine.maxMembers || 30} membro(s) • ${mine.seasonPoints || 0} ponto(s) na temporada`,
+        [ this._mpBtn('Sair', 'v18-guild-leave', '', 'oo-danger') ]));
+      const members = Array.isArray(mine.members) ? mine.members : [];
+      members.slice(0, 30).forEach((m) => {
+        const btns = [];
+        if (mine.myRole === 'leader' && m.accountId && m.role !== 'leader') {
+          if (m.role !== 'officer') btns.push(this._mpBtn('Promover', 'v18-guild-promote', String(m.accountId), 'oo-ghost'));
+          else btns.push(this._mpBtn('Rebaixar', 'v18-guild-demote', String(m.accountId), 'oo-ghost'));
+          btns.push(this._mpBtn('Expulsar', 'v18-guild-kick', String(m.accountId), 'oo-danger'));
+        }
+        box.appendChild(this._mpRow(`${m.name || 'Membro'} [${mine.tag || ''}]`,
+          `${m.role || 'membro'}${m.online ? ' • 🟢 online' : ' • ⚪ offline'} • ${m.points || 0} ponto(s)`, btns));
+      });
+      if (mine.myRole === 'leader' || mine.myRole === 'officer') {
+        const invRow = this._mpEl('div', 'oo-mp-row');
+        const invIn = this._mpEl('input', 'oo-mp-input'); invIn.id = 'oo-v18-guild-invite';
+        invIn.placeholder = 'código do jogador (pid) p/ convidar'; invIn.maxLength = 64;
+        invRow.appendChild(invIn);
+        invRow.appendChild(this._mpBtn('Convidar', 'v18-guild-invite'));
+        box.appendChild(invRow);
+      }
+      box.appendChild(this._mpEl('div', 'oo-mp-sec', '💬 Chat da guilda'));
+      const chatBox = this._mpEl('div', 'oo-guild-chat');
+      const msgs = this._v18.guildChat || [];
+      if (!msgs.length) chatBox.appendChild(this._mpEl('div', 'oo-mp-sub', 'Nenhuma mensagem ainda nesta sessão.'));
+      msgs.slice(-30).forEach((m) => {
+        chatBox.appendChild(this._mpEl('div', 'oo-mp-sub', `${m.name || 'Membro'}: ${String(m.text || '').slice(0, 160)}`));
+      });
+      box.appendChild(chatBox);
+      const chatRow = this._mpEl('div', 'oo-mp-row');
+      const chatIn = this._mpEl('input', 'oo-mp-input'); chatIn.id = 'oo-v18-guild-chat';
+      chatIn.placeholder = 'mensagem para a guilda…'; chatIn.maxLength = 160;
+      chatRow.appendChild(chatIn);
+      chatRow.appendChild(this._mpBtn('Enviar', 'v18-guild-chat'));
+      box.appendChild(chatRow);
+    }
+    const ranking = (this._v18.act && this._v18.act.guildRanking) || g.ranking || [];
+    if (ranking.length) {
+      box.appendChild(this._mpEl('div', 'oo-mp-sec', '🏆 Ranking de guildas (temporada)'));
+      ranking.slice(0, 10).forEach((r, i) => {
+        box.appendChild(this._mpRow(`${i + 1}. [${r.tag || '?'}] ${r.name || 'Guilda'}`,
+          `${r.points ?? r.score ?? 0} ponto(s) • ${r.members ?? '?'} membro(s)`, []));
+      });
+    }
+  }
+  _v18OnServerExtra(msg) {
+    const v = this._v18;
+    if (msg.t === 'auth-ok') { this._v18OnAuthOk(msg); return true; }
+    if (msg.t === 'econ-result' || msg.t === 'profile-import-result') {
+      this._v18OnEconResult(msg); return true;
+    }
+    if (msg.t === 'profile-sync-result') {
+      if (msg.profile) this._v18AdoptProfile(msg.profile, msg.rev);
+      if (Array.isArray(msg.pendingClaims) && v.account) v.account.pendingClaims = msg.pendingClaims;
+      this._mpRenderPanel(); return true;
+    }
+    if (msg.t === 'claim-ack-result') {
+      if (v.account && Array.isArray(v.account.pendingClaims)) {
+        v.account.pendingClaims = v.account.pendingClaims.filter(c => c.claimId !== msg.claimId);
+      }
+      this._mpRenderPanel(); return true;
+    }
+    if (msg.t === 'catch-ticket-result') { this._v18OnCatchTicket(msg); return true; }
+    if (msg.t === 'catch-result') { this._v18OnCatchResult(msg); return true; }
+    if (msg.t === 'act-state') {
+      if (msg.act) v.act = msg.act;
+      this._v18RenderActHud(); this._mpRenderPanel(); return true;
+    }
+    if (msg.t === 'act-result') {
+      if (msg.act) v.act = msg.act;
+      if (msg.ok === false || msg.error) {
+        const why = String(msg.message || msg.error || 'recusado').slice(0, 200);
+        this.notify(`🏆 Atividade recusada: ${why}`, true);
+        this._mpSysMsg(`🏆 Atividade recusada pelo servidor: ${why}`);
+      } else {
+        const r = msg.result || {};
+        if (msg.kind === 'boss-shoot') this.notify(`🎯 Arpão acertou: ${r.damage || 0} de dano${r.killed ? ' — CHEFE DERROTADO!' : ''}`, true);
+        else if (msg.kind === 'boss-join') this._mpSysMsg('🐉 Você entrou no lobby do chefe. Precisa de 2+ jogadores p/ iniciar.');
+        else if (msg.kind === 'boss-start') this.notify('🐉 A luta contra o chefe cooperativo começou!', true);
+        else if (msg.kind === 'exp-checkpoint') this.notify(`🧭 Checkpoint registrado (${r.checkpointsDone || 0}/4, ${r.contributors || 0} contribuidor(es))${r.completed ? ' — EXPEDIÇÃO COMPLETA!' : ''}`, true);
+        else if (msg.kind === 'exp-join') this._mpSysMsg('🧭 Você entrou na expedição em grupo deste local.');
+      }
+      this._v18RenderActHud(); this._mpRenderPanel(); return true;
+    }
+    if (msg.t === 'act-event') {
+      if (msg.kind === 'boss-attack') {
+        this.notify(`🐉 O chefe atacou: -${msg.damage || 0} HP${msg.down ? ' — você caiu nesta luta!' : ''}`, true);
+      }
+      return true;
+    }
+    if (msg.t === 'act-reward') {
+      if (msg.profile) this._v18AdoptProfile(msg.profile, msg.rev);
+      const claim = msg.claim || {};
+      const label = this._v18ClaimLabel(claim);
+      this.notify(`🎁 Recompensa de atividade: ${label}`, true);
+      this._mpSysMsg(`🎁 Recompensa confirmada e creditada pelo servidor: ${label}`);
+      if (claim.claimId) {
+        // já creditada: confirma o recebimento (claim-ack idempotente)
+        this._mpWsSend({ t: 'claim-ack', opId: this._v18OpId('ack'), claimId: claim.claimId });
+        if (v.account && Array.isArray(v.account.pendingClaims)) {
+          v.account.pendingClaims = v.account.pendingClaims.filter(c => c.claimId !== claim.claimId);
+        }
+      }
+      this._mpRenderPanel(); return true;
+    }
+    if (msg.t === 'guild-state') {
+      v.guild = this._v18NormalizeGuild(msg.guild || null, msg.invites);
+      this._mpRenderPanel(); this._mpSyncUi(true); return true;
+    }
+    if (msg.t === 'guild-result') {
+      if (msg.ok === false || msg.error) {
+        const why = String(msg.message || msg.error || 'recusado').slice(0, 200);
+        this.notify(`🛡️ Guilda: ${why}`, true);
+        this._mpSysMsg(`🛡️ Ação de guilda recusada: ${why}`);
+      } else if (msg.kind === 'create') this.notify('🛡️ Guilda criada!', true);
+      else if (msg.kind === 'invite') this._mpSysMsg('🛡️ Convite de guilda enviado.');
+      else if (msg.kind === 'accept') this.notify('🛡️ Você entrou na guilda!', true);
+      this._mpRenderPanel(); return true;
+    }
+    if (msg.t === 'guild-chat') {
+      v.guildChat.push({ name: this._mpSafeName(msg.name, 'Membro'), text: String(msg.text || '').slice(0, 160) });
+      if (v.guildChat.length > 60) v.guildChat.splice(0, v.guildChat.length - 60);
+      this._mpRenderPanel(); return true;
+    }
+    return false;
+  }
+  _v18Action(act, arg) {
+    const v = this._v18;
+    const val = (id) => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+    switch (act) {
+      case 'v18-register':
+        if (this._mp.status !== 'on') { this._mpSysMsg('👤 Conecte ao servidor próprio para registrar a conta.'); break; }
+        this._mpWsSend({ t: 'auth-register', opId: this._v18OpId('auth'), slotId: this.saver.activeSlot });
+        this._mpSysMsg('👤 Registrando conta no servidor…');
+        break;
+      case 'v18-login-stored':
+        this._mpSysMsg('🔑 Reconectando com a conta guardada neste aparelho…');
+        this._mpDisconnect(false);
+        if (this._mpCfg().enabled) { this._mp.retryAt = 0; this._mpConnect(); }
+        break;
+      case 'v18-recover': {
+        const accountId = val('oo-v18-rec-id'), recoveryCode = val('oo-v18-rec-code');
+        if (!accountId || !recoveryCode) { this._mpSysMsg('🔐 Informe o ID da conta e o código de recuperação.'); break; }
+        this._mpWsSend({ t: 'auth-recover', opId: this._v18OpId('auth'), accountId, recoveryCode });
+        this._mpSysMsg('🔐 Pedindo recuperação da conta ao servidor…');
+        break;
+      }
+      case 'v18-rotate':
+        this._mpWsSend({ t: 'auth-revoke', opId: this._v18OpId('auth'), rotate: true });
+        this._mpSysMsg('🔄 Rotacionando o segredo da conta… o novo aparece uma vez.');
+        break;
+      case 'v18-revoke':
+        this._mpWsSend({ t: 'auth-revoke', opId: this._v18OpId('auth'), rotate: false });
+        this._mpSysMsg('🚫 Revogando outras sessões da conta…');
+        break;
+      case 'v18-copy-secret': {
+        const s = v.secretOnce;
+        if (s) {
+          const text = `Ocean Odyssey — conta ${s.accountId}\nSegredo: ${s.secret}\nRecuperação: ${s.recoveryCode}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(
+              () => this.notify('📋 Copiado! Guarde fora do jogo, em lugar seguro.', true),
+              () => this.notify('⚠️ Não consegui copiar automaticamente — copie manualmente do painel.', true));
+          } else this.notify('⚠️ Cópia automática indisponível neste navegador — copie manualmente do painel.', true);
+        }
+        break;
+      }
+      case 'v18-hide-secret': v.secretOnce = null; break;
+      case 'v18-import': this._v18ImportSlot(); break;
+      case 'v18-claim-pending':
+        this._mpWsSend({ t: 'claim-ack', opId: this._v18OpId('ack'), claimId: arg });
+        break;
+      case 'v18-act-boss-join': this._v18ActSend('boss-join', { bossId: arg }); break;
+      case 'v18-act-boss-start': this._v18ActSend('boss-start'); break;
+      case 'v18-act-boss-shoot': this._v18BossShoot(); break;
+      case 'v18-act-boss-leave': this._v18ActSend('boss-leave'); break;
+      case 'v18-act-exp-join': this._v18ActSend('exp-join', { siteId: arg }); break;
+      case 'v18-act-exp-check': {
+        const [siteId, cp] = String(arg).split(':');
+        this._v18ActSend('exp-checkpoint', { siteId, checkpoint: Number(cp) || 0 });
+        break;
+      }
+      case 'v18-guild-create': {
+        const name = val('oo-v18-guild-name'), tag = val('oo-v18-guild-tag').toUpperCase();
+        if (!name || !tag) { this._mpSysMsg('🛡️ Informe nome e TAG da guilda.'); break; }
+        this._v18GuildSend('create', { name, tag });
+        break;
+      }
+      case 'v18-guild-invite': {
+        const pid = val('oo-v18-guild-invite');
+        if (!pid) { this._mpSysMsg('🛡️ Informe o código do jogador para convidar.'); break; }
+        this._v18GuildSend('invite', pid.startsWith('acc_') ? { toAccountId: pid } : { toPid: pid });
+        break;
+      }
+      case 'v18-guild-accept': this._v18GuildSend('accept', { guildId: arg }); break;
+      case 'v18-guild-decline': this._v18GuildSend('decline', { guildId: arg }); break;
+      case 'v18-guild-leave': this._v18GuildSend('leave'); break;
+      case 'v18-guild-promote': this._v18GuildSend('promote', { accountId: arg }); break;
+      case 'v18-guild-demote': this._v18GuildSend('demote', { accountId: arg }); break;
+      case 'v18-guild-kick': this._v18GuildSend('kick', { accountId: arg }); break;
+      case 'v18-guild-chat': {
+        const text = val('oo-v18-guild-chat');
+        if (!text) break;
+        if (ooTextBlocked(text)) { this._mpFilterFeedback(); break; }
+        this._v18GuildSend('chat', { text });
+        break;
+      }
+      default: return false;
+    }
+    this._mpRenderPanel(); this._mpSyncUi(true);
+    return true;
+  }
+  /* ===== Fase 3/4: apresentação, NPCs, regiões, segredos, progressão ===== */
+  _v18Hash(str) {
+    let h = 2166136261;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+    return h;
+  }
+  _v18NpcPortraitSvg(n) {
+    const h = this._v18Hash(n.id || n.name);
+    const skins = ['#f2c79b', '#d99a63', '#a96b3f', '#7a4a2b', '#f7d7b5'];
+    const hairs = ['#3b2314', '#151515', '#b45309', '#e5e7eb', '#7c2d12', '#334155'];
+    const skin = skins[h % skins.length];
+    const hair = hairs[(h >> 3) % hairs.length];
+    const style = (h >> 5) % 4;
+    const expr = this._dialogue && this._dialogue.npc === n ? 'talk' : ((h >> 7) % 3 === 0 ? 'smile' : 'calm');
+    const mouth = expr === 'smile' ? 'M38 62 Q50 72 62 62' : expr === 'talk' ? 'M42 64 Q50 70 58 64' : 'M42 65 L58 65';
+    const hairPath = style === 0 ? 'M24 42 Q26 14 50 14 Q74 14 76 42 Q64 28 50 28 Q36 28 24 42Z'
+      : style === 1 ? 'M22 70 Q18 16 50 14 Q82 16 78 70 L68 70 Q72 34 50 30 Q28 34 32 70Z'
+      : style === 2 ? 'M28 36 Q50 8 72 36 L64 30 Q50 20 36 30Z'
+      : 'M24 40 Q50 18 76 40 L76 30 Q50 12 24 30Z';
+    const job = { shop: '🛒', crafting: '⚒️', dock: '⚓', quests: '📜', aurora: '🌌',
+      vertigo_shop: '🔮', vertigo_writer: '📖', contracts: '🧾', merchant_brother: '🧺',
+      aquarium: '🐠', museum: '🏛️', expeditions: '🧭', diving: '🤿', cold_suit: '🧥' }[n.role] || n.icon || '💬';
+    return `<svg viewBox="0 0 100 100" role="img" aria-label="${escapeHtml(n.name || 'NPC')}">`
+      + `<circle cx="50" cy="50" r="48" fill="${escapeHtml(n.color || '#0ea5e9')}" opacity="0.25"/>`
+      + `<path d="M18 100 Q24 76 50 76 Q76 76 82 100Z" fill="${escapeHtml(n.color || '#0284c7')}"/>`
+      + `<circle cx="50" cy="48" r="27" fill="${skin}"/>`
+      + `<path d="${hairPath}" fill="${hair}"/>`
+      + `<circle cx="40" cy="50" r="3" fill="#1f2937"/><circle cx="60" cy="50" r="3" fill="#1f2937"/>`
+      + `<path d="${mouth}" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>`
+      + `<text x="78" y="88" font-size="20" text-anchor="middle">${job}</text></svg>`;
+  }
+  _v18NpcLoreLine(n) {
+    const rb = this._v18EnsureAdditive();
+    const mem = rb.npcMemory[n.id] || { talks: 0 };
+    const region = REGIONS.find(r => r.id === n.region);
+    const lore = [
+      `Dizem que ${region ? region.name : 'estas águas'} guarda um segredo que só brilha de perto. Nunca vi no mapa — e olha que eu procuro.`,
+      'Os três arcos de onda aparecem em ruínas de ilhas que nem se conhecem. Coincidência? No oceano, quase nunca.',
+      'Quem observa uma criatura gigante com calma, duas vezes e em condições diferentes, aprende o que nenhum livro ensina.',
+      'Fragmento de local antigo não é só história: o lugar muda para sempre depois que você entende o que aconteceu ali.'
+    ];
+    return lore[(this._v18Hash(n.id) + (mem.talks || 0)) % lore.length];
+  }
+  /* Rotinas curtas e determinísticas dos NPCs de terra firme: deslocamento
+     pequeno ao redor do posto, sempre validado em terra, pausa perto do
+     jogador e durante diálogo. Doca e Vertigo ficam fixos. */
+  _v18UpdateNpcRoutines(dt) {
+    if (this.inVertigo || !this.npcs || !this.running) return;
+    const now = this.elapsed;
+    if (now - (this._v18.npcRoutineAt || 0) < 0.25) return;
+    const step = Math.min(0.5, now - (this._v18.npcRoutineAt || now));
+    this._v18.npcRoutineAt = now;
+    const p = this.boat && this.boat.inBoat ? this.boat : this.player;
+    for (const n of this.npcs) {
+      if (n.role === 'dock' || String(n.region || '').startsWith('vertigo')) continue;
+      if (n._homeX === undefined) { n._homeX = n.x; n._homeY = n.y; }
+      const nearPlayer = p && Math.hypot(p.x - n.x, p.y - n.y) < 150;
+      const talking = this._dialogue && this._dialogue.npc === n;
+      if (nearPlayer || talking) continue;
+      const h = this._v18Hash(n.id);
+      const period = 36 + (h % 24);
+      const phase = ((now + (h % 97)) % period) / period;
+      const ang = (h % 628) / 100 + Math.sin(phase * Math.PI * 2) * 1.2;
+      const dist = Math.sin(phase * Math.PI * 2) * 34;
+      const tx = n._homeX + Math.cos(ang) * dist;
+      const ty = n._homeY + Math.sin(ang) * dist;
+      if (this._isPointOnLand && !this._isPointOnLand(tx, ty, -14)) continue;
+      if (this._isInLake && this._isInLake(tx, ty)) continue;
+      const dx = tx - n.x, dy = ty - n.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 2) {
+        const sp = Math.min(d, 26 * Math.max(step, 0.05));
+        n.x += (dx / d) * sp; n.y += (dy / d) * sp;
+        n._moving = true;
+      } else n._moving = false;
+    }
+  }
+  _v18RegionArrival(region) {
+    if (!region || this.inVertigo) return;
+    const rb = this._v18EnsureAdditive();
+    if (this._v18.lastRegionId === region.id) return;
+    this._v18.lastRegionId = region.id;
+    const first = !rb.visitedRegions.includes(region.id);
+    if (first) {
+      rb.visitedRegions.push(region.id);
+      this.requestSave('v18_region_visited', false);
+    }
+    let el = document.getElementById('oo-region-card');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'oo-region-card';
+      document.body.appendChild(el);
+    }
+    el.innerHTML = `<div class="oo-region-icon">${escapeHtml(region.icon || '🏝️')}</div>`
+      + `<div><div class="oo-region-name">${escapeHtml(region.name)}</div>`
+      + `<div class="oo-region-sub">${first ? '✨ Primeira visita • ' : ''}Nível recomendado ${region.requiredLevel || 1}</div></div>`;
+    el.classList.remove('oo-region-hide');
+    void el.offsetWidth;
+    el.classList.add('oo-region-show');
+    clearTimeout(this._regionCardTimer);
+    this._regionCardTimer = setTimeout(() => {
+      el.classList.remove('oo-region-show');
+      el.classList.add('oo-region-hide');
+    }, 3400);
+  }
+  /* Segredos escondidos: 1 por região, sem marcador; brilho só a <180px.
+     O Diário mostra só a contagem. Posição determinística em terra/água
+     rasa da região, validada. */
+  _v18SecretPos(region) {
+    const h = this._v18Hash(`secret:${region.id}`);
+    for (let k = 0; k < 40; k++) {
+      const a = ((h >> (k % 16)) % 628) / 100 + k * 0.7;
+      const frac = 0.55 + ((h >> 8) % 40) / 100;
+      const x = region.x + Math.cos(a) * region.radius * frac;
+      const y = region.y + Math.sin(a) * region.radius * frac;
+      if (this._isInLake && this._isInLake(x, y)) continue;
+      return { x, y };
+    }
+    return { x: region.x + region.radius * 0.6, y: region.y };
+  }
+  _v18DrawSecrets(ctx) {
+    if (this.inVertigo || !this.player) return;
+    const rb = this._v18EnsureAdditive();
+    const p = this.boat && this.boat.inBoat ? this.boat : this.player;
+    for (const reg of REGIONS) {
+      if (rb.secrets.includes(reg.id)) continue;
+      const pos = this._v18SecretPos(reg);
+      const d = Math.hypot(p.x - pos.x, p.y - pos.y);
+      if (d >= 180) continue;
+      const pulse = 0.55 + Math.sin(this.elapsed * 4) * 0.35;
+      ctx.save();
+      ctx.globalAlpha = pulse * (1 - d / 220);
+      ctx.fillStyle = '#fde68a';
+      ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+  _v18TrySecretInteract() {
+    if (this.inVertigo || !this.player) return false;
+    const rb = this._v18EnsureAdditive();
+    const p = this.boat && this.boat.inBoat ? this.boat : this.player;
+    for (const reg of REGIONS) {
+      if (rb.secrets.includes(reg.id)) continue;
+      const pos = this._v18SecretPos(reg);
+      if (Math.hypot(p.x - pos.x, p.y - pos.y) > 64) continue;
+      const grant = () => {
+        rb.secrets.push(reg.id);
+        rb.knowledge = (rb.knowledge || 0) + 20;
+        this.state.coins += 2500;
+        this.audio.playUnlock?.();
+        this.notify(`✨ SEGREDO DE ${reg.name.toUpperCase()} descoberto! (${rb.secrets.length}/${REGIONS.length}) +20 de Conhecimento, +🪙 2.500. O Diário só mostra a contagem — os outros continuam escondidos.`, true);
+        this._v18CheckFinalMystery();
+        this._updateHUD();
+        this.requestSave('v18_secret', true);
+      };
+      return this._econTx('claim-secret', { regionId: reg.id }, grant,
+        (ok) => { if (ok && this._v18Synced()) { rb.secrets.push(reg.id); this.requestSave('v18_secret', true); } });
+    }
+    // Câmaras de Vertigo: 3 lore escondidas (interagir perto do centro de
+    // câmaras específicas registra a história, uma vez cada).
+    return false;
+  }
+  _v18TryVertigoChamber() {
+    if (!this.inVertigo || typeof VERTIGO_MAP === 'undefined') return false;
+    const rb = this._v18EnsureAdditive();
+    const loreIds = [3, 11, 19];
+    const lore = {
+      3: 'Câmara do Sino Mudo: o sino só toca para quem já ouviu a Serpente e voltou.',
+      11: 'Câmara das Marés Escritas: alguém contou as Bolsas Fantasma por trinta anos, sem errar uma.',
+      19: 'Câmara do Farol Apagado: a luz não guiava barcos — avisava a escuridão para ficar longe.'
+    };
+    for (const ci of loreIds) {
+      if (rb.vertigoChambers.includes(ci)) continue;
+      const ch = VERTIGO_MAP.chambers[ci];
+      if (!ch) continue;
+      if (Math.hypot(this.player.x - ch.x, this.player.y - ch.y) > 90) continue;
+      rb.vertigoChambers.push(ci);
+      rb.knowledge = (rb.knowledge || 0) + 15;
+      this.notify(`🌀 ${lore[ci]} (+15 de Conhecimento • ${rb.vertigoChambers.length}/3 câmaras)`, true, true);
+      this.requestSave('v18_vertigo_chamber', true);
+      return true;
+    }
+    return false;
+  }
+  _v18Gradient(ctx, key, make) {
+    const cache = this._v18.gradCache;
+    let g = cache.get(key);
+    if (!g) {
+      if (cache.size > 64) cache.clear();
+      g = make(ctx);
+      cache.set(key, g);
+    }
+    return g;
+  }
+  _v18DrawCompanion(ctx) {
+    const active = this.state.companions && this.state.companions.active;
+    if (!active || this.inVertigo) return;
+    const def = (typeof COMPANIONS_DATA !== 'undefined' ? COMPANIONS_DATA : []).find(c => c.id === active);
+    const base = this.boat && this.boat.inBoat ? this.boat : this.player;
+    if (!base) return;
+    const tx = base.x + 34, ty = base.y + 18;
+    if (!this._v18.companionPos) this._v18.companionPos = { x: tx, y: ty };
+    const pos = this._v18.companionPos;
+    pos.x += (tx - pos.x) * 0.08;
+    pos.y += (ty - pos.y) * 0.08;
+    const bob = Math.sin(this.elapsed * 5) * 2;
+    ctx.save();
+    ctx.translate(pos.x, pos.y + bob);
+    ctx.fillStyle = 'rgba(2,12,26,0.35)';
+    ctx.beginPath(); ctx.ellipse(0, 12, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '22px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText((def && def.icon) || '🐾', 0, 0);
+    ctx.restore();
+  }
+  _v18MasteryTitle() {
+    const rb = this._v18EnsureAdditive();
+    const k = rb.knowledge || 0;
+    if (k >= 600) return 'Guardião dos Três Arcos';
+    if (k >= 450) return 'Cronista do Arquipélago';
+    if (k >= 300) return 'Conhecedor das Marés';
+    return '';
+  }
+  _v18CheckFinalMystery() {
+    const rb = this._v18EnsureAdditive();
+    const step = rb.finalMystery.step || 0;
+    const secrets = rb.secrets.length;
+    const sites = Object.keys(rb.siteFragments || {}).length;
+    let next = step;
+    if (step === 0 && secrets >= 4) next = 1;
+    else if (step === 1 && sites >= 8) next = 2;
+    else if (step === 2 && secrets >= 12 && rb.vertigoChambers.length >= 3) next = 3;
+    if (next !== step) {
+      rb.finalMystery.step = next;
+      const hints = ['', '🌊 Algo antigo respondeu aos segredos: os três arcos apontam para onde os fragmentos se completam.',
+        '🌊 A sequência final avança: segredos de superfície e câmaras de Vertigo são a mesma fechadura.',
+        '🌊 A fechadura ouviu você. O mistério final aguarda quem completar o arquipélago inteiro.'];
+      this.notify(hints[next], true);
+      this.requestSave('v18_final_mystery', true);
+    }
+  }
+  _v18WeeklyContract() {
+    const rb = this._v18EnsureAdditive();
+    const now = new Date();
+    const week = `${now.getFullYear()}-W${Math.ceil((((now - new Date(now.getFullYear(), 0, 1)) / 86400000) + 1) / 7)}`;
+    if (rb.weeklyContract.week !== week) {
+      rb.weeklyContract = { week, prog: 0, claimed: false, target: 40 };
+    }
+    return rb.weeklyContract;
+  }
+  _v18OnCatchProgress(fish) {
+    const rb = this._v18EnsureAdditive();
+    const wk = this._v18WeeklyContract();
+    if (!wk.claimed) wk.prog = Math.min(wk.target || 40, (wk.prog || 0) + 1);
+    if (fish && fish.id) {
+      const m = rb.mastery.species[fish.id] || { count: 0, seal: false };
+      m.count += 1;
+      if (m.count >= 25 && !m.seal) {
+        m.seal = true;
+        this.notify(`🏅 Selo de Maestria: ${fish.name} (25 capturas)!`, true);
+      }
+      rb.mastery.species[fish.id] = m;
+    }
+    if (fish && fish.region && fish.region !== 'vertigo' && fish.region !== 'eventos') {
+      const r = rb.mastery.regions[fish.region] || { count: 0, seal: false };
+      r.count += 1;
+      if (r.count >= 100 && !r.seal) {
+        r.seal = true;
+        const reg = REGIONS.find(x => x.id === fish.region);
+        this.notify(`🏅 Selo de Maestria regional: ${reg ? reg.name : fish.region} (100 capturas)!`, true);
+      }
+      rb.mastery.regions[fish.region] = r;
+    }
+    if (!wk.claimed && (wk.prog || 0) >= (wk.target || 40)) {
+      this._econTx('claim-weekly', { week: wk.week }, () => {
+        wk.claimed = true;
+        this.state.coins += 20000;
+        this.notify('📜 CONTRATO SEMANAL completo (40 capturas)! +🪙 20.000.', true);
+        this._updateHUD();
+        this.requestSave('v18_weekly', true);
+      });
+    }
+    const title = this._v18MasteryTitle();
+    if (title && !(this.state.titles || []).includes(title)) {
+      this.state.titles = [...(this.state.titles || []), title];
+      this.notify(`📖 Título de Conhecimento desbloqueado: ${title}`, true);
+    }
+  }
+
   _mpInit() {
+    this._v18Init();
     this._mp = {
       client: null, ws: null, status: 'off', // off | connecting | on | reconnecting | error
       sessionId: '', connId: '', mode: 'broker', // broker (público) | server (próprio, autoritativo)
@@ -25378,7 +27144,10 @@ class OceanOdysseyGame {
       if (mp.ws !== ws || mp.connGen !== gen) return;
       const p = this._mpPresencePayload();
       const stok = this._mpStoredSessionToken(); // migração: sem chave, o servidor emite uma
-      this._mpWsSend({ t: 'hello', pid: mp.social.pid, name: this._mpName(),
+      const _acct = this._v18StoredAccount();
+      this._mpWsSend({ t: 'hello', protocol: 18, slotId: this.saver.activeSlot,
+        ...(_acct ? { accountId: _acct.accountId, secret: _acct.secret } : {}),
+        pid: mp.social.pid, name: this._mpName(),
         ...(stok ? { stok } : {}),
         room: this._mpCfg().room, level: p.lv, appearance: p.ap,
         rod: p.rod, boat: p.bt, sessionId: mp.sessionId,
@@ -25389,7 +27158,7 @@ class OceanOdysseyGame {
     };
     ws.onmessage = (e) => {
       if (mp.ws !== ws || mp.connGen !== gen) return;
-      if (typeof e.data !== 'string' || e.data.length > 65536) return;
+      if (typeof e.data !== 'string' || e.data.length > 2097152) return; // perfil autoritativo pode passar de 64KB
       let msg; try { msg = JSON.parse(e.data); } catch { return; }
       if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') return;
       this._mpOnServerMessage(msg);
@@ -25398,6 +27167,7 @@ class OceanOdysseyGame {
     ws.onclose = (ev) => {
       if (mp.ws !== ws || mp.connGen !== gen) return;
       mp.ws = null;
+      this._v18RestoreLocal('queda da conexão');
       if (ev && ev.code === 4003) { this._mpSessionTokenInvalid(); return; } // chave recusada
       const wasOn = mp.status === 'on';
       if (mp.trade || mp.tradeReq) {
@@ -25425,6 +27195,7 @@ class OceanOdysseyGame {
       ang: pl.angle, bs: pl.boatSpeed, rod: pl.rod, lrod: pl.lastRod,
       rs: pl.rodState, bob: pl.bobber, mv: pl.moving, dv: pl.diving,
       tp: pl.teleport, suit: pl.suit, mask: pl.mask, tank: pl.tank,
+      gt: pl.guildTag || pl.gt || '', comp: pl.companion || pl.comp || '',
       ap: pl.appearance, seq: pl.seq, ja: pl.joinedAt, cid: pl.cid || '',
       stale: pl.stale === true, hasState: pl.hasState,
       presence: pl.presence, graceUntil: pl.graceUntil
@@ -25432,6 +27203,7 @@ class OceanOdysseyGame {
   }
   _mpOnServerMessage(msg) {
     const mp = this._mp;
+    if (this._v18OnServerExtra(msg)) return;
     if (msg.t === 'session-token-invalid') { this._mpSessionTokenInvalid(); return; }
     if (msg.t === 'catch-rejected') { this._mpCatchRejected(msg); return; }
     if (msg.t === 'health' || msg.t === 'persistence') {
@@ -25465,6 +27237,7 @@ class OceanOdysseyGame {
       if (msg.world) this._mpAdoptWorldState(Object.assign({ rev: msg.rev, exact: true }, msg.world), '__server__');
       if (msg.goal) this._mpAdoptGoalState({ catches: msg.goal.catches, parts: msg.goal.parts || [], page: msg.goal.page, pages: msg.goal.pages }, '__server__', worldChanged);
       mp.lastPubKey = '';
+      this._v18OnWelcome(msg);
       this._mpPublishPresence(true);
       this._mpSysMsg(`🌐 Online no servidor, sala "${this._mpCfg().room}". Mundo compartilhado sincronizado pelo servidor.${this._mpHasStoredSessionToken() ? ' 🔒 Sessão protegida.' : ''}`);
       this._mpRenderPanel(); this._mpSyncUi(true);
@@ -25484,6 +27257,7 @@ class OceanOdysseyGame {
         if (r.pid === msg.pid || id === msg.sessionId) this._mpRemoveRemote(id, true);
       }
     } else if (msg.t === 'world') {
+      if (msg.act) { this._v18.act = msg.act; this._v18RenderActHud(); }
       this._mpAdoptWorldState(msg, '__server__');
       if (msg.goal) this._mpAdoptGoalState({ catches: msg.goal.catches, parts: msg.goal.parts || [], page: msg.goal.page, pages: msg.goal.pages }, '__server__');
     } else if (msg.t === 'chat') {
@@ -25629,6 +27403,7 @@ class OceanOdysseyGame {
 
   _mpDisconnect(sendBye) {
     const mp = this._mp;
+    if (mp.mode === 'server') this._v18RestoreLocal('desconexão');
     mp.connGen++; // invalida callbacks da conexão que está saindo
     if (mp.ws) {
       const ws = mp.ws; mp.ws = null;
@@ -25732,6 +27507,7 @@ class OceanOdysseyGame {
       dv: this.player.isDiving ? 1 : 0,
       tp: teleport,
       suit: (typeof this._equippedSuit === 'function') ? this._equippedSuit() : '',
+      gt: this._v18GuildTag(), comp: String(this.state.companions?.active || '').slice(0, 32),
       lt: this.inVertigo ? String(this.state.equippedLantern || '').slice(0, 32) : '',
       mask: this.state.diveGear?.mask || 1, tank: this.state.diveGear?.tank || 1,
       ap: {
@@ -25776,6 +27552,7 @@ class OceanOdysseyGame {
         boatSpeed: payload.bs, rod: payload.rod, lastRod: payload.lrod, rodState: payload.rs,
         bobber: payload.bob, moving: payload.mv, diving: payload.dv, teleport: payload.tp,
         suit: payload.suit, lantern: payload.lt, mask: payload.mask, tank: payload.tank,
+        guildTag: payload.gt, companion: payload.comp,
         appearance: payload.ap, level: payload.lv, name: payload.n });
     } else if (mp.client) {
       sent = mp.client.publish(this._mpTopics().presence, JSON.stringify(payload));
@@ -26165,6 +27942,13 @@ class OceanOdysseyGame {
     if (typeof msg.rod === 'string') {
       r.rodId = RODS_DATA.some(rd => rd.id === msg.rod) ? msg.rod : '';
     } else if (r.rodId === undefined) r.rodId = '';
+    // v18: TAG de guilda + companheiro remotos (campo ausente preserva)
+    const gtIn = msg.gt !== undefined ? msg.gt : msg.guildTag;
+    if (typeof gtIn === 'string') r.guildTag = gtIn.replace(/[<>&"']/g, '').slice(0, 6);
+    else if (r.guildTag === undefined) r.guildTag = '';
+    const compIn = msg.comp !== undefined ? msg.comp : msg.companion;
+    if (typeof compIn === 'string') r.companionId = compIn.slice(0, 32);
+    else if (r.companionId === undefined) r.companionId = '';
     const lrodIn = msg.lrod !== undefined ? msg.lrod : msg.lastRod;
     if (typeof lrodIn === 'string') {
       r.lastRod = RODS_DATA.some(rd => rd.id === lrodIn) ? lrodIn : '';
@@ -26878,10 +28662,10 @@ class OceanOdysseyGame {
      ========================================================================== */
   _mpSetTab(tab) {
     const mp = this._mp;
-    mp.tab = ['chat','players','friends','trade'].includes(tab) ? tab : 'chat';
+    mp.tab = ['chat','players','friends','trade','activities'].includes(tab) ? tab : 'chat';
     document.querySelectorAll('[data-mp-tab]').forEach(b =>
       b.classList.toggle('oo-tab-on', b.dataset.mpTab === mp.tab));
-    const pages = { chat: 'oo-chat-msgs', players: 'oo-mp-players', friends: 'oo-mp-friends', trade: 'oo-mp-trade' };
+    const pages = { chat: 'oo-chat-msgs', players: 'oo-mp-players', friends: 'oo-mp-friends', trade: 'oo-mp-trade', activities: 'oo-mp-activities' };
     for (const [t, id] of Object.entries(pages)) {
       const el = document.getElementById(id);
       if (el) { el.classList.toggle('oo-page-on', t === mp.tab); el.style.display = t === mp.tab ? 'flex' : 'none'; }
@@ -26924,6 +28708,7 @@ class OceanOdysseyGame {
     if (mp.tab === 'players') this._mpRenderPlayers();
     else if (mp.tab === 'friends') this._mpRenderFriends();
     else if (mp.tab === 'trade') this._mpRenderTrade();
+    else if (mp.tab === 'activities') this._v18RenderActivities();
   }
 
   _mpRenderPlayers() {
@@ -26931,6 +28716,7 @@ class OceanOdysseyGame {
     if (!box) return;
     const mp = this._mp, cfg = this._mpCfg();
     box.textContent = '';
+    this._v18RenderAccount(box);
     const leaderId = mp.mode === 'server' ? null : this._mpLeaderId();
     box.appendChild(this._mpEl('div', 'oo-mp-sec',
       `🎣 Meta da sala: ${Math.min(mp.roomCatches, mp.roomGoal)}/${mp.roomGoal} capturas`));
@@ -26945,7 +28731,7 @@ class OceanOdysseyGame {
     }
     // eu
     box.appendChild(this._mpRow(
-      `${leaderId === mp.sessionId ? '👑 ' : ''}${this._mpName()} (você) • Nv.${Math.max(1, Math.floor(this.state.level) || 1)}`,
+      `${leaderId === mp.sessionId ? '👑 ' : ''}${this._v18GuildTag() ? `[${this._v18GuildTag()}] ` : ''}${this._mpName()} (você) • Nv.${Math.max(1, Math.floor(this.state.level) || 1)}`,
       `código de jogador: ${mp.social.pid}`, []));
     const remotes = [...mp.remotes.values()].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
     if (!remotes.length) box.appendChild(this._mpEl('div', 'oo-mp-sub', 'Ninguém mais na sala ainda. Combine o código com seus amigos!'));
@@ -26957,7 +28743,7 @@ class OceanOdysseyGame {
       btns.push(this._mpBtn('🔄 Trocar', 'trade-req', r.id, 'oo-ghost',
         Boolean(mp.mode !== 'server' || mp.status !== 'on' || mp.trade || mp.tradeReq || r.presence === 'reconnecting')));
       box.appendChild(this._mpRow(
-        `${r.id === leaderId ? '👑 ' : ''}${this._mpIsFriend(r.pid) ? '⭐ ' : ''}${r.name} • Nv.${r.level}`,
+        `${r.id === leaderId ? '👑 ' : ''}${this._mpIsFriend(r.pid) ? '⭐ ' : ''}${r.guildTag ? `[${r.guildTag}] ` : ''}${r.name} • Nv.${r.level}`,
         `${this._mpStateLabel(r.state)}${r.vertigo ? ' • Vertigo' : ''} • ${dist}m${r.presence === 'reconnecting' ? ' • reconectando…' : (r.stale ? ' • conexão oscilando…' : '')}`,
         btns));
     }
@@ -27032,6 +28818,7 @@ class OceanOdysseyGame {
       btns.push(this._mpBtn('Remover', 'remove-friend', f.pid, 'oo-danger'));
       box.appendChild(this._mpRow(`⭐ ${f.name}`, sub, btns));
     }
+    this._v18RenderGuild(box);
     const addRow = this._mpEl('div', 'oo-mp-row');
     const addInput = this._mpEl('input', 'oo-mp-input');
     addInput.id = 'oo-mp-addfriend-input'; addInput.placeholder = 'código do amigo (ex.: pabc123)'; addInput.maxLength = 24;
@@ -27350,6 +29137,7 @@ class OceanOdysseyGame {
   _mpAction(act, arg) {
     const mp = this._mp;
     if (act === 'noop') return;
+    if (String(act).startsWith('v18-')) { this._v18Action(act, arg); return; }
     if (act === 'new-identity') {
       // Só por toque explícito e com confirmação em dois passos: cria um
       // código de jogador novo. A chave antiga NÃO é apagada (fica guardada
@@ -27545,6 +29333,10 @@ class OceanOdysseyGame {
         this._tradePublishOffer();
       }
     } else if (act === 'trade-confirm') {
+      if (this._v18ServerMode() && !this._v18Synced()) {
+        this._mpSysMsg('🔄 Troca bloqueada: perfil da conta não sincronizado no servidor. Sincronize na aba Jogadores — nenhum item foi movido.');
+        this._mpRenderPanel(); return;
+      }
       const tr = mp.trade;
       if (tr && !tr.waiting && !tr.myConfirmed && !tr.offerPending
           && (tr.myItems.length > 0 || tr.peerItems.length > 0)) {
@@ -27556,7 +29348,7 @@ class OceanOdysseyGame {
           this._tradePublishOffer();
         } else {
           tr.myConfirmed = true; tr.lastAt = Date.now();
-          this._mpPublishEvent({ t: 'trade-confirm', to: tr.peerPid, tid: tr.tid, version: tr.version || 0 });
+          this._mpPublishEvent({ t: 'trade-confirm', to: tr.peerPid, tid: tr.tid, version: tr.version || 0, offerHash: tr.offerHash || '' });
           this._mpSysMsg('✓ Você confirmou a troca. Aguardando o servidor fechar quando os dois confirmarem a mesma oferta…');
         }
       }
@@ -27608,6 +29400,7 @@ class OceanOdysseyGame {
       tr.myConfirmed = confirmed[mp.social.pid] === true;
       tr.peerConfirmed = confirmed[tr.peerPid] === true;
       if (Number.isFinite(Number(msg.version))) tr.version = Number(msg.version);
+      if (typeof msg.offerHash === 'string') tr.offerHash = msg.offerHash;
       tr.offerPending = false; tr.waiting = false; tr.lastAt = Date.now();
       this._mpRenderPanel(); this._mpSyncUi(true);
       return;
@@ -27627,6 +29420,24 @@ class OceanOdysseyGame {
   _tradeCommit(msg) {
     const mp = this._mp;
     if (mp.mode !== 'server') return;
+    // v18: commit com perfil autoritativo — adota o perfil e NÃO aplica
+    // give/get localmente (o servidor já moveu os itens).
+    if (msg.profile) {
+      const commitId0 = String(msg.commitId || '').slice(0, 64);
+      if (commitId0 && mp.appliedCommits.has(commitId0)) { mp.trade = null; this._mpRenderPanel(); return; }
+      if (commitId0) mp.appliedCommits.add(commitId0);
+      this._v18AdoptProfile(msg.profile, msg.rev);
+      const peerName0 = mp.trade ? mp.trade.peerName : 'o outro jogador';
+      mp.trade = null; mp.tradeReq = null;
+      mp.tradeResult = `✅ Troca concluída com ${peerName0}! Inventário atualizado pelo servidor.`;
+      this._mpSysMsg(mp.tradeResult);
+      this.notify(mp.tradeResult, true);
+      try { this.audio.playUnlock(); } catch {}
+      this._updateHUD();
+      this.requestSave('trade_commit_server', true);
+      this._mpRenderPanel(); this._mpSyncUi(true);
+      return;
+    }
     const tid = String(msg.tid || '').slice(0, 40);
     const commitId = String(msg.commitId || '').slice(0, 64);
     if (commitId && mp.appliedCommits.has(commitId)) {
