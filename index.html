@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v17.1.2 REBIRTH EXPANSION</title>
+<title>Ocean Odyssey v17.2 SEGURANÇA E PERSISTÊNCIA</title>
 <style>
   :root {
     color-scheme: dark;
@@ -3348,6 +3348,8 @@
     background: rgba(2,18,34,.55); color: #93c5fd; border-radius: 9px 9px 0 0; padding: 5px 2px;
     font: 800 11.5px Inter, system-ui, sans-serif; min-height: 32px; white-space: nowrap; }
   #oo-mp-tabs button.oo-tab-on { background: rgba(8,47,73,.95); color: #e0f2fe; border-color: rgba(56,189,248,.7); }
+  #oo-mp-status { flex: none; padding: 5px 10px; font: 700 11px Inter, system-ui, sans-serif;
+    color: #bae6fd; background: rgba(8,47,73,.95); border-bottom: 1px solid rgba(56,189,248,.35); line-height: 1.35; }
   .oo-mp-page { flex: 1 1 auto; overflow-y: auto; padding: 8px 11px; display: none; flex-direction: column; gap: 7px; min-height: 84px; }
   .oo-mp-page.oo-page-on { display: flex; }
   .oo-mp-row { display: flex; align-items: center; gap: 7px; background: rgba(8,47,73,.65);
@@ -3547,7 +3549,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v17.1.2 REBIRTH EXPANSION</div>
+  <div class="title-badge">OCEAN ODYSSEY v17.2 SEGURANÇA E PERSISTÊNCIA</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -3785,6 +3787,7 @@
     <button type="button" data-mp-tab="friends">⭐ Amigos</button>
     <button type="button" data-mp-tab="trade">🔄 Troca</button>
   </div>
+  <div id="oo-mp-status" role="status" aria-live="polite"></div>
   <div id="oo-chat-msgs" class="oo-mp-page oo-page-on" style="display:flex;"></div>
   <div id="oo-mp-players" class="oo-mp-page"></div>
   <div id="oo-mp-friends" class="oo-mp-page"></div>
@@ -5091,6 +5094,13 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v17.2', title: 'Segurança e Persistência do Servidor', items: [
+    'SESSÃO PROTEGIDA 🔒: no servidor próprio, cada código de jogador ganha uma chave de sessão guardada só no seu aparelho (fora dos slots de save). Reconectar exige a chave, ela muda a cada entrada e outra pessoa não consegue mais entrar se passando pelo seu código. Se a chave não for reconhecida, o jogo explica e oferece entrar como nova identidade — seu save e seus peixes ficam intactos.',
+    'MUNDO QUE SOBREVIVE 🔄: o servidor agora salva o estado compartilhado (relógio, clima, Aurora, eventos, redemoinho, Bolsa Fantasma, criatura, meta coletiva, mecanismos cooperativos e trocas) e restaura ao religar, sem duplicar recompensas. No plano gratuito do Render o disco é temporário entre deploys, então a proteção vale contra queda do processo; disco persistente é opcional.',
+    'CAPTURA VALIDADA 🎣: o servidor confere se a captura anunciada é plausível (espécie, raridade, peso, região, Vertigo, evento, Bolsa Fantasma e ritmo) antes de contar para a meta coletiva e avisar a sala. Captura impossível é recusada com aviso — o peixe continua na sua bolsa, nada é removido nem duplicado.',
+    'TROCAS MAIS SEGURAS 🤝: ofertas são validadas contra as espécies reais, confirmação duplicada não duplica itens nem depois de o servidor religar, e o registro das trocas fica guardado.',
+    'STATUS HONESTO 🌐: o painel online mostra se você está no servidor próprio com sessão protegida, reconectando, offline ou no modo público sem autoridade central. Nada de sucesso simulado.'
+  ] },
   { version: 'v17.1.2', title: 'Corte do Tridente em Todos os Peixes', items: [
     'CORTE DO TRIDENTE CORRIGIDO 🔱: auditoria nas 218 espécies achou que a Serpente Anciã nunca era cortada (o padrão próprio dela pulava a rolagem) e que a chance por movimento variava com a família do peixe (de 13,75% a 47,5%). Agora o Tridente de Atlântida corta TODOS os peixes — Lixo, todas as raridades, Relíquia Encantada, peixes de evento, de Vertigo e a Serpente Anciã (a cada mudança de fase dela) — com 25% de chance por movimento, +6% de progresso e 0,35s de atordoamento, corte amarelo fino com som rápido e sem cortar no começo do minigame.'
   ] },
@@ -9875,7 +9885,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.1.2 REBIRTH EXPANSION, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.2 SEGURANÇA E PERSISTÊNCIA, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10138,7 +10148,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.1.2 REBIRTH EXPANSION, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.2 SEGURANÇA E PERSISTÊNCIA, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -24139,7 +24149,9 @@ class OceanOdysseyGame {
       const mpStatusTxt = this._mp.status === 'on'
         ? `🟢 Online na sala "${escapeHtml(mpCfg.room)}" — ${this._mpOnlineCount()} jogador(es) na sala. ${mpModeTxt}.`
         : (this._mp.status === 'connecting' ? `🟡 Conectando… ${mpModeTxt}.`
-        : (this._mp.status === 'error' ? `🔴 Sessão em uso em outra aba/aparelho — feche a outra conexão e ligue o online de novo. O jogo solo funciona normal. ${mpModeTxt}.`
+        : (this._mp.status === 'error' ? (this._mp.tokenInvalid
+            ? `🔒 Sessão protegida: a chave guardada neste aparelho não foi reconhecida pelo servidor e esta identidade não entrou. Abra o painel online (aba Jogadores) para entrar como nova identidade, se for o caso. O jogo solo funciona normal. ${mpModeTxt}.`
+            : `🔴 Sessão em uso em outra aba/aparelho — feche a outra conexão e ligue o online de novo. O jogo solo funciona normal. ${mpModeTxt}.`)
         : (this._mp.status === 'reconnecting' && mpCfg.enabled ? `🟠 Sem conexão multiplayer no momento — reconectando… O jogo solo funciona normal. ${mpModeTxt}.`
         : (mpCfg.enabled ? '🔴 Sem conexão (sem internet ou servidor fora do ar). O jogo solo funciona normal; ele tenta reconectar sozinho.' : '⚪ Desligado. O jogo está 100% offline.'))));
       body.innerHTML = `
@@ -24149,6 +24161,7 @@ class OceanOdysseyGame {
               <h5 style="color:#7dd3fc;">🌐 Jogar Online (v17.0 — servidor próprio ou modo público)</h5>
               <p>Veja outros jogadores no mundo, converse pelo chat 💬, adicione amigos ⭐, crie grupo privado e pesque junto 🎣. Combine o <b>mesmo código de sala</b> com seus amigos — amigos, grupo e trocas reais (só no servidor próprio) ficam no painel do botão 🌐.</p>
               <p style="margin-top:4px;">${mpStatusTxt}</p>
+              <p style="margin-top:4px;">${escapeHtml(this._mpConnectionStatusText())}</p>
             </div>
             <button class="btn ${mpCfg.enabled ? 'btn-gold' : 'btn-primary'}" id="btn-mp-toggle">${mpCfg.enabled ? '🌐 Online: LIGADO' : '🌐 Jogar Online'}</button>
           </div>
@@ -24164,7 +24177,7 @@ class OceanOdysseyGame {
             </label>
           </div>
           <p style="margin-top:8px; font-size:11.5px; color:#fbbf24;">${mpCfg.serverUrl
-            ? '🖥️ Com servidor próprio, ele é a autoridade única do mundo da sala (relógio, clima, Aurora, redemoinho, Bolsa Fantasma e eventos iguais para todos). O filtro de linguagem (chat e nomes) é validado no servidor e as trocas reais de itens acontecem nesse modo — varas nunca podem ser trocadas. Todos os amigos precisam usar o mesmo endereço e o mesmo código de sala. Se o servidor estiver fora do ar, o jogo mostra “sem conexão” e o solo continua normal — ele nunca finge estar online.'
+            ? '🖥️ Com servidor próprio, ele é a autoridade única do mundo da sala (relógio, clima, Aurora, redemoinho, Bolsa Fantasma e eventos iguais para todos). O filtro de linguagem (chat e nomes) é validado no servidor e as trocas reais de itens acontecem nesse modo — varas nunca podem ser trocadas. Todos os amigos precisam usar o mesmo endereço e o mesmo código de sala. Se o servidor estiver fora do ar, o jogo mostra “sem conexão” e o solo continua normal — ele nunca finge estar online. A sessão é protegida por uma chave que o servidor emite e fica guardada só neste aparelho (fora dos slots de save), para ninguém usar seu código de jogador em outro lugar.'
             : '⚠️ Modo público (broker de testes): o código da sala não é senha nem autenticação — qualquer pessoa com o código pode entrar, ver os jogadores e ler o chat. Use um código só entre amigos e não compartilhe informações pessoais. O filtro de linguagem aqui é só no app (sem validação de servidor) e trocas reais ficam desativadas. Para autoridade real do mundo, hospede o servidor do Ocean Odyssey e cole o endereço wss:// acima.'} Só nome, posição, aparência, equipamento e chat são enviados — nunca seu save, moedas ou inventário.</p>
         </div>
 
@@ -24955,7 +24968,9 @@ class OceanOdysseyGame {
       worldSyncUntil: 0, lastWorldStateAt: 0, wasLeader: false,
       // v15.10.1: teleporte sinalizado, última posição ENVIADA, relógio da autoridade
       pendingTeleport: false, lastSentPos: null, lastServerTod: null, lastEquipKey: '',
-      sessionBlocked: false // session-in-use/replaced: para de brigar pela identidade
+      sessionBlocked: false, // session-in-use/replaced: para de brigar pela identidade
+      tokenInvalid: false, newIdentityArmedAt: 0, persistenceLabel: '',
+      rejectedCatches: new Set(), lastCatchRejectedAt: 0
     };
     this._mp.sessionId = this._mp.social.sid;
     // v15.10.0: heartbeat independente do loop de frames — em segundo plano
@@ -25008,6 +25023,7 @@ class OceanOdysseyGame {
       input.addEventListener('blur', () => setTimeout(() => this._mpFitChat(), 60));
     }
     window.addEventListener('beforeunload', () => { try { this._mpDisconnect(true); } catch {} });
+    try { this._mpSyncUi(true); } catch {} // linha de status já nasce preenchida
   }
 
   _mpCfg() {
@@ -25078,6 +25094,134 @@ class OceanOdysseyGame {
     return dflt;
   }
   _mpSaveSocial() { try { localStorage.setItem('oo_social_v1', JSON.stringify(this._mp.social)); } catch {} }
+  // Sessão protegida (servidor próprio): a chave emitida pelo servidor fica
+  // FORA dos slots de save, numa chave própria por servidor + identidade.
+  // Nunca é exibida, registrada em log nem enviada a outro destino: só vai
+  // no hello para o próprio servidor que a emitiu.
+  _mpSessionTokenKey() {
+    const url = this._mpCfg().serverUrl;
+    const pid = this._mp.social.pid;
+    return (url && pid) ? `oo_session_token_v1:${url}:${pid}` : '';
+  }
+  _mpStoredSessionToken() {
+    const key = this._mpSessionTokenKey();
+    if (!key) return '';
+    try {
+      const tok = localStorage.getItem(key) || '';
+      return (tok.length >= 8 && tok.length <= 512 && !/\s/.test(tok)) ? tok : '';
+    } catch { return ''; }
+  }
+  _mpHasStoredSessionToken() { return Boolean(this._mpStoredSessionToken()); }
+  _mpStoreSessionToken(tok) {
+    if (typeof tok !== 'string' || tok.length < 8 || tok.length > 512 || /\s/.test(tok)) return false;
+    const key = this._mpSessionTokenKey();
+    if (!key) return false;
+    try { localStorage.setItem(key, tok); return true; } catch { return false; }
+  }
+  // Persistência do servidor: só mostra o que o welcome/health realmente
+  // informou — sem campo, nada é afirmado na UI.
+  _mpAdoptPersistence(src) {
+    if (!src || typeof src !== 'object') return;
+    let p = src.persistence !== undefined ? src.persistence
+      : (src.persist !== undefined ? src.persist
+      : (src.storage !== undefined ? src.storage : null));
+    if (p === null && src.t === 'health') p = src;
+    if (p === null || p === undefined) return;
+    let label = '';
+    if (typeof p === 'boolean') label = p ? 'ativa' : 'desativada neste servidor';
+    else if (typeof p === 'string') {
+      const known = { on: 'ativa', enabled: 'ativa', active: 'ativa', file: 'ativa (arquivo)',
+        disk: 'ativa (disco)', off: 'desativada neste servidor', disabled: 'desativada neste servidor',
+        memory: 'só na memória (some ao reiniciar o servidor)' };
+      label = known[p.toLowerCase()] || this._mpClean(p, '', 60);
+    } else if (typeof p === 'object') {
+      const enabled = p.enabled !== undefined ? p.enabled
+        : (p.on !== undefined ? p.on : (p.ok !== undefined ? p.ok : p.active));
+      const mode = this._mpClean(p.mode || p.kind || p.type || '', '', 40);
+      const last = Number(p.lastSavedAt || p.savedAt || p.lastSaveAt || 0);
+      if (enabled === false) label = 'desativada neste servidor';
+      else if (enabled === true || mode) {
+        label = 'ativa' + (mode ? ` (${mode})` : '');
+        if (Number.isFinite(last) && last > 0) {
+          try { label += ` • último salvamento ${new Date(last).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; } catch {}
+        }
+      }
+    }
+    if (label) this._mp.persistenceLabel = label;
+  }
+  _mpConnectionStatusText() {
+    const mp = this._mp, cfg = this._mpCfg();
+    if (mp.tokenInvalid && cfg.enabled)
+      return '🔒 Sessão protegida: a chave guardada não foi reconhecida e esta identidade não entrou. Veja a aba Jogadores.';
+    if (cfg.serverUrl) {
+      const base = mp.status === 'on'
+        ? (this._mpHasStoredSessionToken()
+            ? '🔒 Servidor próprio • sessão protegida'
+            : '🖥️ Servidor próprio • conectado (sessão ainda sem chave guardada)')
+        : (mp.status === 'connecting' ? '🖥️ Servidor próprio • conectando…'
+        : (mp.status === 'reconnecting' ? '🖥️ Servidor próprio • reconectando… (offline por enquanto; o solo continua normal)'
+        : (mp.status === 'error' ? '🖥️ Servidor próprio • sessão em uso em outra aba/aparelho'
+        : '🖥️ Servidor próprio • offline')));
+      return base + (mp.persistenceLabel ? ` • 💾 persistência do servidor: ${mp.persistenceLabel}` : '');
+    }
+    const st = mp.status === 'on' ? 'conectado'
+      : (mp.status === 'connecting' ? 'conectando…'
+      : (mp.status === 'reconnecting' ? 'reconectando… (offline por enquanto; o solo continua normal)'
+      : (mp.status === 'error' ? 'sessão em uso em outra aba/aparelho' : 'offline')));
+    return `🌐 Modo público (broker de testes, sem autoridade central) • ${st} • sem sessão protegida de servidor`;
+  }
+  // Servidor recusou a chave guardada: NÃO apaga a chave nem tenta de novo
+  // brigando pela identidade. Explica e só cria identidade nova se a pessoa
+  // tocar no botão da aba Jogadores (ação explícita, com confirmação).
+  _mpSessionTokenInvalid() {
+    const mp = this._mp;
+    const already = mp.tokenInvalid;
+    mp.tokenInvalid = true;
+    mp.sessionBlocked = true;
+    mp.status = 'error';
+    mp.retryAt = Infinity;
+    mp.newIdentityArmedAt = 0;
+    if (mp.ws) { const ws = mp.ws; mp.ws = null; try { ws.onclose = null; ws.close(); } catch {} }
+    if (!already) {
+      const txt = '🔒 Sessão protegida: o servidor não reconheceu a chave de sessão guardada neste aparelho, então esta identidade não entrou — é assim que ele impede outra pessoa de usar seu código de jogador. Seu save, seus peixes e o jogo solo estão intactos. Se você trocou de aparelho ou limpou os dados do navegador, abra o painel online (aba Jogadores) e toque em “Entrar como nova identidade” para criar um código de jogador novo.';
+      this._mpSysMsg(txt);
+      this.notify(txt, true);
+    }
+    this._mpRenderPanel(); this._mpSyncUi(true);
+  }
+  // Captura recusada na validação do servidor: não contou para a meta
+  // coletiva. O peixe já está na bolsa (lado do cliente) e continua lá —
+  // nada é removido, duplicado ou punido.
+  _mpCatchRejected(msg) {
+    const mp = this._mp;
+    const eid = (msg && typeof msg.eid === 'string') ? msg.eid : '';
+    if (eid) {
+      if (mp.rejectedCatches.has(eid)) return;
+      mp.rejectedCatches.add(eid); this._mpTrimSeen(mp.rejectedCatches, 300);
+    }
+    const copies = Math.max(1, Math.min(4,
+      Math.floor(Number(msg && (msg.copies !== undefined ? msg.copies
+        : (msg.n2 !== undefined ? msg.n2 : msg.count)))) || 1));
+    mp.roomCatches = Math.max(0, mp.roomCatches - copies); // desfaz a contagem otimista local
+    const own = mp.participation.get(mp.social.pid);
+    if (own) own.count = Math.max(0, own.count - copies);
+    if (mp.roomCatches < mp.roomGoal) mp.goalDone = false;
+    if (msg && msg.goal) this._mpAdoptGoalState(
+      { catches: msg.goal.catches, parts: msg.goal.parts || [], page: msg.goal.page, pages: msg.goal.pages },
+      '__server__', true);
+    const reasons = { 'rate-limited': 'muitas capturas seguidas (anti-spam)',
+      'invalid-species': 'espécie não reconhecida pelo servidor',
+      'invalid-rarity': 'raridade não bateu com a espécie',
+      'invalid-kg': 'peso fora do esperado para a espécie',
+      'invalid-region': 'região não bateu com a captura',
+      'too-fast': 'capturas rápidas demais para validar' };
+    const why = reasons[String((msg && (msg.reason || msg.code)) || '')] || '';
+    const txt = `🎣 O servidor não contou essa captura para a meta coletiva da sala${why ? ` (${why})` : ''}. O peixe continua na sua bolsa normalmente — nada foi removido nem duplicado.`;
+    mp.lastCatchRejectedAt = Date.now();
+    this._mpSysMsg(txt);
+    this.notify(txt, true);
+    this._mpRenderPanel(); this._mpSyncUi(true);
+  }
   _mpIsFriend(pid) { return Boolean(pid) && this._mp.social.friends.some(f => f.pid === pid); }
   _mpLeaderId() {
     // Líder determinístico: quem entrou primeiro na sala (joinedAt, desempate id).
@@ -25140,7 +25284,7 @@ class OceanOdysseyGame {
 
   _mpSetEnabled(on) {
     const o = this._mpCfg();
-    if (on) this._mp.sessionBlocked = false; // ligar de novo = tentativa nova
+    if (on) { this._mp.sessionBlocked = false; this._mp.tokenInvalid = false; } // ligar de novo = tentativa nova
     o.enabled = Boolean(on);
     this.requestSave('online_toggle', false);
     if (o.enabled) { this._mp.retryAt = 0; this._mpConnect(); }
@@ -25233,7 +25377,9 @@ class OceanOdysseyGame {
     ws.onopen = () => {
       if (mp.ws !== ws || mp.connGen !== gen) return;
       const p = this._mpPresencePayload();
+      const stok = this._mpStoredSessionToken(); // migração: sem chave, o servidor emite uma
       this._mpWsSend({ t: 'hello', pid: mp.social.pid, name: this._mpName(),
+        ...(stok ? { stok } : {}),
         room: this._mpCfg().room, level: p.lv, appearance: p.ap,
         rod: p.rod, boat: p.bt, sessionId: mp.sessionId,
         x: p.x, y: p.y, vx: p.vx, vy: p.vy, dir: p.d, state: p.s,
@@ -25249,9 +25395,10 @@ class OceanOdysseyGame {
       this._mpOnServerMessage(msg);
     };
     ws.onerror = () => {};
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
       if (mp.ws !== ws || mp.connGen !== gen) return;
       mp.ws = null;
+      if (ev && ev.code === 4003) { this._mpSessionTokenInvalid(); return; } // chave recusada
       const wasOn = mp.status === 'on';
       if (mp.trade || mp.tradeReq) {
         mp.trade = null; mp.tradeReq = null;
@@ -25285,7 +25432,16 @@ class OceanOdysseyGame {
   }
   _mpOnServerMessage(msg) {
     const mp = this._mp;
+    if (msg.t === 'session-token-invalid') { this._mpSessionTokenInvalid(); return; }
+    if (msg.t === 'catch-rejected') { this._mpCatchRejected(msg); return; }
+    if (msg.t === 'health' || msg.t === 'persistence') {
+      this._mpAdoptPersistence(msg); this._mpRenderPanel(); this._mpSyncUi(true); return;
+    }
     if (msg.t === 'welcome') {
+      // chave nova/rotacionada: guarda em silêncio, fora dos slots de save
+      if (typeof msg.sessionToken === 'string') this._mpStoreSessionToken(msg.sessionToken);
+      this._mpAdoptPersistence(msg);
+      mp.tokenInvalid = false;
       mp.status = 'on';
       mp.retryDelay = 1500;
       if (!mp.joinedAt) mp.joinedAt = Date.now();
@@ -25310,7 +25466,7 @@ class OceanOdysseyGame {
       if (msg.goal) this._mpAdoptGoalState({ catches: msg.goal.catches, parts: msg.goal.parts || [], page: msg.goal.page, pages: msg.goal.pages }, '__server__', worldChanged);
       mp.lastPubKey = '';
       this._mpPublishPresence(true);
-      this._mpSysMsg(`🌐 Online no servidor, sala "${this._mpCfg().room}". Mundo compartilhado sincronizado pelo servidor.`);
+      this._mpSysMsg(`🌐 Online no servidor, sala "${this._mpCfg().room}". Mundo compartilhado sincronizado pelo servidor.${this._mpHasStoredSessionToken() ? ' 🔒 Sessão protegida.' : ''}`);
       this._mpRenderPanel(); this._mpSyncUi(true);
     } else if (msg.t === 'player-join' && msg.player) {
       const pl = msg.player;
@@ -25348,6 +25504,8 @@ class OceanOdysseyGame {
       }
     } else if (msg.t === 'event') {
       if (msg.kind === 'neon-death') { this._mpNeonDeath(); return; }
+      if (msg.kind === 'catch-rejected') { this._mpCatchRejected(msg); return; }
+      if (msg.kind === 'session-token-invalid') { this._mpSessionTokenInvalid(); return; }
       if (typeof msg.kind === 'string' && msg.kind.startsWith('trade-')) {
         this._mpOnServerTrade(msg.kind, msg); return;
       }
@@ -25400,6 +25558,10 @@ class OceanOdysseyGame {
         }
         this._mpSysMsg('⏳ Muitas mensagens seguidas — o servidor pediu para aguardar um pouco antes de enviar de novo.');
         this.notify('⏳ Aguarde um pouco antes de enviar de novo (anti-spam do servidor).', true);
+      } else if (code === 'session-token-invalid') {
+        this._mpSessionTokenInvalid();
+      } else if (code === 'catch-rejected') {
+        this._mpCatchRejected(msg);
       } else if (code === 'serpente-invalid') {
         this._mpSerpenteInvalid();
       } else if (code === 'session-in-use' || code === 'session-replaced') {
@@ -26388,9 +26550,15 @@ class OceanOdysseyGame {
     const mp = this._mp;
     if (mp.status !== 'on') return; // offline: meta da sala não anda sozinha
     const n = Math.max(1, Math.min(4, Math.floor(copies) || 1));
+    const catchRegion = this.inVertigo ? 'vertigo'
+      : ((this._getRegionAtCoords(this.player.x, this.player.y).region || {}).id || fish.region || '');
     const ok = this._mpPublishEvent({
-      t: 'catch', fish: fish.name, rarity: fish.rarity, n2: n,
-      mut: mut && mut.id !== 'none' ? mut.name : '', kg: Math.round(weight * 10) / 10,
+      t: 'catch', fish: fish.name, species: fish.id, fishId: fish.id,
+      rarity: fish.rarity, n2: n, copies: n,
+      region: catchRegion, regionId: catchRegion, fishRegion: fish.region || '',
+      mut: mut && mut.id !== 'none' ? mut.name : '',
+      mutId: mut && mut.id !== 'none' ? mut.id : '',
+      kg: Math.round(weight * 10) / 10,
       x: Math.round(this.player.x), y: Math.round(this.player.y), v: this.inVertigo ? 1 : 0
     });
     if (!ok) return; // não publicou: não conta local (senão diverge da sala)
@@ -26546,7 +26714,7 @@ class OceanOdysseyGame {
         ? `🌐 ${this._mpOnlineCount()} online${rec ? ` (${rec} reconectando)` : ''}`
         : (this._mp.status === 'connecting' ? '🌐 Conectando…'
         : (this._mp.status === 'reconnecting' ? '🌐 Reconectando…'
-        : (this._mp.status === 'error' ? '🌐 Sessão em uso' : '🌐 Offline')));
+        : (this._mp.status === 'error' ? (this._mp.tokenInvalid ? '🌐 Sessão protegida' : '🌐 Sessão em uso') : '🌐 Offline')));
       if (label.textContent !== txt) label.textContent = txt;
     }
     const unread = document.getElementById('oo-chat-unread');
@@ -26559,6 +26727,11 @@ class OceanOdysseyGame {
       const txt = `💬 Sala "${cfg.room}" • ${this._mp.status === 'on' ? this._mpOnlineCount() + ' online'
         : (this._mp.status === 'reconnecting' ? 'reconectando…' : (this._mp.status === 'connecting' ? 'conectando…' : 'offline'))} • ${this._mp.mode === 'server' ? '🖥️ servidor' : '🌐 público'}`;
       if (title.textContent !== txt) title.textContent = txt;
+    }
+    const statusLine = document.getElementById('oo-mp-status');
+    if (statusLine) {
+      const txt = this._mpConnectionStatusText();
+      if (statusLine.textContent !== txt) statusLine.textContent = txt;
     }
     if (!show && this._mp.chatOpen) this._mpToggleChat(false);
   }
@@ -26764,6 +26937,12 @@ class OceanOdysseyGame {
     box.appendChild(this._mpEl('div', 'oo-mp-sub', mp.mode === 'server'
       ? 'Contagem e mundo sincronizados pelo servidor próprio (autoridade da sala).'
       : 'Contagem sincronizada entre os participantes (servidor público, sem autoridade central).'));
+    if (mp.tokenInvalid) {
+      const armed = mp.newIdentityArmedAt && Date.now() - mp.newIdentityArmedAt < 15000;
+      box.appendChild(this._mpRow('🔒 Sessão protegida: identidade não reconhecida',
+        'A chave guardada neste aparelho não foi aceita pelo servidor. Seu save e o jogo solo estão intactos. Entrar como nova identidade cria um código de jogador novo (amigos/grupo do código antigo não vêm junto; peixes, moedas e save não mudam).',
+        [ this._mpBtn(armed ? '⚠️ Confirmar nova identidade' : 'Entrar como nova identidade', 'new-identity', '', 'oo-danger') ]));
+    }
     // eu
     box.appendChild(this._mpRow(
       `${leaderId === mp.sessionId ? '👑 ' : ''}${this._mpName()} (você) • Nv.${Math.max(1, Math.floor(this.state.level) || 1)}`,
@@ -27171,6 +27350,32 @@ class OceanOdysseyGame {
   _mpAction(act, arg) {
     const mp = this._mp;
     if (act === 'noop') return;
+    if (act === 'new-identity') {
+      // Só por toque explícito e com confirmação em dois passos: cria um
+      // código de jogador novo. A chave antiga NÃO é apagada (fica guardada
+      // para a identidade antiga) e o save não é tocado.
+      if (!mp.newIdentityArmedAt || Date.now() - mp.newIdentityArmedAt >= 15000) {
+        mp.newIdentityArmedAt = Date.now();
+        this._mpSysMsg('⚠️ Toque de novo em “Confirmar nova identidade” para criar um código de jogador NOVO neste servidor. Amigos e grupo do código antigo não vêm junto; seu save, peixes e moedas não mudam.');
+        this._mpRenderPanel();
+        return;
+      }
+      mp.newIdentityArmedAt = 0;
+      const oldPid = mp.social.pid;
+      this._mpDisconnect(false);
+      mp.social.pid = 'p' + Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 6);
+      mp.social.sid = 's' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      mp.sessionId = mp.social.sid;
+      if (mp.social.group && mp.social.group.leaderPid === oldPid) mp.social.group.leaderPid = mp.social.pid;
+      mp.invites = []; mp.friendStatus.clear();
+      mp.tokenInvalid = false; mp.sessionBlocked = false; mp.persistenceLabel = '';
+      this._mpSaveSocial();
+      this._mpSysMsg(`🆕 Nova identidade criada: seu novo código de jogador é ${mp.social.pid}. Passe esse código para seus amigos te adicionarem de novo.`);
+      this.notify('🆕 Nova identidade criada — conectando ao servidor…', true);
+      if (this._mpCfg().enabled) { mp.retryAt = 0; this._mpConnect(); }
+      this._mpRenderPanel(); this._mpSyncUi(true);
+      return;
+    }
     if (act === 'add-friend') {
       const r = mp.remotes.get(arg);
       if (r && r.pid && !this._mpIsFriend(r.pid)) {
