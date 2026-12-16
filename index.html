@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v18.0 CONTA, ATIVIDADES E GUILDAS</title>
+<title>Ocean Odyssey v18.1 SEGURANÇA REFORÇADA</title>
 <style>
   :root {
     color-scheme: dark;
@@ -3623,7 +3623,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v18.0 CONTA, ATIVIDADES E GUILDAS</div>
+  <div class="title-badge">OCEAN ODYSSEY v18.1 SEGURANÇA REFORÇADA</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -5170,6 +5170,13 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v18.1', title: 'Segurança Reforçada: Migração Validada e Pesca do Servidor', items: [
+    'PERFIL MIGRADO OU NATIVO 🧳🛡️: no painel online (aba Jogadores) seu perfil do servidor agora mostra a origem — «Perfil migrado 🧳» ou «Perfil nativo do servidor 🛡️». Quem tem conta mas ainda não tem perfil pode importar o slot ou tocar em «Começar perfil nativo do servidor» para começar do zero no servidor, sem tocar no save local.',
+    'IMPORTAÇÃO VALIDADA ⚖️: ao importar, o servidor confere e limita os valores enviados. O que passar do limite não entra no perfil: moedas excedentes ficam em quarentena (avisadas no painel) e cada ajuste aparece no relatório de migração, com a quantidade de ajustes e a lista detalhada. Seu save local continua intacto, com backup antes da importação, e volta ao desconectar.',
+    'PESCA DECIDIDA PELO SERVIDOR 🎣: no servidor próprio, a fisgada abre uma sessão de pesca do servidor — é ele quem define os movimentos do peixe (inclusive o corte do Tridente, quando houver), a largura da zona e as taxas de progresso. Seu aparelho só envia a posição da barra durante o minigame; no fim, quem decide se capturou, escapou ou arrebentou a linha é o servidor. Solo e modo público (broker) pescam exatamente como antes.',
+    'TROCAS SÓ ENTRE PERFIS SINCRONIZADOS 🔄: trocas reais exigem os dois jogadores com perfil autoritativo sincronizado no servidor próprio; o caminho legado foi desativado por segurança. No modo público (broker) as trocas continuam desativadas e rotuladas, sem simulação.',
+    'PRESERVADO 🛡️: save local e os 3 slots intactos (só campos aditivos), solo e broker sem mudanças de jogabilidade, mundo 2D vista de cima e qualidade Baixa/Média/Alta manual, como sempre.'
+  ] },
   { version: 'v18.0', title: 'Conta Autoritativa, Atividades, Guildas e Apresentação', items: [
     'CONTA NO SERVIDOR PRÓPRIO 👤: registre uma conta no painel online (aba Jogadores) — o servidor gera um segredo e um código de recuperação mostrados UMA VEZ, para copiar e guardar fora do jogo. Dá para entrar com a conta guardada neste aparelho, recuperar com ID + código, rotacionar o segredo e revogar sessões. Status sempre honesto: sincronizado, aguardando ou offline.',
     'PERFIL AUTORITATIVO SEM BIFURCAR 🛡️: com a conta sincronizada, moedas, inventário, varas, barcos, materiais e progresso valem no servidor. Se a conta ainda não tem perfil, você importa este slot uma única vez (backup forçado antes). Seu save local nunca é apagado nem sobrescrito: ao desconectar, o progresso local do slot volta intacto. Sem sincronizar no modo servidor, economia e pesca autoritativa ficam bloqueadas com aviso — movimento e chat continuam. Solo e modo público (broker) seguem exatamente como antes.',
@@ -7208,7 +7215,7 @@ class SaveManager {
 
       const envelope = {
         id,
-        gameVersion: parsed.gameVersion || '18.0',
+        gameVersion: parsed.gameVersion || '18.1',
         formatVersion,
         savedAt,
         reason: parsed.reason || 'legacy',
@@ -7237,7 +7244,7 @@ class SaveManager {
     const now = Date.now();
     return {
       id: `save_${now}_${Math.random().toString(36).slice(2, 7)}`,
-      gameVersion: '18.0',
+      gameVersion: '18.1',
       slotId: this.activeSlot,
       saveSystemVersion: this.saveSystemVersion,
       formatVersion: 2.8,
@@ -9989,7 +9996,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.0 CONTA, ATIVIDADES E GUILDAS, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.1 SEGURANÇA REFORÇADA, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10252,7 +10259,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.0 CONTA, ATIVIDADES E GUILDAS, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.1 SEGURANÇA REFORÇADA, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -13950,6 +13957,8 @@ c.claimed = true;
   // Encantada, eventos, Vertigo e Serpente Anciã), +6% de progresso e
   // 0,35s de atordoamento. slashGrace impede cortar no começo.
   _tridentCutRoll(f) {
+    // v18.1: pescando valendo no servidor, o corte só vem da agenda da sessão
+    if (this._v18ServerMode() && this._v18 && this._v18.catchTicket) return false;
     if (this.state.equippedRod !== 'atlantida_rod') return false;
     if (f.slashGrace > 0) return false;
     if (Math.random() >= 0.25) return false;
@@ -14009,6 +14018,7 @@ c.claimed = true;
         f.state = 'reeling';
         this.reelingInput = this._isFishHeld();
         this._el('mg-fish-hint').textContent = '';
+        this._v18StartCatchProgressStream();
       }
     } else if (f.state === 'reeling') {
       const stats = this.getEffectiveStats(null, { breakdown: false }); // v15.0: minigame não usa textos
@@ -14017,6 +14027,9 @@ c.claimed = true;
         return;
       }
       const rar = RARITIES[f.targetFish.rarity] || RARITIES.Comum;
+      // v18.1: sessão do servidor define alvos/cortes; física/visual iguais
+      const _srvSession = this._v18ServerCatchSession();
+      const _srvElapsedMs = _srvSession ? this._v18ApplyCatchSchedule(f) : null;
 
       // Barra do jogador (momentum suave estilo Fisch)
       const accel = this.reelingInput ? 1.85 : -1.55;
@@ -14030,15 +14043,16 @@ c.claimed = true;
       // Movimento SUAVE do peixe com aceleração amortecida (spring-damper steering)
       // Serpente Anciã: padrão próprio errático (fases espreita -> bote ->
       // espiral), imprevisível mas justo: velocidade limitada e telegrafada.
-      const _isSerpente = f.targetFish && f.targetFish.id === 'serpente_ancia';
-      if (_isSerpente) this._updateSerpenteMinigame(f, dt);
+      const _isSerpente = (f.targetFish && f.targetFish.id === 'serpente_ancia')
+        || Boolean(_srvSession && _srvSession.serpente);
+      if (_isSerpente && !_srvSession) this._updateSerpenteMinigame(f, dt);
       f.fishTimer -= dt;
       // v11.1: curva suave com piso — resiliência alta acalma, mas o peixe
       // nunca fica imóvel e o encantamento continua fazendo diferença.
       const resFactor = Math.max(0.45, 1 / (1 + stats.resilience / 420)) * (stats.fishMotionMult || 1);
       // Movimento cresce com a raridade: Lixo quase parado, Secreto/Relíquia voando.
       const motion = (rar.motion || 0.55) * resFactor;
-      if (f.fishTimer <= 0 && !_isSerpente) {
+      if (f.fishTimer <= 0 && !_isSerpente && !_srvSession) {
         const _beh = this._fishBehavior(f.targetFish); // v17.0: comportamento por família
         f.fishTimer = ((0.9 + Math.random() * 1.1) / (0.45 + motion * 0.55)) * _beh.timer;
         const swing = Math.min(0.5, (0.08 + motion * 0.09) * _beh.swing);
@@ -14108,14 +14122,20 @@ c.claimed = true;
 
       const inside = Math.abs(f.fishPos - f.barPos) <= halfW;
       if (inside) {
-        const rarityTimeFactor = Math.max(0.18, 1 / (1 + Math.max(0, rar.diff - 0.85) * 0.75));
-        // Maré Faminta: peixe no centro da zona (35% central) = +60%.
-        const _centerBurst = (this.state.equippedRod === 'mare_faminta'
-          && Math.abs(f.fishPos - f.barPos) <= halfW * 0.35) ? 1.6 : 1;
-        f.progress = Math.min(1, f.progress + stats.progSpeed * (f.flashMult || 1) * _centerBurst * 0.82 * rarityTimeFactor * dt);
+        if (_srvSession && _srvSession.progRate > 0) {
+          f.progress = Math.min(1, f.progress + _srvSession.progRate * dt);
+        } else {
+          const rarityTimeFactor = Math.max(0.18, 1 / (1 + Math.max(0, rar.diff - 0.85) * 0.75));
+          // Maré Faminta: peixe no centro da zona (35% central) = +60%.
+          const _centerBurst = (this.state.equippedRod === 'mare_faminta'
+            && Math.abs(f.fishPos - f.barPos) <= halfW * 0.35) ? 1.6 : 1;
+          f.progress = Math.min(1, f.progress + stats.progSpeed * (f.flashMult || 1) * _centerBurst * 0.82 * rarityTimeFactor * dt);
+        }
       } else {
         f.perfectEligible = false;
-        f.progress = Math.max(0, f.progress - (0.09 + rar.diff * 0.03) * dt);
+        const decay = (_srvSession && _srvSession.decayRate > 0)
+          ? _srvSession.decayRate : (0.09 + rar.diff * 0.03);
+        f.progress = Math.max(0, f.progress - decay * dt);
       }
 
       this._el('mg-catch-zone').style.left = `${(f.barPos - halfW) * 100}%`;
@@ -14129,14 +14149,27 @@ c.claimed = true;
       } else if (f.progress <= 0) {
         this.audio.playSnap();
         const escapedFishName = f.targetFish?.name || 'O peixe';
-        this._consumePendingBait();
-        this._damageRodDurability();
-        this._loseMomentum('peixe escapou');
         this._spawnFishingSplash(f.bobberX, f.bobberY, 1.0);
         this._armReelFx();
-        if (this._v18ServerMode() && this._v18.catchTicket) this._v18SendCatchClaim('escaped', false);
+        if (this._v18ServerMode() && this._v18.catchTicket) {
+          // servidor decide o resultado; nada é consumido/danificado local
+          this._v18SendCatchClaim();
+          this.resetFishing();
+          this.notify('🎣 O progresso chegou a 0% — resultado enviado ao servidor para confirmação…', true);
+        } else {
+          this._consumePendingBait();
+          this._damageRodDurability();
+          this._loseMomentum('peixe escapou');
+          this.resetFishing();
+          this.notify(`🐟 ${escapedFishName} escapou! O progresso chegou a 0%.`, true);
+        }
+      } else if (_srvSession && ((_srvSession.maxDurationMs > 0 && _srvElapsedMs > _srvSession.maxDurationMs)
+          || (_srvSession.expiresAt > 0 && Date.now() > _srvSession.expiresAt))) {
+        this._v18SendCatchClaim();
+        this._spawnFishingSplash(f.bobberX, f.bobberY, 1.0);
+        this._armReelFx();
         this.resetFishing();
-        this.notify(`🐟 ${escapedFishName} escapou! O progresso chegou a 0%.`, true);
+        this.notify('🎣 Tempo da sessão de pesca encerrado — resultado enviado ao servidor para confirmação…', true);
       }
     }
   }
@@ -14670,6 +14703,7 @@ c.claimed = true;
   }
 
   resetFishing() {
+    this._v18StopCatchProgressStream(); // v18.1: sem timer vazando
     // v12.0: nenhum efeito fica preso; só o recolhimento recém-armado
     // (captura/fuga/recolher) termina sua animação curta.
     const keepReel = Boolean(this._fishFx && this._fishFx.keepReelThroughReset && this._fishFx.reelT < 1);
@@ -25319,7 +25353,8 @@ if (!owned) {
       synced: false, localSubset: null, account: null, caps: null,
       pending: new Map(), act: null, guild: null, guildChat: [],
       secretOnce: null, catchTicket: null, catchClaimPending: null,
-      importArmed: false, lastRegionId: '', regionCardAt: 0,
+      importArmed: false, nativePending: false, profileMeta: null,
+      lastRegionId: '', regionCardAt: 0,
       gradCache: new Map(), npcRoutineAt: 0, secretCheckAt: 0,
       actHudKey: '', companionPos: null, weeklyChecked: ''
     };
@@ -25425,15 +25460,85 @@ if (!owned) {
         ? profile.rebirth.secrets : [];
       this.state.rebirth.secrets = [...new Set([...(prevRebirth.secrets || []), ...srvSecrets])];
     }
+    // v18.1: origem do perfil (migrado/nativo) + relatório de migração.
+    if (profile.origin === 'migrated' || profile.origin === 'native' || profile.migration) {
+      let mig = null;
+      try { mig = profile.migration ? JSON.parse(JSON.stringify(profile.migration)) : null; } catch {}
+      v.profileMeta = { origin: (profile.origin === 'migrated' || profile.origin === 'native')
+        ? profile.origin : (mig ? 'migrated' : null), migration: mig,
+        slotId: profile.slotId || null };
+    }
+    if (v.account && typeof v.account === 'object') {
+      v.account.profile = profile; v.account.exists = true;
+      if (Number(rev)) v.account.rev = Number(rev);
+    }
     v.synced = true;
     v.rev = Number(rev) || v.rev || 0;
     this._v18EnsureAdditive();
     try { this._updateHUD(); } catch {}
     return true;
   }
+  // v18.1: metadados de origem do perfil (do último perfil adotado ou da conta).
+  _v18ProfileMeta() {
+    const v = this._v18;
+    if (v && v.profileMeta && (v.profileMeta.origin || v.profileMeta.migration)) return v.profileMeta;
+    const prof = v && v.account && v.account.profile;
+    if (prof && (prof.origin || prof.migration)) {
+      return { origin: prof.origin || (prof.migration ? 'migrated' : null),
+        migration: prof.migration || null, slotId: prof.slotId || null };
+    }
+    return null;
+  }
+  _v18OriginLabel(origin) {
+    return origin === 'native' ? 'Perfil nativo do servidor 🛡️'
+      : origin === 'migrated' ? 'Perfil migrado 🧳' : '';
+  }
+  _v18HeldCoins(meta) {
+    const mig = meta && meta.migration;
+    const n = Number(mig && mig.heldCoins);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  }
+  _v18MigrationSummary(profile) {
+    const meta = profile && (profile.origin || profile.migration)
+      ? { origin: profile.origin || 'migrated', migration: profile.migration || null }
+      : this._v18ProfileMeta();
+    const label = this._v18OriginLabel(meta && meta.origin);
+    const report = (meta && meta.migration && Array.isArray(meta.migration.report))
+      ? meta.migration.report : [];
+    const held = this._v18HeldCoins(meta);
+    let txt = label ? `👤 ${label} sincronizado no servidor.` : '👤 Perfil do servidor sincronizado.';
+    if (meta && meta.origin === 'migrated') {
+      txt += report.length
+        ? ` A migração teve ${report.length} ajuste(s) de validação — veja o relatório na aba Jogadores.`
+        : ' A migração não precisou de ajustes de validação.';
+    }
+    if (held > 0) txt += ` 🪙 ${held.toLocaleString('pt-BR')} moeda(s) excedente(s) ficaram em quarentena e não entraram no perfil.`;
+    txt += ' Seu save local continua intacto.';
+    return txt;
+  }
+  _v18TradeRequiresProfile() {
+    const txt = '🔄 Trocas só entre perfis autoritativos sincronizados: os dois jogadores precisam estar com a conta e o perfil do servidor sincronizados. O caminho legado de trocas foi desativado por segurança — nenhum item foi movido.';
+    if (this._mp) {
+      this._mp.trade = null; this._mp.tradeReq = null; this._mp.tradeResult = txt;
+    }
+    this._mpSysMsg(txt);
+    this.notify(txt, true);
+    try { this._mpRenderPanel(); this._mpSyncUi(true); } catch {}
+  }
   _v18RestoreLocal(reason) {
     const v = this._v18;
-    if (!v || !v.synced) return;
+    this._v18StopCatchProgressStream();
+    if (v) { v.nativePending = false; v.importArmed = false; }
+    if (!v || !v.synced) {
+      // mesmo sem sincronizar, uma pesca de servidor em andamento não pode
+      // virar captura local ao cair a conexão
+      if (v && v.catchTicket && this.fishing && this.fishing.state !== 'idle') {
+        v.catchTicket = null; this.resetFishing();
+      }
+      return;
+    }
+    const hadServerCatch = Boolean(v.catchTicket && this.fishing
+      && ['bitePending', 'bite', 'reeling'].includes(this.fishing.state));
     if (v.localSubset) {
       for (const k of this._v18ProfileKeys()) {
         if (v.localSubset[k] !== undefined) {
@@ -25444,6 +25549,7 @@ if (!owned) {
     v.synced = false;
     v.localSubset = null;
     v.catchTicket = null;
+    if (hadServerCatch) this.resetFishing();
     try { this._updateHUD(); } catch {}
     if (reason) this._mpSysMsg(`🛡️ Perfil do servidor encerrado (${reason}). Seu progresso local deste slot foi restaurado intacto — nada do servidor sobrescreveu seu save.`);
   }
@@ -25483,16 +25589,20 @@ if (!owned) {
     v.account = acc;
     if (acc && acc.profile && typeof acc.profile === 'object') {
       this._v18AdoptProfile(acc.profile, acc.rev);
-      this._mpSysMsg('👤 Conta do servidor sincronizada: inventário, moedas e progresso autoritativos ativos neste slot. Seu save local continua guardado e volta ao desconectar.');
+      this._mpSysMsg(`👤 Conta do servidor sincronizada: inventário, moedas e progresso autoritativos ativos neste slot. ${this._v18MigrationSummary(acc.profile)}`);
     } else if (acc && acc.exists) {
-      this._mpSysMsg('👤 Conta encontrada neste servidor, mas ainda sem perfil. Abra o painel online (aba Jogadores) para importar este slot uma única vez — um backup é feito antes.');
+      this._mpSysMsg('👤 Conta encontrada neste servidor, mas ainda sem perfil. Abra o painel online (aba Jogadores) para importar este slot uma única vez (backup antes; valores validados e limitados pelo servidor) ou começar um perfil nativo do servidor do zero.');
     } else if (this._v18ServerMode()) {
       this._mpSysMsg('👤 Sem conta neste servidor ainda: abra o painel online (aba Jogadores) para registrar uma conta ou recuperar a sua. Até sincronizar, ações de economia ficam bloqueadas neste modo (movimento e chat funcionam).');
     }
     // Reenvia transações pendentes (opId idempotente no servidor), no
     // formato de fio já traduzido; sem perfil sincronizado, espera.
     if (v.synced) {
-      for (const [opId, tx] of v.pending) {
+      for (const [opId, tx] of [...v.pending]) {
+        if (tx.kind === 'profile-import' || tx.kind === 'profile-create-native') {
+          v.pending.delete(opId); v.nativePending = false; v.importArmed = false;
+          continue; // perfil já existe: não reenvia importação/criação
+        }
         if (tx.wire) this._mpWsSend(tx.wire);
       }
     }
@@ -25528,7 +25638,7 @@ if (!owned) {
     if (v.synced) { this.notify('👤 Este slot já está sincronizado com o perfil do servidor.', true); return; }
     if (!v.importArmed) {
       v.importArmed = true;
-      this._mpSysMsg('⚠️ Importar este slot para a conta do servidor é uma vez só: o perfil do servidor passa a valer neste modo. Um backup completo do slot é feito antes, e seu save local continua existindo (ele volta ao desconectar). Toque de novo para confirmar.');
+      this._mpSysMsg('⚠️ Importar este slot para a conta do servidor é uma vez só: o perfil do servidor passa a valer neste modo. Os valores enviados serão validados e limitados pelo servidor — o que passar do limite não entra no perfil (moedas excedentes ficam em quarentena) e cada ajuste aparece no relatório de migração. Um backup completo do slot é feito antes, e seu save local continua intacto (ele volta ao desconectar). Toque de novo para confirmar.');
       this._mpRenderPanel();
       return;
     }
@@ -25557,9 +25667,36 @@ if (!owned) {
     const wire = { t: 'profile-import', opId, slotId: this.saver.activeSlot,
       profile: subset, fingerprint: this._v18Fingerprint(subset) };
     v.pending.set(opId, { kind: 'profile-import', payload: {}, applyLocal: null, wire,
-      onAck: (ok) => { if (ok) this.notify('👤 Slot importado para a conta do servidor!', true); } });
+      onAck: null });
     this._mpWsSend(wire);
     this._mpSysMsg('👤 Importando este slot para a conta do servidor… aguardando confirmação.');
+  }
+  // v18.1: perfil nativo — começa do zero no servidor, sem importar o slot.
+  // O save local não é tocado; ao desconectar ele volta intacto, como na importação.
+  _v18CreateNativeProfile() {
+    const v = this._v18;
+    if (!this._v18ServerMode() || this._mp.status !== 'on') {
+      this.notify('👤 Perfil nativo só conectado ao servidor próprio.', true); return;
+    }
+    const existingProfile = v.account && v.account.profile;
+    if (v.synced || (existingProfile
+        && (!existingProfile.slotId || existingProfile.slotId === this.saver.activeSlot))) {
+      this.notify('👤 Esta conta já tem perfil no servidor neste slot.', true); return;
+    }
+    if (v.nativePending) { this.notify('👤 Criando o perfil nativo… aguardando o servidor.', true); return; }
+    const opId = this._v18OpId('native');
+    const wire = { t: 'profile-create-native', opId, slotId: this.saver.activeSlot };
+    v.nativePending = true;
+    v.pending.set(opId, { kind: 'profile-create-native', payload: {}, applyLocal: null, wire,
+      onAck: () => { v.nativePending = false; } });
+    const sent = this._mpWsSend(wire);
+    if (!sent) {
+      v.pending.delete(opId); v.nativePending = false;
+      this.notify('👤 Sem conexão com o servidor agora: perfil nativo não foi criado. Tente de novo conectado.', true);
+      return;
+    }
+    this._mpSysMsg('🛡️ Criando perfil nativo do servidor (começa do zero no servidor; seu save local continua intacto)… aguardando confirmação.');
+    this._mpRenderPanel();
   }
   // Traduz os kinds internos da UI p/ o contrato do servidor (README §8.2):
   // buy{cat,id,qty}, equip{cat,id}, fav, aquarium{dir}, claim{source,id}...
@@ -25654,7 +25791,14 @@ if (!owned) {
     if (ok) {
       if (profile) this._v18AdoptProfile(profile, msg.rev || (msg.account && msg.account.rev));
       else if (tx && tx.applyLocal) tx.applyLocal();
-      if (msg.message) this.notify(String(msg.message).slice(0, 240), true);
+      if ((tx && (tx.kind === 'profile-import' || tx.kind === 'profile-create-native'))
+          || msg.t === 'profile-import-result' || msg.t === 'profile-create-native-result'
+          || msg.t === 'profile-native-result') {
+        v.importArmed = false; v.nativePending = false;
+        const summary = this._v18MigrationSummary(profile);
+        this.notify(summary, true);
+        this._mpSysMsg(summary);
+      } else if (msg.message) this.notify(String(msg.message).slice(0, 240), true);
       else if (tx && profile) {
         const r = msg.result || {};
         const bits = [];
@@ -25677,7 +25821,11 @@ if (!owned) {
           this.openModal(this.currentModalSection, this.currentModalTab);
         }
       } catch {}
+    } else if (String(msg.error || msg.code || msg.reason || '') === 'trade-requires-profile') {
+      this._v18TradeRequiresProfile();
     } else {
+      if (tx && tx.kind === 'profile-import') v.importArmed = false;
+      if (tx && tx.kind === 'profile-create-native') v.nativePending = false;
       const why = String(msg.message || msg.reason || msg.error || 'recusada pelo servidor').slice(0, 200);
       this.notify(`🖥️ O servidor recusou a ação (${why}). Nada foi alterado.`, true);
       this._mpSysMsg(`🖥️ Transação recusada pelo servidor: ${why}. Seu inventário continua como estava.`);
@@ -25707,6 +25855,114 @@ if (!owned) {
       companionId: (st.companions && st.companions.active) || ''
     };
   }
+  /* v18.1: sessão de pesca do servidor. O servidor define agenda de
+     movimentos (alvos + cortes), largura da zona e taxas; o cliente só
+     aplica os alvos no minigame e transmite a posição da barra. Quem
+     decide o resultado é o servidor, no catch-result. */
+  _v18NormalizeCatchSession(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const num = (x, lo, hi) => {
+      const n = Number(x);
+      return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : null;
+    };
+    const schedule = (Array.isArray(raw.schedule) ? raw.schedule : [])
+      .slice(0, 500)
+      .map((e) => (e && typeof e === 'object') ? {
+        atMs: Math.max(0, Math.round(Number(e.atMs) || 0)),
+        target: num(e.target, 0.04, 0.96) ?? 0.5,
+        cut: e.cut === true
+      } : null)
+      .filter(Boolean)
+      .sort((a, b) => a.atMs - b.atMs);
+    const startedAt = Number(raw.startedAt) || 0;
+    // alinha o relógio local ao início da sessão no servidor (se plausível)
+    let initialElapsed = 0;
+    if (startedAt > 0) {
+      const diff = Date.now() - startedAt;
+      if (diff >= 0 && diff <= 10000) initialElapsed = diff;
+    }
+    return {
+      sessionId: String(raw.sessionId || '').slice(0, 80),
+      seed: raw.seed ?? null,
+      startedAt,
+      minDurationMs: Math.max(0, Math.round(Number(raw.minDurationMs) || 0)),
+      maxDurationMs: Math.max(0, Math.round(Number(raw.maxDurationMs) || 0)),
+      expiresAt: Number(raw.expiresAt) || 0,
+      barWidth: num(raw.barWidth, 0.05, 0.9),
+      progRate: num(raw.progRate, 0, 2),
+      decayRate: num(raw.decayRate, 0, 2),
+      schedule,
+      serpente: raw.serpente === true,
+      receivedAtPerf: performance.now() - initialElapsed,
+      seq: 0, schedIdx: 0, samples: 0, finalSent: false
+    };
+  }
+  _v18ServerCatchSession() {
+    const v = this._v18;
+    if (!v || !this._v18ServerMode() || !v.catchTicket || v.catchTicket.claimed) return null;
+    return v.catchTicket.session || null;
+  }
+  _v18CatchElapsedMs(session) {
+    if (!session) return 0;
+    return Math.max(0, Math.round(performance.now() - session.receivedAtPerf));
+  }
+  _v18SendCatchProgress(isFinal) {
+    const v = this._v18;
+    const session = v && v.catchTicket && v.catchTicket.session;
+    if (!session || !v.catchTicket.ticketId) return false;
+    if (isFinal) {
+      if (session.finalSent || session.samples <= 0) return false;
+      session.finalSent = true;
+    } else if (v.catchTicket.claimed) return false;
+    session.samples++;
+    return this._mpWsSend({ t: 'catch-progress', ticketId: v.catchTicket.ticketId,
+      seq: session.seq++, elapsedMs: this._v18CatchElapsedMs(session),
+      barPos: Math.max(0, Math.min(1, Number(this.fishing.barPos) || 0)) });
+  }
+  _v18StartCatchProgressStream() {
+    this._v18StopCatchProgressStream();
+    if (!this._v18ServerCatchSession()) return;
+    this._v18SendCatchProgress(false); // amostra inicial ao entrar no minigame
+    this._v18CatchProgressTimer = setInterval(() => {
+      if (this.fishing && this.fishing.state === 'reeling') this._v18SendCatchProgress(false);
+    }, 100);
+  }
+  _v18StopCatchProgressStream() {
+    if (this._v18CatchProgressTimer) {
+      clearInterval(this._v18CatchProgressTimer);
+      this._v18CatchProgressTimer = null;
+    }
+  }
+  // Corte agendado pelo servidor: mesmo visual/efeito do corte do Tridente
+  // (+6% de progresso, 0,35s de atordoamento, corte amarelo fino com som),
+  // sem rolagem local de chance no modo servidor.
+  _v18ApplyScheduledCut(f) {
+    f.progress = Math.min(1, f.progress + 0.06);
+    f.stunTimer = Math.max(f.stunTimer || 0, 0.35);
+    this.audio.playSlash();
+    const slashEl = document.getElementById('mg-slash');
+    if (slashEl) {
+      slashEl.style.left = `${f.fishPos * 100}%`;
+      slashEl.style.filter = '';
+      slashEl.classList.remove('slash-active');
+      void slashEl.offsetWidth;
+      slashEl.classList.add('slash-active');
+    }
+  }
+  // Aplica os alvos/cortes da agenda cujo horário já chegou. Retorna o
+  // tempo decorrido da sessão (ms) ou null sem sessão do servidor.
+  _v18ApplyCatchSchedule(f) {
+    const session = this._v18ServerCatchSession();
+    if (!session) return null;
+    const elapsedMs = this._v18CatchElapsedMs(session);
+    while (session.schedIdx < session.schedule.length
+        && session.schedule[session.schedIdx].atMs <= elapsedMs) {
+      const ev = session.schedule[session.schedIdx++];
+      f.fishTarget = ev.target;
+      if (ev.cut) this._v18ApplyScheduledCut(f);
+    }
+    return elapsedMs;
+  }
   _v18StartServerCatch(stats) {
     const f = this.fishing;
     if (!this._v18Synced()) {
@@ -25729,6 +25985,8 @@ if (!owned) {
     }, 8000);
   }
   _v18CatchTicketTimeout(why) {
+    this._v18StopCatchProgressStream();
+    clearTimeout(this._v18TicketTimer);
     if (this.fishing.state !== 'bitePending') return;
     this._v18.catchTicket = null;
     this.resetFishing();
@@ -25740,11 +25998,14 @@ if (!owned) {
     const f = this.fishing;
     if (!v.catchTicket || f.state !== 'bitePending') return;
     if (msg.ok === false || msg.error) { this._v18CatchTicketTimeout(String(msg.message || msg.reason || msg.error || 'recusado')); return; }
-    const ticketId = String(msg.ticketId || msg.id || '');
+    const ticketId = String(msg.ticketId || msg.id
+      || (msg.ticket && (msg.ticket.ticketId || msg.ticket.id)) || '');
     if (!ticketId) { this._v18CatchTicketTimeout('ticket inválido'); return; }
     clearTimeout(this._v18TicketTimer);
     const stats = v.catchTicket.stats || this.getEffectiveStats();
-    const rarity = String(msg.rarity || 'Comum');
+    const session = this._v18NormalizeCatchSession(
+      msg.session || (msg.ticket && msg.ticket.session) || null);
+    let rarity = String(msg.rarity || 'Comum');
     const shape = String(msg.shape || 'dart');
     // Peixe-placeholder só para comportamento/exclamação do minigame;
     // espécie, peso e valor reais vêm no catch-result do servidor.
@@ -25755,28 +26016,44 @@ if (!owned) {
       fish = FISH_DATABASE.find(x => x.rarity === rarity && x.shape === shape)
         || FISH_DATABASE.find(x => x.rarity === rarity) || FISH_DATABASE[0];
     }
-    v.catchTicket = { opId: v.catchTicket.opId, ticketId, rarity, shape,
-      lineBreak: msg.lineBreak === true, expiresAt: Number(msg.expiresAt) || 0, stats };
+    if (session && session.serpente) {
+      const serp = FISH_DATABASE.find(x => x.id === 'serpente_ancia');
+      if (serp) { fish = serp; rarity = serp.rarity; }
+    }
+    v.catchTicket = { opId: v.catchTicket.opId, ticketId, rarity, shape, session,
+      lineBreak: msg.lineBreak === true,
+      expiresAt: (session && session.expiresAt) || Number(msg.expiresAt) || 0, stats };
     if (msg.lineBreak === true) {
       this.audio.playSnap();
-      this._v18SendCatchClaim('escaped', false, 'line-break');
+      this._v18SendCatchClaim();
       this.resetFishing();
-      this.notify('💥 A linha arrebentou! O servidor sorteou um peixe pesado demais para esta vara.', true);
+      this.notify('💥 A linha não aguentou o peso! Resultado enviado ao servidor para confirmação…', true);
       this._updateHUD();
       return;
+    }
+    if (!session) {
+      const warn = '⚠️ Servidor sem sessão de pesca v18.1 (versão incompatível): o minigame roda local, mas o resultado vai só com o ticket e o servidor antigo pode recusar a captura. Atualize o servidor para a pesca decidida por ele.';
+      this.notify(warn, true);
+      this._mpSysMsg(warn);
     }
     f.state = 'reeling';
     f.targetFish = fish;
     f.targetMutation = MUTATIONS[0];
     f.targetWeight = fish.minKg || 1;
-    f.barWidth = stats.control;
+    f.barWidth = (session && session.barWidth) ? session.barWidth : stats.control;
     f.barPos = 0.5; f.barVel = 0; f.fishPos = 0.5; f.fishVel = 0;
     f.fishTarget = 0.5; f.fishTimer = 0.45; f.progress = 0;
     f.stunTimer = 0; f._serpPhase = 'espreita'; f._serpT = 0;
     f._serpNext = 0.9 + Math.random() * 0.7; f._serpDir = Math.random() < 0.5 ? -1 : 1;
     f._boltCd = 0; f._lastFishDir = 0; f.freezeTimer = 0; f.slashGrace = 1.2;
     f.perfectEligible = true; f.flashMult = 1;
-    if (stats.ench && stats.ench.special === 'flashline') f.flashMult = Math.random() < 0.25 ? 2 : 1.15;
+    if (session && session.serpente) {
+      f._serpSpringK = 9; f._serpDamping = 1.6; f._serpMaxVel = 0.8;
+      const marker = document.getElementById('mg-fish-marker');
+      if (marker) marker.style.filter = 'drop-shadow(0 0 4px rgba(57,255,106,.65))';
+    }
+    // com sessão do servidor as taxas já vêm definidas: sem multiplicador local
+    if (!session && stats.ench && stats.ench.special === 'flashline') f.flashMult = Math.random() < 0.25 ? 2 : 1.15;
     this._el('mg-fish-hint').textContent = '';
     document.body.classList.add('fishing-focus');
     this._setFishingProgress(0);
@@ -25792,13 +26069,16 @@ if (!owned) {
     this.reelingInput = false;
     this._updateHUD();
   }
-  _v18SendCatchClaim(outcome, perfect, reason) {
+  // v18.1: o cliente NÃO declara resultado — envia só o ticket; o servidor
+  // decide captura/fuga/linha arrebentada a partir da sessão e das amostras.
+  _v18SendCatchClaim() {
     const v = this._v18;
     if (!v.catchTicket || !v.catchTicket.ticketId || v.catchTicket.claimed) return false;
+    this._v18SendCatchProgress(true); // amostra final antes do claim
+    this._v18StopCatchProgressStream();
     v.catchTicket.claimed = true;
     const msg = { t: 'catch-claim', ticketId: v.catchTicket.ticketId,
-      opId: this._v18OpId('claim'), perfect: Boolean(perfect), outcome };
-    if (reason) msg.reason = reason;
+      opId: this._v18OpId('claim') };
     v.catchClaimPending = msg;
     const sent = this._mpWsSend(msg);
     if (!sent) this.notify('🎣 Resultado da pesca pendente: será enviado ao reconectar (opId idempotente).', true);
@@ -25806,8 +26086,7 @@ if (!owned) {
   }
   _v18CompleteServerCatch() {
     const f = this.fishing;
-    const perfect = Boolean(f.perfectEligible);
-    this._v18SendCatchClaim('caught', perfect);
+    this._v18SendCatchClaim();
     this._spawnFishingSplash(f.bobberX, f.bobberY, 1.2);
     this._armReelFx();
     this.resetFishing();
@@ -25817,13 +26096,20 @@ if (!owned) {
   }
   _v18OnCatchResult(msg) {
     const v = this._v18;
+    this._v18StopCatchProgressStream();
+    clearTimeout(this._v18TicketTimer);
     v.catchClaimPending = null;
     v.catchTicket = null;
+    if (this.fishing && ['bitePending', 'bite', 'reeling'].includes(this.fishing.state)) {
+      this.resetFishing();
+      document.body.classList.remove('fishing-focus');
+    }
     const ok = msg.ok !== false && !msg.error && msg.outcome === 'caught' && !!msg.fish;
     if (msg.profile) this._v18AdoptProfile(msg.profile, msg.rev);
     if (!ok) {
       if (msg.outcome === 'escaped' || msg.escaped) this.notify('🐟 O peixe escapou. Nenhuma recompensa foi concedida.', true);
       else if (msg.outcome === 'line-break') this.notify('💥 A linha arrebentou! O servidor sorteou um peixe pesado demais para esta vara.', true);
+      else if (msg.outcome === 'rejected') this.notify(`🎣 O servidor rejeitou esta captura (${String(msg.message || msg.reason || msg.error || 'sessão inválida').slice(0, 160)}). Nada foi concedido localmente.`, true);
       else this.notify(`🎣 O servidor não confirmou a captura (${String(msg.message || msg.reason || msg.error || 'recusada').slice(0, 160)}). Nada foi concedido localmente.`, true);
       this._updateHUD();
       return;
@@ -25924,7 +26210,7 @@ if (!owned) {
   _v18RenderAccount(box) {
     const v = this._v18;
     const serverMode = this._v18ServerMode();
-    box.appendChild(this._mpEl('div', 'oo-mp-sec', '👤 Conta do servidor (v18)'));
+    box.appendChild(this._mpEl('div', 'oo-mp-sec', '👤 Conta do servidor (v18.1)'));
     if (!serverMode) {
       box.appendChild(this._mpEl('div', 'oo-mp-note',
         'Modo público (broker): sem conta e sem autoridade — seu progresso é só local, como sempre. Conta, perfil autoritativo, atividades e guildas só existem no servidor próprio (cole o endereço wss:// em Configurações).'));
@@ -25938,6 +26224,46 @@ if (!owned) {
         ? (acc && acc.exists ? '🟡 Conta existe, perfil ainda não sincronizado/importado.' : '🟡 Conectado, sem conta sincronizada neste servidor.')
         : '🔴 Offline do servidor: movimento/chat local seguem, economia e pesca autoritativa bloqueadas até reconectar.';
     box.appendChild(this._mpEl('div', 'oo-mp-note', status));
+    const meta = this._v18ProfileMeta();
+    if (meta && meta.origin && (!meta.slotId || meta.slotId === this.saver.activeSlot)) {
+      box.appendChild(this._mpEl('div', 'oo-mp-note', this._v18OriginLabel(meta.origin)
+        + (meta.origin === 'migrated'
+          ? ' — este perfil veio da importação do seu slot, validada pelo servidor.'
+          : ' — este perfil nasceu no servidor e só progride com ações confirmadas por ele.')));
+      const held = this._v18HeldCoins(meta);
+      if (held > 0) {
+        box.appendChild(this._mpEl('div', 'oo-mp-note',
+          `⚖️ Quarentena da migração: 🪙 ${held.toLocaleString('pt-BR')} moeda(s) acima do limite não entraram no perfil do servidor e ficam retidas em quarentena. Seu save local continua com os valores originais.`));
+      }
+      const mig = meta.migration || {};
+      const report = Array.isArray(mig.report) ? mig.report : [];
+      if (meta.origin === 'migrated' || report.length) {
+        const when = Number(mig.importedAt)
+          ? ` em ${new Date(Number(mig.importedAt)).toLocaleString('pt-BR')}` : '';
+        if (!report.length) {
+          box.appendChild(this._mpEl('div', 'oo-mp-sub',
+            `🧾 Relatório de migração${when}: nenhum ajuste foi necessário — todos os valores importados estavam dentro dos limites.`));
+        } else {
+          const det = this._mpEl('details', 'oo-mp-note');
+          const sum = this._mpEl('summary', '',
+            `🧾 Relatório de migração${when}: ${report.length} ajuste(s) de validação — toque para ver`);
+          sum.style.cursor = 'pointer';
+          det.appendChild(sum);
+          report.slice(0, 50).forEach((r) => {
+            const field = String((r && r.field) || 'campo').slice(0, 60);
+            const action = String((r && r.action) || 'ajustado').slice(0, 60);
+            const detail = String((r && r.detail) || '').slice(0, 200);
+            det.appendChild(this._mpEl('div', 'oo-mp-sub',
+              `• ${field}: ${action}${detail ? ` — ${detail}` : ''}`));
+          });
+          if (report.length > 50) {
+            det.appendChild(this._mpEl('div', 'oo-mp-sub',
+              `… e mais ${report.length - 50} ajuste(s).`));
+          }
+          box.appendChild(det);
+        }
+      }
+    }
     if (stored) box.appendChild(this._mpEl('div', 'oo-mp-sub', `Conta guardada neste aparelho: ${stored.accountId} (segredo nunca é exibido).`));
     if (v.secretOnce) {
       const s = v.secretOnce;
@@ -25968,13 +26294,17 @@ if (!owned) {
     recRow.appendChild(this._mpBtn('Recuperar', 'v18-recover', '', 'oo-ghost', this._mp.status !== 'on'));
     box.appendChild(recRow);
     // importação / pendências
-    if (acc && acc.exists && !acc.profile && !v.synced) {
+    const profileForSlot = acc && acc.profile
+      && (!acc.profile.slotId || acc.profile.slotId === this.saver.activeSlot);
+    if (acc && acc.exists && !profileForSlot && !v.synced) {
       const row = this._mpEl('div', 'oo-mp-row');
       row.appendChild(this._mpBtn(v.importArmed ? '⚠️ Confirmar importação deste slot' : '⬆️ Importar este slot (uma vez, com backup)',
-        'v18-import', '', v.importArmed ? 'oo-danger' : ''));
+        'v18-import', '', v.importArmed ? 'oo-danger' : '', this._mp.status !== 'on'));
+      row.appendChild(this._mpBtn(v.nativePending ? '🛡️ Criando perfil nativo…' : '🛡️ Começar perfil nativo do servidor',
+        'v18-create-native', '', 'oo-ghost', this._mp.status !== 'on' || v.nativePending));
       box.appendChild(row);
       box.appendChild(this._mpEl('div', 'oo-mp-sub',
-        'A conta ainda não tem perfil. Importar envia moedas, inventário e progresso deste slot para o servidor (backup forçado antes). Depois, o perfil do servidor vale neste modo; seu save local continua existindo e volta ao desconectar.'));
+        'A conta ainda não tem perfil neste slot. Importar envia moedas, inventário e progresso deste slot para o servidor (backup forçado antes) — os valores serão validados e limitados pelo servidor, o excedente fica em quarentena e cada ajuste aparece no relatório de migração. Ou comece um perfil nativo do servidor, do zero, sem importar nada. Nos dois casos, depois o perfil do servidor vale neste modo e seu save local continua intacto, voltando ao desconectar.'));
     }
     const claims = (acc && Array.isArray(acc.pendingClaims)) ? acc.pendingClaims : [];
     if (claims.length) {
@@ -26254,8 +26584,13 @@ if (!owned) {
   _v18OnServerExtra(msg) {
     const v = this._v18;
     if (msg.t === 'auth-ok') { this._v18OnAuthOk(msg); return true; }
-    if (msg.t === 'econ-result' || msg.t === 'profile-import-result') {
+    if (msg.t === 'econ-result' || msg.t === 'profile-import-result'
+        || msg.t === 'profile-create-native-result' || msg.t === 'profile-native-result') {
       this._v18OnEconResult(msg); return true;
+    }
+    if (typeof msg.t === 'string' && msg.t.startsWith('trade-')
+        && String(msg.error || msg.code || msg.reason || '') === 'trade-requires-profile') {
+      this._v18TradeRequiresProfile(); return true;
     }
     if (msg.t === 'profile-sync-result') {
       if (msg.profile) this._v18AdoptProfile(msg.profile, msg.rev);
@@ -26375,6 +26710,7 @@ if (!owned) {
       }
       case 'v18-hide-secret': v.secretOnce = null; break;
       case 'v18-import': this._v18ImportSlot(); break;
+      case 'v18-create-native': this._v18CreateNativeProfile(); break;
       case 'v18-claim-pending':
         this._mpWsSend({ t: 'claim-ack', opId: this._v18OpId('ack'), claimId: arg });
         break;
@@ -27356,6 +27692,9 @@ if (!owned) {
         this.notify('🌀 Já há um redemoinho ativo nesta sala.', true);
       } else if (code === 'event-active') {
         this.notify('🌊 Já há um evento oceânico ativo nesta sala.', true);
+      } else if (code === 'trade-requires-profile'
+          || String(msg.error || '') === 'trade-requires-profile') {
+        this._v18TradeRequiresProfile();
       } else if (code === 'player-unavailable' || code === 'player-not-found') {
         // troca não fica travada esperando quem está reconectando
         if (mp.trade) mp.trade = null;
@@ -27403,6 +27742,7 @@ if (!owned) {
 
   _mpDisconnect(sendBye) {
     const mp = this._mp;
+    this._v18StopCatchProgressStream();
     if (mp.mode === 'server') this._v18RestoreLocal('desconexão');
     mp.connGen++; // invalida callbacks da conexão que está saindo
     if (mp.ws) {
@@ -28996,11 +29336,11 @@ if (!owned) {
     const serverCfg = this._mpServerMode();
     const serverOn = mp.mode === 'server' && mp.status === 'on';
     box.appendChild(this._mpEl('div', 'oo-mp-note', serverOn
-      ? '🔄 Trocas reais pelo servidor próprio: ele guarda as ofertas, as confirmações e só transfere quando os dois confirmam a mesma oferta. ⚠️ VARAS NUNCA podem ser trocadas. Peixes favoritos ⭐ também não entram.'
+      ? '🔄 Trocas reais pelo servidor próprio, só entre perfis autoritativos sincronizados: ele guarda as ofertas, as confirmações e só transfere quando os dois confirmam a mesma oferta. O caminho legado foi desativado por segurança. ⚠️ VARAS NUNCA podem ser trocadas. Peixes favoritos ⭐ também não entram.'
       : serverCfg
         ? '🔄 Trocas reais só funcionam conectado ao servidor próprio (agora você está sem conexão com ele). Conecte e tente de novo — nenhum item é movido sem o servidor confirmar.'
         : cfg.enabled
-          ? '🔄 Trocas reais só no servidor próprio. No modo público (broker) não há autoridade para validar a troca nem impedir duplicação, então trocas ficam desativadas aqui. Hospede o servidor do Ocean Odyssey e cole o endereço wss:// em Configurações.'
+          ? '🔄 Trocas reais só no servidor próprio, entre perfis autoritativos sincronizados. No modo público (broker) não há autoridade para validar a troca nem impedir duplicação, então trocas ficam desativadas aqui e o caminho legado foi desativado por segurança. Hospede o servidor do Ocean Odyssey e cole o endereço wss:// em Configurações.'
           : '🔄 Trocas reais só no servidor próprio, com o online ligado. Ligue o online em Configurações e use o endereço do seu servidor.'));
     if (mp.tradeResult) {
       box.appendChild(this._mpEl('div', 'oo-mp-note', mp.tradeResult));
@@ -29371,6 +29711,10 @@ if (!owned) {
     const tid = String(msg.tid || '').slice(0, 40);
     if (kind === 'trade-commit') { this._tradeCommit(msg); return; }
     if (kind === 'trade-abort') {
+      if (String(msg.reason || msg.error || msg.code || '') === 'trade-requires-profile') {
+        this._v18TradeRequiresProfile();
+        return;
+      }
       if (mp.trade && mp.trade.tid === tid) {
         const reasons = {
           'peer-disconnected': 'o outro jogador desconectou',
@@ -29380,6 +29724,7 @@ if (!owned) {
           'canceled': 'a troca foi cancelada',
           'declined': 'a troca foi recusada',
           'invalid-offer': 'uma oferta era inválida',
+          'trade-requires-profile': 'trocas só entre perfis autoritativos sincronizados (caminho legado desativado por segurança)',
           'item-missing': 'um item ofertado não estava mais no inventário'
         };
         const reason = reasons[String(msg.reason || '')] || 'o servidor encerrou a negociação';
