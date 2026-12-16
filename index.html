@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v17.1.1 REBIRTH EXPANSION</title>
+<title>Ocean Odyssey v17.1.2 REBIRTH EXPANSION</title>
 <style>
   :root {
     color-scheme: dark;
@@ -3547,7 +3547,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v17.1.1 REBIRTH EXPANSION</div>
+  <div class="title-badge">OCEAN ODYSSEY v17.1.2 REBIRTH EXPANSION</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -5091,6 +5091,9 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v17.1.2', title: 'Corte do Tridente em Todos os Peixes', items: [
+    'CORTE DO TRIDENTE CORRIGIDO 🔱: auditoria nas 218 espécies achou que a Serpente Anciã nunca era cortada (o padrão próprio dela pulava a rolagem) e que a chance por movimento variava com a família do peixe (de 13,75% a 47,5%). Agora o Tridente de Atlântida corta TODOS os peixes — Lixo, todas as raridades, Relíquia Encantada, peixes de evento, de Vertigo e a Serpente Anciã (a cada mudança de fase dela) — com 25% de chance por movimento, +6% de progresso e 0,35s de atordoamento, corte amarelo fino com som rápido e sem cortar no começo do minigame.'
+  ] },
   { version: 'v17.1.1', title: 'Exótico Colorido', items: [
     'EXÓTICO COLORIDO 🌈: a raridade Exótico agora é representada pela cor colorida (arco-íris) em todo lugar — nome e rótulo no inventário, bestiário e aquário, moldura arco-íris nos cartões, etiqueta do aquário, itens de troca, avisos de captura no chat, botão Exótico do mercado e textos de vara/conquista que citam a raridade. O banner de captura e a exclamação da mordida já eram coloridos e continuam. A cor da mutação continua separada, no colchete, e o rótulo continua escrito "Exótico".'
   ] },
@@ -9872,7 +9875,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.1.1 REBIRTH EXPANSION, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.1.2 REBIRTH EXPANSION, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10135,7 +10138,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.1.1 REBIRTH EXPANSION, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.1.2 REBIRTH EXPANSION, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -13767,6 +13770,28 @@ class OceanOdysseyGame {
     }
   }
 
+  // Corte do Tridente de Atlântida: 25% de chance a cada movimento do
+  // peixe (qualquer espécie/família/raridade, incl. Lixo, Relíquia
+  // Encantada, eventos, Vertigo e Serpente Anciã), +6% de progresso e
+  // 0,35s de atordoamento. slashGrace impede cortar no começo.
+  _tridentCutRoll(f) {
+    if (this.state.equippedRod !== 'atlantida_rod') return false;
+    if (f.slashGrace > 0) return false;
+    if (Math.random() >= 0.25) return false;
+    f.progress = Math.min(1, f.progress + 0.06);
+    f.stunTimer = Math.max(f.stunTimer || 0, 0.35);
+    this.audio.playSlash();
+    const slashEl = document.getElementById('mg-slash');
+    if (slashEl) {
+      slashEl.style.left = `${f.fishPos * 100}%`;
+      slashEl.style.filter = ''; // corte sempre amarelo (sem filtro do Chaotic)
+      slashEl.classList.remove('slash-active');
+      void slashEl.offsetWidth;
+      slashEl.classList.add('slash-active');
+    }
+    return true;
+  }
+
   _updateFishing(dt) {
     const f = this.fishing;
     if (f.state === 'charging') {
@@ -13888,19 +13913,8 @@ class OceanOdysseyGame {
           }
           if (_newDir) f._lastFishDir = _newDir;
         }
-        // Corte do tridente: 25% por movimento, +6% progresso, 0,35s atordoado
-        if (this.state.equippedRod === 'atlantida_rod' && !(f.slashGrace > 0) && Math.random() < Math.min(0.85, 0.25 * _beh.timer)) {
-          f.progress = Math.min(1, f.progress + 0.06);
-          f.stunTimer = 0.35;
-          this.audio.playSlash();
-          const slashEl = document.getElementById('mg-slash');
-          if (slashEl) {
-            slashEl.style.left = `${f.fishPos * 100}%`;
-            slashEl.classList.remove('slash-active');
-            void slashEl.offsetWidth;
-            slashEl.classList.add('slash-active');
-          }
-        }
+        // Corte do tridente: 25% por movimento em TODOS os peixes
+        this._tridentCutRoll(f);
       }
 
       if (f.stunTimer > 0) f.stunTimer -= dt;
@@ -14026,6 +14040,9 @@ class OceanOdysseyGame {
     const marker = document.getElementById('mg-fish-marker');
     if (f._serpT >= (f._serpNext || 0)) {
       f._serpT = 0;
+      // v17.1.2: mudança de fase é o "movimento" da Serpente — o corte
+      // do tridente rola aqui também (antes ela nunca era cortada).
+      this._tridentCutRoll(f);
       if (f._serpPhase === 'espreita') {
         // bote: alvo no extremo oposto (ou atravessando o centro)
         f._serpPhase = 'bote';
