@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v16.1.3</title>
+<title>Ocean Odyssey v17.1.1 REBIRTH EXPANSION</title>
 <style>
   :root {
     color-scheme: dark;
@@ -813,21 +813,20 @@
     transform-origin: left center;
     will-change: transform;
   }
+  /* v17.1: marcador do minigame é só uma linha vertical cinza (estilo Fisch) */
   .mg-fish-marker {
     position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 16px;
-    height: 16px;
-    border-radius: 3px;
-    background: rgba(250,204,21,.16);
-    border: 1px solid rgba(250,204,21,.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    line-height: 1;
-    filter: drop-shadow(0 0 4px rgba(250,204,21,.75));
+    top: 0;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 100%;
+    border-radius: 2px;
+    background: #9ca3af;
+    forced-color-adjust: none;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.55);
+    pointer-events: none;
+    z-index: 3;
   }
 
 
@@ -1442,7 +1441,7 @@
     }
     .mg-header { font-size: 8.5px; margin-bottom: 3px; }
     .mg-track { height: 16px; margin-bottom: 0; }
-    .mg-fish-marker { width: 14px; height: 14px; font-size: 9px; }
+    .mg-fish-marker { width: 4px; }
     #joystick-zone { width: 104px; height: 104px; }
     .modal-card { width: 96vw !important; max-height: 90vh !important; }
     .grid-cards { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
@@ -3425,6 +3424,62 @@
     .oo-shop-grid { grid-auto-rows: min-content; }
     .oo-shop-rod { height: auto; }
   }
+
+  /* v17.1: bestiário estável — fundo sólido, contenção de pintura por
+     cartão e grade sem gradientes pesados (evita listras de repintura
+     e cartões sobrepostos ao rolar no Android). */
+  .oo-best-grid { gap: calc(4 * var(--oo-u)); padding: calc(2 * var(--oo-u)); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .oo-best-card { background: #0a1626; contain: layout style paint; transform: translateZ(0); }
+  .oo-best-card .oo-fish-art { overflow: hidden; }
+  .oo-best-card .oo-fish-art svg { display: block; width: 100%; height: 100%; }
+  .oo-regions, .oo-detail.oo-best-detail { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  /* v17.0 REBIRTH: identidade "carta náutica viva" */
+  :root{ --parchment:#f3e2b3; --wave:#2dd4bf; --font-display:Georgia,'Times New Roman',serif; }
+  .modal-header h2, .title-badge{ font-family:var(--font-display); letter-spacing:.04em; }
+  .modal-window{ border-top:2px solid rgba(243,226,179,.55); }
+  #catch-banner .catch-fish-art{ display:inline-block; width:74px; vertical-align:middle; margin-right:8px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5)); }
+  #catch-banner .catch-fish-art svg{ width:100%; height:auto; display:block; }
+  #mg-fish-marker{ width:4px !important; height:100% !important; background:#9ca3af !important; border:none !important; }
+
+  /* v17.1.1: Exótico = COLORIDO (arco-íris) em todo lugar onde a raridade
+     aparece — nome, rótulo, moldura do cartão e etiqueta. A cor da mutação
+     continua separada, no colchete. forced-color-adjust protege do modo
+     escuro forçado do navegador. */
+  .rainbow-text {
+    forced-color-adjust: none;
+    -webkit-text-fill-color: transparent;
+  }
+  .rainbow-tag {
+    background: linear-gradient(90deg, #ef4444, #f59e0b, #facc15, #22c55e, #38bdf8, #818cf8, #e879f9, #ef4444) !important;
+    background-size: 200% 100% !important;
+    color: #111827 !important;
+    font-weight: 900;
+    text-shadow: none;
+    forced-color-adjust: none;
+    animation: rainbow-slide 2.2s linear infinite;
+  }
+  .rainbow-frame {
+    border: 2px solid transparent !important;
+    background:
+      linear-gradient(180deg, rgba(17,45,78,.96), rgba(6,22,40,.98)) padding-box,
+      linear-gradient(90deg, #ef4444, #f59e0b, #facc15, #22c55e, #38bdf8, #818cf8, #e879f9, #ef4444) border-box !important;
+    background-size: 100% 100%, 200% 100% !important;
+    forced-color-adjust: none;
+    animation: rainbow-slide 2.2s linear infinite;
+  }
+  .oo-card.selected.rainbow-frame {
+    box-shadow: 0 0 0 1px rgba(255,255,255,.75), 0 0 16px rgba(232,121,249,.35);
+  }
+  .rainbow-outline {
+    border: 3px solid transparent !important;
+    border-image: linear-gradient(90deg, #ef4444, #f59e0b, #facc15, #22c55e, #38bdf8, #818cf8, #e879f9) 1 !important;
+    forced-color-adjust: none;
+  }
+  body.oo-quality-low .rainbow-tag,
+  body.oo-quality-low .rainbow-frame { animation-duration: 4.5s; }
+  @media (prefers-reduced-motion: reduce) {
+    .rainbow-text, .rainbow-tag, .rainbow-frame { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -3492,9 +3547,9 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v16.1.3</div>
+  <div class="title-badge">OCEAN ODYSSEY v17.1.1 REBIRTH EXPANSION</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
-  <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra mais de 210 espécies!</p>
+  <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
   <div class="setup-box">
     <div id="slot-selection">
@@ -3690,7 +3745,7 @@
     </div>
     <div class="mg-track" id="mg-track">
       <div class="mg-catch-zone" id="mg-catch-zone"></div>
-      <div class="mg-fish-marker" id="mg-fish-marker">🐟</div>
+      <div class="mg-fish-marker" id="mg-fish-marker"></div>
       <div class="mg-slash" id="mg-slash"><span></span></div><div id="mg-flash"></div>
     </div>
     <div class="mg-progress-rail" id="mg-progress-rail" role="progressbar" aria-label="Progresso da captura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -3850,7 +3905,7 @@
 
 <script>
 /* ============================================================================
-   1. BANCOS DE DADOS EXPANDIDOS v2.7 (12 ILHAS + VERTIGO + OCEANO + 172 PEIXES)
+   1. BANCOS DE DADOS (16 REGIÕES + VERTIGO + EVENTOS + 218 ESPÉCIES)
    ============================================================================ */
 const WORLD_HALF = 8800; // v16.1: mapa ampliado (centros x1,7, raios x1,55)
 
@@ -3905,6 +3960,14 @@ const RARITIES = {
   Secreto:    { color: '#000000', mult: 160.0, xp: 24000.0,diff: 3.95, motion: 8.4, weight: 0.08, label: 'Secreto' },
   Reliquia:   { color: '#6ee7a8', mult: 320.0, xp: 3000.0, diff: 4.35, motion: 10.0, weight: 0.03, label: 'Relíquia' } // v15.6.9: cor da raridade Relíquia agora é o VERDE da exclamação (#6ee7a8) — antes era rosa #f472b6. Vale para o nome em banner de captura, inventário, bestiário, aquário, loja e tags de raridade (todos leem RARITIES[].color). // v15.6.8: XP nerfado de 56.000 para 3.000 — uma captura subia do Nv.1 ao 35; agora fica entre Lendário (2.150) e Mítico (4.900)
 };
+
+/* v17.1.1: Exótico é COLORIDO (arco-íris), nunca uma cor chapada.
+   Helpers de apresentação da raridade — a cor da mutação é separada. */
+function rarityTextClass(rarity) { return rarity === 'Exotico' ? ' rainbow-text' : ''; }
+function rarityFrameClass(rarity) { return rarity === 'Exotico' ? ' rainbow-frame' : ''; }
+function rainbowWordHtml(escapedText) {
+  return String(escapedText).replace(/Exóticos?/g, m => `<span class="rainbow-text">${m}</span>`);
+}
 
 const POTIONS_DATA = [
   { id: 'luck_1', category: 'luck', categoryLabel: 'Sorte',      tier: 1, roman: 'I',   icon: '🍀', name: 'Poção de Sorte I',       bonus: 0.25, bonusPct: 25, duration: 300, cost: 5000,  color: '#4ade80', desc: 'Concede +25% de Sorte total por 5 minutos.' },
@@ -4023,6 +4086,174 @@ const REGIONS = [
   { id: 'fenda_vulc', name: 'Fenda Vulcânica',        icon: '🌋', requiredLevel: 72, x: 6990, y: 5640, radius: 520, sand: '#1c1917', grass: '#7f1d1d', inner: '#ea580c', shallow: '#dc2626', biome: 'rift',      desc: 'Fissuras submarinas incandescentes com lava viva, vapor e minérios raros.' },
   { id: 'cemiterio',  name: 'Cemitério dos Navios',   icon: '⚓', requiredLevel: 62, x: -6700,y: 5730, radius: 535, sand: '#334155', grass: '#1e293b', inner: '#0f172a', shallow: '#0d9488', biome: 'graveyard', desc: 'Cascos partidos, mastros submersos, névoa densa e o Navio Fantasma.' }
 ];
+
+/* ===== v17.0 REBIRTH: identidade própria, descobertas, mistérios,
+   criaturas itinerantes e comportamento de pesca por família.
+   Dados puros (sem save): o progresso vive em state.rebirth (aditivo). */
+const REGION_VISUAL = {
+  porto:      { tint:'#1d7fa8', accent:'#f59e0b', mote:'petal',   seabed:'sand',    foam:'#fef9c3' },
+  palmeiras:  { tint:'#0e9f8a', accent:'#facc15', mote:'petal',   seabed:'sand',    foam:'#ecfccb' },
+  recife:     { tint:'#0891b2', accent:'#fb7185', mote:'bubble',  seabed:'coral',   foam:'#cffafe' },
+  naufragios: { tint:'#155e63', accent:'#d97706', mote:'ash',     seabed:'wreck',   foam:'#e7e5e4' },
+  vulcanica:  { tint:'#7c2d12', accent:'#fb923c', mote:'ember',   seabed:'basalt',  foam:'#fed7aa' },
+  glacial:    { tint:'#2563eb', accent:'#bae6fd', mote:'snow',    seabed:'ice',     foam:'#f0f9ff' },
+  submersa:   { tint:'#047857', accent:'#a3e635', mote:'spore',   seabed:'kelp',    foam:'#d9f99d' },
+  cristalina: { tint:'#4f46e5', accent:'#c4b5fd', mote:'sparkle', seabed:'crystal', foam:'#e0e7ff' },
+  tempestades:{ tint:'#1e40af', accent:'#fde047', mote:'rain',    seabed:'rock',    foam:'#dbeafe' },
+  abismo:     { tint:'#0b1030', accent:'#38bdf8', mote:'bubble',  seabed:'vents',   foam:'#93c5fd' },
+  fantasma:   { tint:'#4c1d95', accent:'#c084fc', mote:'wisp',    seabed:'bones',   foam:'#ede9fe' },
+  santuario:  { tint:'#92400e', accent:'#fbbf24', mote:'sparkle', seabed:'ruins',   foam:'#fef3c7' },
+  atlantida:  { tint:'#0369a1', accent:'#f59e0b', mote:'bubble',  seabed:'ruins',   foam:'#fef08a' },
+  celestial:  { tint:'#3b82c4', accent:'#fde68a', mote:'sparkle', seabed:'stars',   foam:'#fffbeb' },
+  fenda_vulc: { tint:'#581c0c', accent:'#f97316', mote:'ember',   seabed:'basalt',  foam:'#ffedd5' },
+  cemiterio:  { tint:'#134e4a', accent:'#99f6e4', mote:'wisp',    seabed:'bones',   foam:'#ccfbf1' }
+};
+/* Descobertas marítimas: 1 por região, na baía (água, fora da terra),
+   posição determinística a partir do centro/raio da ilha — igual para
+   todos os jogadores, sem depender de servidor. Interagir de barco ou
+   nadando registra no Diário, dá recompensa uma vez e pode ser pista
+   de mistério. coop:true exige outro jogador por perto (online). */
+const REBIRTH_DISCOVERIES = [
+  { id:'disc_porto', region:'porto', type:'naufragio', angle:2.35, name:'Casco do Primeiro Farol', lore:'O casco que trouxe as primeiras pedras do farol. No mastro, alguém gravou três arcos de onda — o símbolo antigo do arquipélago.', clue:'Três arcos de onda gravados no mastro.', coins:900, mat:['madeira_flutuante',3] },
+  { id:'disc_palmeiras', region:'palmeiras', type:'ruina', angle:-0.7, name:'Círculo de Conchas Cantantes', lore:'Conchas dispostas em espiral. Quando a maré passa, elas assobiam uma nota só — sempre a mesma, faça chuva ou sol.', clue:'As conchas assobiam uma nota única.', coins:1400, mat:['concha_ressonante',2] },
+  { id:'disc_recife', region:'recife', type:'caverna', angle:1.15, name:'Gruta do Coral que Respira', lore:'Uma gruta rasa onde o coral abre e fecha num ritmo lento, como um pulmão. Peixes pequenos entram e saem sem medo.', clue:'O coral respira num ritmo de maré.', coins:2200, mat:['coral_arcano',2] },
+  { id:'disc_naufragios', region:'naufragios', type:'naufragio', angle:0.45, name:'Galeão da Carta Rasgada', lore:'No porão, uma carta de navegação rasgada ao meio. A metade que restou mostra um X entre três ilhas que não existem no mapa.', clue:'Metade de uma carta com um X impossível.', coins:3200, mat:['perola',1] },
+  { id:'disc_vulcanica', region:'vulcanica', type:'estrutura', angle:2.9, name:'Forja Afundada dos Primeiros', lore:'Uma forja de pedra negra submersa, ainda morna. As marcas de martelo formam o mesmo símbolo de três arcos.', clue:'Três arcos marcados na forja afundada.', coins:5200, mat:['cinza_vulcanica',3] },
+  { id:'disc_glacial', region:'glacial', type:'ruina', angle:-1.9, name:'Navio Preso no Gelo Azul', lore:'Um navio inteiro congelado de pé, velas abertas. No convés, uma mesa posta para quatro — e só três cadeiras.', clue:'Mesa posta para quatro, três cadeiras.', coins:6800, mat:['minerio_gelido',3] },
+  { id:'disc_submersa', region:'submersa', type:'ruina', angle:0.9, name:'Biblioteca das Algas', lore:'Estantes de pedra cobertas de algas. Os livros viraram pedra, menos um: aberto numa página com um desenho de serpente em espiral.', clue:'Um livro de pedra aberto na serpente em espiral.', coins:8400, mat:['coral_arcano',3] },
+  { id:'disc_cristalina', region:'cristalina', type:'caverna', angle:-2.6, name:'Câmara do Eco Roxo', lore:'Cristais que repetem qualquer som três vezes, cada vez mais grave. Gritar aqui dentro é conversar com o passado.', clue:'O eco repete três vezes, mais grave.', coins:11000, mat:['escama_cristalina',2] },
+  { id:'disc_tempestades', region:'tempestades', type:'estrutura', angle:1.8, name:'Torre do Para-Raios Eterno', lore:'Uma torre de cobre que atrai raios mesmo sem nuvem. Na base, garrafas de vidro cheias de luz que não apaga.', clue:'Garrafas com luz que nunca apaga.', coins:14000, mat:['nucleo_tempestade',1] },
+  { id:'disc_abismo', region:'abismo', type:'caverna', angle:-0.25, name:'Boca que Sussurra', lore:'Uma fenda estreita de onde sobe água morna e um sussurro ritmado. Quem encosta o ouvido ouve o próprio nome — dizem.', clue:'A fenda sussurra no ritmo da maré.', coins:18000, mat:['ambar_abissal',1] },
+  { id:'disc_fantasma', region:'fantasma', type:'estrutura', angle:2.1, name:'Cais que Só Existe à Noite', lore:'Estacas e tábuas espectrais que ficam sólidas depois do pôr do sol. De dia, só a sombra delas aparece na água.', clue:'O cais fantasma fica sólido à noite.', coins:22000, mat:['fio_espectral',1] },
+  { id:'disc_santuario', region:'santuario', type:'ruina', angle:-1.2, name:'Altar das Quatro Marés', lore:'Quatro tigelas de pedra apontando para os pontos cardeais. Três têm água do mar. A quarta, sempre seca, espera outra coisa.', clue:'A quarta tigela espera algo que não é água.', coins:30000, mat:['osso_leviata',1], coop:true },
+  { id:'disc_atlantida', region:'atlantida', type:'ruina', angle:0.2, name:'Portão dos Três Arcos', lore:'Um portão dourado submerso com três arcos de onda esculpidos. Atrás dele não há cidade — só água mais azul e um silêncio antigo.', clue:'O portão dos três arcos guarda água mais azul.', coins:42000, mat:['oricalco',1], coop:true },
+  { id:'disc_celestial', region:'celestial', type:'estrutura', angle:-2.2, name:'Escada que Sobe para a Água', lore:'Degraus de mármore que descem da ilha e continuam debaixo d\'água, subindo do outro lado em direção a nada.', clue:'Degraus que sobem debaixo d\'água.', coins:52000, mat:['fragmento_est',2] },
+  { id:'disc_fenda', region:'fenda_vulc', type:'caverna', angle:1.45, name:'Coração de Obsidiana', lore:'Uma câmara onde a lava corre por canais desenhados à mão, formando um mapa de rios que não existem na superfície.', clue:'Canais de lava desenham rios inexistentes.', coins:48000, mat:['minerio_magma',2] },
+  { id:'disc_cemiterio', region:'cemiterio', type:'naufragio', angle:-0.95, name:'Navio das Quatro Cadeiras', lore:'O navio irmão do que está preso no gelo. Aqui a mesa também está posta — e a quarta cadeira está ocupada por um casaco ainda seco.', clue:'A quarta cadeira, ocupada por um casaco seco.', coins:36000, mat:['essencia_fant',2], coop:true }
+];
+/* Mistérios: cadeias de pistas (descobertas) entre regiões. Completar
+   todas as pistas de um mistério libera a recompensa exclusiva. */
+const REBIRTH_MYSTERIES = [
+  { id:'mist_tres_arcos', name:'O Símbolo dos Três Arcos',
+    story:'O mesmo símbolo aparece no Porto, na forja afundada e no portão de Atlântida. Quem o gravou em lugares tão distantes — e por quê?',
+    desc:'O mesmo símbolo aparece no Porto, na forja afundada e no portão de Atlântida.',
+    clues:['disc_porto','disc_vulcanica','disc_atlantida'],
+    npcRole:'museum', npcName:'Curadora do Museu',
+    hint:'Os três arcos não são enfeite: são um mapa. O primeiro arco é o Porto, onde tudo começa. O segundo, a forja, onde tudo se faz. O terceiro... volte ao Portão dos Três Arcos em Atlântida e toque no centro dele pensando nisso: começo, ofício e destino.',
+    solutionSite:'disc_atlantida', solutionHint:'O Portão dos Três Arcos, em Atlântida, espera no centro do local.',
+    solutionText:'Os três arcos brilharam em sequência e o portão se abriu por um instante: atrás dele, água mais azul e um cofre dos antigos cartógrafos.',
+    coins:60000, mat:['oricalco',2], title:'guardiao_arcos' },
+  { id:'mist_mesa', name:'A Mesa para Quatro',
+    story:'Um navio no gelo, outro no cemitério, um altar esperando a quarta tigela. Quatro lugares, três ocupados. Quem falta à mesa?',
+    desc:'Um navio no gelo, outro no cemitério, um altar esperando a quarta tigela.',
+    clues:['disc_glacial','disc_cemiterio','disc_santuario'],
+    npcRole:'contracts', npcName:'Capitã Pérola',
+    hint:'Eu conhecia os três capitães daquela mesa. O quarto lugar nunca foi de uma pessoa: era do mar. A quarta tigela do Altar das Quatro Marés espera água trazida por quem explorou os três lugares. Volte ao altar, no Santuário, e interaja no centro dele.',
+    solutionSite:'disc_santuario', solutionHint:'O Altar das Quatro Marés, no Santuário do Leviatã, espera no centro do local.',
+    solutionText:'Você encheu a quarta tigela. As quatro águas giraram juntas e o altar revelou o tesouro dos três capitães — a parte do quarto convidado, o mar, era sua.',
+    coins:80000, mat:['perola',3], title:'quarto_convidado' },
+  { id:'mist_mare', name:'O Ritmo da Maré',
+    story:'Conchas que assobiam, coral que respira, uma fenda que sussurra — tudo no mesmo ritmo. O oceano está contando alguma coisa.',
+    desc:'Conchas que assobiam, coral que respira, uma fenda que sussurra — tudo no mesmo ritmo.',
+    clues:['disc_palmeiras','disc_recife','disc_abismo'],
+    npcRole:'quests', npcName:'Mestre Barnabé',
+    hint:'Três lugares, um ritmo só: é a respiração do oceano, pescador. A Boca que Sussurra, no Abismo, é onde ela se ouve mais forte. Volte lá, fique no centro do local e escute até o fim — interaja quando o sussurro completar o ciclo.',
+    solutionSite:'disc_abismo', solutionHint:'A Boca que Sussurra, no Abismo Oceânico, espera no centro do local.',
+    solutionText:'O sussurro completou o ciclo e a fenda devolveu o que guardava: o registro de quem ouviu a maré antes de você.',
+    coins:50000, mat:['concha_ressonante',4], title:'ouvinte_mare' },
+  { id:'mist_carta', name:'A Carta Rasgada',
+    story:'Metade de uma carta de navegação no Galeão, degraus que sobem debaixo da água no Celestial e um eco que repete três vezes na Cristalina. A outra metade da carta existe — e aponta para um lugar que não está no mapa.',
+    desc:'Metade de uma carta, degraus submersos e um eco triplo: a outra metade existe.',
+    clues:['disc_naufragios','disc_celestial','disc_cristalina'],
+    npcRole:'expeditions', npcName:'o responsável pelas Expedições',
+    hint:'A carta rasgada mostra um X entre três ilhas que não existem... porque não são ilhas: são os três lugares que você explorou. O X cai exatamente sobre a Escada que Sobe para a Água, no Celestial. Volte lá e interaja no centro: quem sobe os degraus do outro lado encontra a outra metade.',
+    solutionSite:'disc_celestial', solutionHint:'A Escada que Sobe para a Água, no Arquipélago Celestial, espera no centro do local.',
+    solutionText:'No topo submerso da escada, uma caixa de bronze: a outra metade da carta, com a rota completa dos antigos — e o tesouro que ela marcava.',
+    coins:70000, mat:['fragmento_est',3], title:'leitor_carta' }
+];
+/* Criaturas itinerantes: comportamento próprio, sem serem chefes.
+   Aparecem perto do jogador (determinístico por ciclo), reagem ao barco
+   e registram encontro no Diário uma vez por espécie. */
+const REBIRTH_CREATURES = [
+  { id:'cri_tartaruga_ancia', name:'Tartaruga Anciã de Musgo', form:'tartaruga', behavior:'atravessa', behaviorLabel:'Gigante lenta que atravessa o oceano e pausa para olhar barcos calmos', color:'#4d7c0f', size:52, homes:['porto','palmeiras','submersa'], sound:[196,247,294], rewardMat:['madeira_flutuante',3],
+    lore:'Ela cruza o oceano devagar, com um jardim inteiro nas costas. Quem para o barco, ela para junto e olha.',
+    observeHint:'Pare o barco perto dela e observe com calma por alguns segundos.', observeText:'mergulhou a cabeça, mordeu um tufo de algas e seguiu viagem sem pressa.' },
+  { id:'cri_cardume_prata', name:'Rio de Prata Vivo', form:'cardume', behavior:'circula_estrutura', behaviorLabel:'Cardume que circula lugares antigos sem se partir', color:'#e2e8f0', size:34, homes:['recife','naufragios','santuario'], sound:[880,1175,1568], rewardMat:['concha_ressonante',3],
+    lore:'Um cardume tão denso que parece um rio correndo dentro do mar. Ele contorna ruínas e barcos sem se partir.',
+    observeHint:'Fique devagar perto do cardume e observe o rio de prata girar.', observeText:'fez uma espiral perfeita ao redor do seu barco antes de seguir.' },
+  { id:'cri_raia_lua', name:'Raia-Lua Curiosa', form:'raia', behavior:'investiga', behaviorLabel:'Sobe à noite para investigar quem passa', color:'#a5b4fc', size:46, homes:['fantasma','abismo','celestial'], nightOnly:true, sound:[330,415,494], rewardMat:['fragmento_est',1],
+    lore:'Sobe das profundezas só à noite, para olhar quem passa. As manchas dela brilham como crateras da lua.',
+    observeHint:'À noite, diminua o barco e deixe ela se aproximar para observar.', observeText:'planou em círculo sob a lua e desceu devagar para o fundo.' },
+  { id:'cri_tubarao_timido', name:'Tubarão Tímido', form:'tubarao', behavior:'esconde', behaviorLabel:'Foge e se esconde: só a barbatana aparece', color:'#64748b', size:44, homes:['tempestades','naufragios','abismo'], sound:[147,175], rewardMat:['perola',1],
+    lore:'Um tubarão enorme que foge de qualquer barco. Pescadores juram que ele tem medo de gente.',
+    observeHint:'Não persiga: pare longe e espere ele criar coragem de aparecer.', observeText:'criou coragem, mostrou o corpo inteiro por um instante e fugiu de novo.' },
+  { id:'cri_guardiao_recife', name:'Guardião do Recife', form:'guardiao', behavior:'guarda', behaviorLabel:'Patrulha e encara quem invade o território dele', color:'#fb7185', size:50, homes:['recife','santuario','atlantida'], sound:[262,262,392], rewardMat:['coral_arcano',3],
+    lore:'Um peixe colossal com crista de coral que patrulha sempre o mesmo círculo e encara quem se aproxima demais.',
+    observeHint:'Respeite o círculo dele: observe de fora, devagar, sem invadir.', observeText:'baixou a crista em sinal de respeito e voltou à patrulha.' },
+  { id:'cri_lula_aurora', name:'Lula da Aurora', form:'lula', behavior:'acompanha', behaviorLabel:'Acompanha o barco por um tempo, dançando ao lado', color:'#c084fc', size:36, homes:['cristalina','fantasma','celestial'], sound:[523,659,784,1047], rewardMat:['escama_cristalina',2],
+    lore:'Rara e luminosa, dança em círculos lentos e acompanha barcos por um trecho, como se desenhasse o amanhecer.',
+    observeHint:'Deixe ela acompanhar seu barco e observe a dança com calma.', observeText:'desenhou um arco de luz na água e se despediu mergulhando.' }
+];
+/* Comportamento de pesca por família (shape da espécie): muda o padrão
+   de movimento no minigame, sem mudar zona/progresso/stats da vara. */
+const FISH_BEHAVIOR = {
+  school:    { name:'Cardume', desc:'Muda de direção em zigue-zague curto, como um cardume inteiro puxando junto.', timer:0.62, swing:0.62, spring:1.25, vel:0.95 },
+  dart:      { name:'Fugidio', desc:'Arrancadas rápidas e pausas curtas: foge em disparos.', timer:0.8, swing:1.25, spring:1.5, vel:1.2 },
+  predator:  { name:'Agressivo', desc:'Ataca a isca: investidas longas em direção às bordas.', timer:1.15, swing:1.45, spring:1.35, vel:1.1 },
+  serpent:   { name:'Sinuoso', desc:'Serpenteia sem parar, mudando de direção em ondas.', timer:0.55, swing:0.85, spring:1.1, vel:1.0 },
+  jelly:     { name:'Derivante', desc:'Deriva devagar, com pausas longas entre movimentos.', timer:1.7, swing:0.55, spring:0.6, vel:0.6 },
+  ray:       { name:'Planador', desc:'Desliza em arcos largos e lentos, difíceis de acompanhar no fim.', timer:1.5, swing:1.3, spring:0.55, vel:0.75 },
+  octopus:   { name:'Escondido', desc:'Fica parado se escondendo e de repente dispara.', timer:1.9, swing:1.5, spring:1.7, vel:1.25 },
+  crab:      { name:'Passos Laterais', desc:'Anda de lado em passos curtos e secos.', timer:0.7, swing:0.5, spring:1.9, vel:0.85 },
+  leviathan: { name:'Colossal', desc:'Movimentos lentos e pesados, mas cada um arrasta longe.', timer:1.6, swing:1.55, spring:0.7, vel:0.9 },
+  turtle:    { name:'Calmo', desc:'Nada devagar e constante, sem pressa de fugir.', timer:1.6, swing:0.8, spring:0.6, vel:0.65 },
+  seahorse:  { name:'Delicado', desc:'Flutua em pulsos curtos, subindo e descendo.', timer:1.1, swing:0.6, spring:0.9, vel:0.7 },
+  puffer:    { name:'Inflado', desc:'Avança em empurrões curtos e para para inflar.', timer:1.2, swing:0.7, spring:1.0, vel:0.75 },
+  lantern:   { name:'Luminoso', desc:'Pisca e muda de rumo quando a luz dele acende.', timer:0.9, swing:1.0, spring:1.3, vel:1.05 },
+  rune:      { name:'Rúnico', desc:'Desenha padrões estranhos: pausas e viradas bruscas.', timer:1.2, swing:1.2, spring:1.45, vel:1.0 },
+  abyss_heart:{ name:'Pulsante', desc:'Pulsa como um coração: acelera e desacelera em ritmo.', timer:1.0, swing:0.9, spring:1.2, vel:1.0 },
+  relic_stone:{ name:'Relíquia', desc:'Pesada e teimosa: quase não se mexe, mas nunca para de puxar.', timer:1.8, swing:0.7, spring:0.8, vel:0.7 },
+  serpente_ancia:{ name:'Serpente Anciã', desc:'Espira, dá o bote e espirala. Padrão próprio.', timer:1, swing:1, spring:1, vel:1 }
+};
+
+/* ===== v17.1 REBIRTH EXPANSION: locais exploráveis, investigação,
+   criaturas com identidade e fundo do mar por região. Dados puros;
+   progresso em state.rebirth (aditivo, ids validados no sanitize). */
+/* Pontos de investigação por tipo de local: 3 pontos + 1 segredo.
+   Investigar cada ponto conta um fragmento; o segredo só aparece
+   depois dos 3 e entrega a recompensa do lugar. */
+const SITE_POINT_TEMPLATES = {
+  naufragio: [
+    { name: 'Proa quebrada', frag: 'Na proa, marcas de corda e um nome raspado: alguém tentou apagar a identidade do navio antes de afundar.' },
+    { name: 'Porão entreaberto', frag: 'Caixas apodrecidas guardam registros antigos: rotas, nomes e uma data que não bate com nenhum mapa atual.' },
+    { name: 'Mastro caído', frag: 'O mastro aponta para uma direção fixa, como uma seta. Não é o acaso: foi derrubado assim de propósito.' },
+    { name: 'Cofre do capitão', frag: 'Atrás da cabine, um cofre pequeno selado com cera e os três arcos. Dentro, o tesouro que o capitão escondeu da tripulação.' }
+  ],
+  ruina: [
+    { name: 'Colunas da entrada', frag: 'As colunas têm sulcos de maré em alturas diferentes: o mar já esteve muito mais alto — e muito mais baixo.' },
+    { name: 'Pedra de oferendas', frag: 'Na pedra, oferendas antigas e recentes lado a lado. Alguém continua vindo aqui.' },
+    { name: 'Inscrição gasta', frag: 'A inscrição repete um símbolo e um número. O número muda conforme o ângulo da luz.' },
+    { name: 'Câmara selada', frag: 'Uma câmara pequena, seca por dentro mesmo submersa. O que foi guardado aqui esperava ser encontrado.' }
+  ],
+  caverna: [
+    { name: 'Boca da caverna', frag: 'A entrada respira: a água entra e sai num ritmo lento, como se a caverna tivesse pulmões.' },
+    { name: 'Parede de marcas', frag: 'Marcas de contagem riscadas na pedra. Centenas. Alguém contou dias aqui dentro.' },
+    { name: 'Poça interna', frag: 'Uma poça de água mais clara no fundo, onde peixes pequenos nadam em círculo perfeito.' },
+    { name: 'Fundo da gruta', frag: 'No fundo, um nicho escavado à mão guarda o que o último visitante deixou para o próximo.' }
+  ],
+  estrutura: [
+    { name: 'Base da estrutura', frag: 'A base foi construída para durar séculos: pedra encaixada sem argamassa, alinhada com as correntes.' },
+    { name: 'Mecanismo antigo', frag: 'Engrenagens de bronze ainda giram devagar com a maré. A estrutura continua trabalhando, mesmo abandonada.' },
+    { name: 'Placa corroída', frag: 'Na placa, instruções em uma língua antiga e um desenho: duas pessoas, duas alavancas, um mesmo momento.' },
+    { name: 'Compartimento oculto', frag: 'O compartimento só abre quando o mecanismo completa o ciclo. Dentro, a recompensa de quem entendeu o lugar.' }
+  ]
+};
+/* Locais cooperativos: os 2 primeiros pontos são mecanismos que
+   precisam ser ativados por dois jogadores ao mesmo tempo. */
+const COOP_MECH_NAMES = ['Mecanismo da esquerda', 'Mecanismo da direita'];
+/* Investigação do dia: um local por dia (determinístico pela data),
+   bônus ao investigar qualquer ponto dele. */
+const DAILY_INVESTIGATION_BONUS = { coins: 2500, knowledge: 5 };
 
 // v15.5.2: CLIMA LOCAL POR ILHA. Cada ilha tem seu clima próprio, coerente
 // com o bioma — é o clima que você VÊ e que o HUD mostra quando está na
@@ -4146,7 +4377,7 @@ const BOATS_DATA = [
   { id: 'leviata_ship',name: 'Nau do Rei Leviatã',   cat: 'Lendário',   price: 600000, speed: 900, accel: 920, turn: 3.8, cap: 8, color: '#f59e0b', len: 104,wid: 46, desc: 'A embarcação suprema dos oceanos.' }
 ];
 
-// 156 ESPÉCIES DAS 12 ILHAS + 16 ESPÉCIES EXCLUSIVAS DE VERTIGO = 172 ESPÉCIES TOTAIS
+// 218 ESPÉCIES: 196 das 16 regiões (12 ilhas x13 + 4 regiões x10) + 16 de Vertigo + Serpente Anciã + 4 de eventos + Relíquia Encantada
 const FISH_DATABASE = (() => {
   const templates = [
     // PORTO INICIAL (13)
@@ -4160,7 +4391,7 @@ const FISH_DATABASE = (() => {
     ['Linguado da Areia', 'Incomum', 'porto', 'larva', 1.2, 7.5, 'Manhã', 'Nublado', 'Outono', 86, '#d6b88d', 'Camufla-se perfeitamente no fundo arenoso.', 'serpent'],
     ['Garoupa do Cais', 'Raro', 'porto', 'sardinha', 5.0, 28.0, 'Tarde', 'Qualquer', 'Verão', 210, '#b45309', 'Peixe territorial forte que puxa a linha com vigor.', 'predator'],
     ['Dourado do Porto', 'MuitoRaro', 'porto', 'peixe_peq', 8.0, 36.0, 'Amanhecer', 'Ensolarado', 'Verão', 410, '#facc15', 'Brilha como ouro puro sob os primeiros raios do sol.', 'dart'],
-    ['Peixe-Galo Real', 'Epico', 'porto', 'camarao', 6.0, 24.0, 'Pôr do sol', 'Ensolarado', 'Primavera', 760, '#38bdf8', 'Possui longos filamentos dorsais majestosos.', 'jelly'],
+    ['Peixe-Galo Real', 'Epico', 'porto', 'camarao', 6.0, 24.0, 'Pôr do sol', 'Ensolarado', 'Primavera', 760, '#38bdf8', 'Possui longos filamentos dorsais majestosos.', 'dart'],
     ['Guardião do Farol', 'Lendario', 'porto', 'luminosa', 35.0, 140.0, 'Noite', 'Neblina', 'Outono', 1950, '#fde047', 'Criatura lendária atraída pela luz do antigo farol.', 'predator'],
     ['Soberano da Baía Inicial', 'Mitico', 'porto', 'lendaria', 90.0, 320.0, 'Amanhecer', 'Ensolarado', 'Primavera', 4500, '#f59e0b', 'O maior monarca aquático das águas do Porto Inicial.', 'leviathan'],
 
@@ -4168,7 +4399,7 @@ const FISH_DATABASE = (() => {
     ['Coco Flutuante', 'Lixo', 'palmeiras', 'alga', 1.0, 3.0, 'Qualquer', 'Qualquer', 'Qualquer', 16, '#78350f', 'Coco maduro trazido pela maré.', 'dart'],
     ['Peixe-Palhaço', 'Comum', 'palmeiras', 'alga', 0.2, 0.9, 'Dia', 'Ensolarado', 'Verão', 38, '#f97316', 'Vive entre anêmonas coloridas nas águas rasas.', 'school'],
     ['Donzela Azul', 'Comum', 'palmeiras', 'larva', 0.1, 0.7, 'Dia', 'Ensolarado', 'Qualquer', 34, '#2563eb', 'Pequena joia azul-cobalto das lagoas tropicais.', 'school'],
-    ['Peixe-Borboleta', 'Comum', 'palmeiras', 'alga', 0.3, 1.4, 'Manhã', 'Ensolarado', 'Primavera', 40, '#fde047', 'Desliza graciosamente com listras vibrantes.', 'jelly'],
+    ['Peixe-Borboleta', 'Comum', 'palmeiras', 'alga', 0.3, 1.4, 'Manhã', 'Ensolarado', 'Primavera', 40, '#fde047', 'Desliza graciosamente com listras vibrantes.', 'school'],
     ['Cirurgião-Patela', 'Incomum', 'palmeiras', 'alga', 0.6, 2.8, 'Dia', 'Ensolarado', 'Verão', 100, '#0284c7', 'Possui espinhos caudais afiados como bisturis.', 'dart'],
     ['Peixe-Papagaio', 'Incomum', 'palmeiras', 'camarao', 2.0, 11.0, 'Dia', 'Ensolarado', 'Verão', 115, '#10b981', 'Escamas multicoloridas que brilham sob o sol.', 'school'],
     ['Barracuda Tropical', 'Raro', 'palmeiras', 'sardinha', 6.0, 32.0, 'Tarde', 'Ensolarado', 'Verão', 240, '#94a3b8', 'Torpedo prateado capaz de arrancadas fulminantes.', 'predator'],
@@ -4182,15 +4413,15 @@ const FISH_DATABASE = (() => {
     // RECIFE COLORIDO (13)
     ['Concha Quebrada', 'Lixo', 'recife', 'alga', 0.2, 1.0, 'Qualquer', 'Qualquer', 'Qualquer', 16, '#f472b6', 'Fragmento calcário trazido pelas correntes.', 'dart'],
     ['Góbio Neon', 'Comum', 'recife', 'larva', 0.1, 0.5, 'Dia', 'Ensolarado', 'Qualquer', 38, '#22d3ee', 'Faixa bioluminescente azul recorre todo seu corpo.', 'school'],
-    ['Peixe-Mandarim', 'Comum', 'recife', 'larva', 0.2, 0.8, 'Manhã', 'Ensolarado', 'Primavera', 45, '#f97316', 'Padrões psicodélicos hipnotizantes.', 'jelly'],
+    ['Peixe-Mandarim', 'Comum', 'recife', 'larva', 0.2, 0.8, 'Manhã', 'Ensolarado', 'Primavera', 45, '#f97316', 'Padrões psicodélicos hipnotizantes.', 'school'],
     ['Bodião Arco-Íris', 'Comum', 'recife', 'alga', 0.5, 2.4, 'Dia', 'Ensolarado', 'Verão', 44, '#ec4899', 'Reflete todas as cores dos corais ao redor.', 'dart'],
-    ['Cavalo-Marinho Dourado', 'Incomum', 'recife', 'larva', 0.1, 0.6, 'Manhã', 'Ensolarado', 'Primavera', 125, '#facc15', 'Raro habitante vertical dos jardins de coral.', 'jelly'],
-    ['Peixe-Leão Listado', 'Incomum', 'recife', 'camarao', 0.8, 3.5, 'Pôr do sol', 'Qualquer', 'Verão', 135, '#ef4444', 'Espinhos ornamentais majestosos e movimentos imprevisíveis.', 'jelly'],
+    ['Cavalo-Marinho Dourado', 'Incomum', 'recife', 'larva', 0.1, 0.6, 'Manhã', 'Ensolarado', 'Primavera', 125, '#facc15', 'Raro habitante vertical dos jardins de coral.', 'seahorse'],
+    ['Peixe-Leão Listado', 'Incomum', 'recife', 'camarao', 0.8, 3.5, 'Pôr do sol', 'Qualquer', 'Verão', 135, '#ef4444', 'Espinhos ornamentais majestosos e movimentos imprevisíveis.', 'predator'],
     ['Polvo Mímico', 'Raro', 'recife', 'camarao', 2.5, 14.0, 'Tarde', 'Nublado', 'Outono', 265, '#a855f7', 'Mestre do disfarce capaz de imitar outras criaturas.', 'octopus'],
     ['Tubarão de Recife', 'Raro', 'recife', 'sardinha', 25.0, 110.0, 'Tarde', 'Qualquer', 'Verão', 310, '#64748b', 'Patrulha os canais estreitos entre os corais.', 'predator'],
     ['Moreia Esmeralda', 'MuitoRaro', 'recife', 'peixe_peq', 8.0, 34.0, 'Noite', 'Qualquer', 'Verão', 550, '#10b981', 'Serpenteia pelas fendas calcárias à noite.', 'serpent'],
-    ['Dragão-Folha Rubi', 'Epico', 'recife', 'luminosa', 1.5, 6.0, 'Amanhecer', 'Ensolarado', 'Primavera', 1020, '#f43f5e', 'Apêndices semelhantes a algas vermelhas flutuantes.', 'jelly'],
-    ['Tartaruga Prismática', 'Lendario', 'recife', 'alga', 140.0, 420.0, 'Meio-dia', 'Ensolarado', 'Verão', 2450, '#2dd4bf', 'Seu casco cristalino refrata arco-íris subaquáticos.', 'ray'],
+    ['Dragão-Folha Rubi', 'Epico', 'recife', 'luminosa', 1.5, 6.0, 'Amanhecer', 'Ensolarado', 'Primavera', 1020, '#f43f5e', 'Apêndices semelhantes a algas vermelhas flutuantes.', 'serpent'],
+    ['Tartaruga Prismática', 'Lendario', 'recife', 'alga', 140.0, 420.0, 'Meio-dia', 'Ensolarado', 'Verão', 2450, '#2dd4bf', 'Seu casco cristalino refrata arco-íris subaquáticos.', 'turtle'],
     ['Serpente de Coral Divina', 'Mitico', 'recife', 'cristalina', 95.0, 310.0, 'Pôr do sol', 'Ensolarado', 'Primavera', 5400, '#f472b6', 'Guardiã ancestral dos recifes vivos.', 'serpent'],
     ['Avatar dos Corais', 'Secreto', 'recife', 'lendaria', 220.0, 780.0, 'Meio-dia', 'Ensolarado', 'Verão', 15200, '#fde047', 'Manifestação viva da própria barreira de corais.', 'leviathan'],
 
@@ -4200,7 +4431,7 @@ const FISH_DATABASE = (() => {
     ['Caranguejo de Casco', 'Comum', 'naufragios', 'minhoca', 0.8, 4.0, 'Qualquer', 'Nublado', 'Qualquer', 48, '#b45309', 'Habita o interior dos cascos afundados.', 'crab'],
     ['Peixe-Pedra', 'Comum', 'naufragios', 'camarao', 1.2, 5.5, 'Tarde', 'Nublado', 'Outono', 52, '#78716c', 'Indistinguível de uma rocha coberta de algas.', 'dart'],
     ['Congro Sombrio', 'Incomum', 'naufragios', 'sardinha', 4.0, 22.0, 'Noite', 'Nublado', 'Qualquer', 118, '#475569', 'Enguia robusta que caça nas sombras dos mastros.', 'serpent'],
-    ['Baiacu Espinhoso', 'Incomum', 'naufragios', 'camarao', 1.5, 7.0, 'Dia', 'Qualquer', 'Outono', 126, '#eab308', 'Infla seu corpo ao sentir a tensão do anzol.', 'jelly'],
+    ['Baiacu Espinhoso', 'Incomum', 'naufragios', 'camarao', 1.5, 7.0, 'Dia', 'Qualquer', 'Outono', 126, '#eab308', 'Infla seu corpo ao sentir a tensão do anzol.', 'puffer'],
     ['Tubarão-Martelo', 'Raro', 'naufragios', 'sardinha', 65.0, 260.0, 'Tarde', 'Ventania', 'Verão', 330, '#64748b', 'Cabeça em formato de T que detecta presas ocultas.', 'predator'],
     ['Lula Corsária', 'MuitoRaro', 'naufragios', 'luminosa', 18.0, 75.0, 'Noite', 'Neblina', 'Outono', 590, '#dc2626', 'Lança jatos de tinta escura ao lutar.', 'octopus'],
     ['Enguia Elétrica do Porão', 'Epico', 'naufragios', 'magnetica', 22.0, 88.0, 'Noite', 'Chuvoso', 'Outono', 1120, '#38bdf8', 'Gera pulsos bioelétricos entre os destroços metálicos.', 'serpent'],
@@ -4231,7 +4462,7 @@ const FISH_DATABASE = (() => {
     ['Truta Congelada', 'Incomum', 'glacial', 'glacial', 2.2, 11.0, 'Manhã', 'Nevasca', 'Inverno', 155, '#7dd3fc', 'Escamas translúcidas como gelo polido.', 'dart'],
     ['Salmão Boreal', 'Incomum', 'glacial', 'camarao', 4.5, 22.0, 'Amanhecer', 'Nublado', 'Outono', 170, '#fb7185', 'Salta cascatas geladas durante sua migração.', 'dart'],
     ['Peixe-Lobo Glacial', 'Raro', 'glacial', 'sardinha', 12.0, 48.0, 'Tarde', 'Nevasca', 'Inverno', 370, '#64748b', 'Mandíbulas poderosas capazes de triturar gelo.', 'predator'],
-    ['Peixe de Cristal Polar', 'MuitoRaro', 'glacial', 'cristalina', 8.0, 34.0, 'Noite', 'Nevasca', 'Inverno', 710, '#e0f2fe', 'Quase invisível sob a luz da aurora.', 'jelly'],
+    ['Peixe de Cristal Polar', 'MuitoRaro', 'glacial', 'cristalina', 8.0, 34.0, 'Noite', 'Nevasca', 'Inverno', 710, '#e0f2fe', 'Quase invisível sob a luz da aurora.', 'dart'],
     ['Narval Ártico', 'Epico', 'glacial', 'lula', 180.0, 680.0, 'Amanhecer', 'Nevasca', 'Inverno', 1390, '#38bdf8', 'Possui uma longa presa espiralada de marfim.', 'predator'],
     ['Tubarão Branco Polar', 'Lendario', 'glacial', 'sardinha', 420.0, 1550.0, 'Dia', 'Nevasca', 'Inverno', 3250, '#f8fafc', 'Predador supremo das águas árticas.', 'predator'],
     ['Baleia Beluga Ancestral', 'Mitico', 'glacial', 'glacial', 850.0, 2800.0, 'Noite', 'Nevasca', 'Inverno', 6900, '#bae6fd', 'Canta melodias que ecoam pelos icebergs.', 'leviathan'],
@@ -4243,10 +4474,10 @@ const FISH_DATABASE = (() => {
     ['Raiz Subaquática', 'Lixo', 'submersa', 'alga', 1.0, 4.5, 'Qualquer', 'Qualquer', 'Qualquer', 20, '#3f6212', 'Galho retorcido coberto de musgo.', 'dart'],
     ['Tetra Esmeralda', 'Comum', 'submersa', 'alga', 0.1, 0.6, 'Dia', 'Chuvoso', 'Primavera', 56, '#22c55e', 'Pequeno peixe cintilante entre as algas.', 'school'],
     ['Bagre de Musgo', 'Comum', 'submersa', 'minhoca', 2.5, 14.0, 'Tarde', 'Chuvoso', 'Primavera', 64, '#4d7c0f', 'Bigodes sensoriais exploram o leito verde.', 'dart'],
-    ['Acará Bandeira Selvagem', 'Incomum', 'submersa', 'larva', 0.4, 2.0, 'Manhã', 'Chuvoso', 'Primavera', 142, '#84cc16', 'Elegante e ágil entre troncos submersos.', 'jelly'],
+    ['Acará Bandeira Selvagem', 'Incomum', 'submersa', 'larva', 0.4, 2.0, 'Manhã', 'Chuvoso', 'Primavera', 142, '#84cc16', 'Elegante e ágil entre troncos submersos.', 'school'],
     ['Piranha das Ruínas', 'Incomum', 'submersa', 'camarao', 1.0, 4.8, 'Tarde', 'Nublado', 'Verão', 150, '#ef4444', 'Mordida feroz e movimentos rápidos.', 'predator'],
     ['Pirarucu Esmeralda', 'Raro', 'submersa', 'peixe_peq', 45.0, 190.0, 'Dia', 'Chuvoso', 'Primavera', 360, '#10b981', 'Gigante escamado das florestas inundadas.', 'predator'],
-    ['Peixe-Folha Ancião', 'MuitoRaro', 'submersa', 'alga', 4.0, 16.0, 'Amanhecer', 'Neblina', 'Primavera', 640, '#15803d', 'Flutua imóvel como uma folha antiga.', 'jelly'],
+    ['Peixe-Folha Ancião', 'MuitoRaro', 'submersa', 'alga', 4.0, 16.0, 'Amanhecer', 'Neblina', 'Primavera', 640, '#15803d', 'Flutua imóvel como uma folha antiga.', 'dart'],
     ['Enguia das Raízes', 'Epico', 'submersa', 'luminosa', 28.0, 115.0, 'Noite', 'Chuvoso', 'Outono', 1250, '#2dd4bf', 'Enrola-se nas raízes gigantes das ruínas.', 'serpent'],
     ['Guardião Silvestre', 'Lendario', 'submersa', 'alga', 260.0, 940.0, 'Amanhecer', 'Chuvoso', 'Primavera', 2950, '#4ade80', 'Protetor milenar da flora aquática.', 'leviathan'],
     ['Dragão Verde das Águas', 'Mitico', 'submersa', 'lendaria', 540.0, 1850.0, 'Dia', 'Chuvoso', 'Primavera', 6400, '#16a34a', 'Serpente dracônica coberta de folhas vivas.', 'serpent'],
@@ -4287,7 +4518,7 @@ const FISH_DATABASE = (() => {
     // ABISMO OCEÂNICO (13)
     ['Detrito Abissal', 'Lixo', 'abismo', 'minhoca', 1.0, 4.0, 'Qualquer', 'Qualquer', 'Qualquer', 28, '#1e293b', 'Sedimento compactado das profundezas.', 'dart'],
     ['Peixe-Víbora', 'Comum', 'abismo', 'luminosa', 1.2, 5.5, 'Noite', 'Qualquer', 'Qualquer', 86, '#334155', 'Dentes alongados e fotóforos ao longo do ventre.', 'predator'],
-    ['Peixe-Lanterna', 'Comum', 'abismo', 'luminosa', 0.8, 3.8, 'Noite', 'Qualquer', 'Qualquer', 90, '#2dd4bf', 'Atrai presas com sua isca bioluminescente.', 'jelly'],
+    ['Peixe-Lanterna', 'Comum', 'abismo', 'luminosa', 0.8, 3.8, 'Noite', 'Qualquer', 'Qualquer', 90, '#2dd4bf', 'Atrai presas com sua isca bioluminescente.', 'lantern'],
     ['Peixe-Ogro', 'Incomum', 'abismo', 'lula', 3.5, 16.0, 'Noite', 'Qualquer', 'Inverno', 220, '#475569', 'Aparência temível adaptada à alta pressão.', 'predator'],
     ['Tubarão-Duende', 'Incomum', 'abismo', 'peixe_peq', 45.0, 190.0, 'Madrugada', 'Qualquer', 'Qualquer', 235, '#fb7185', 'Fóssil vivo de focinho alongado.', 'predator'],
     ['Enguia das Sombras', 'Raro', 'abismo', 'abissal', 28.0, 120.0, 'Noite', 'Qualquer', 'Outono', 480, '#6366f1', 'Desliza silenciosamente na escuridão total.', 'serpent'],
@@ -4333,7 +4564,7 @@ const FISH_DATABASE = (() => {
     ['Peixe-Lanterna Abissal', 'Comum', 'vertigo', 'luminosa', 1.4, 6.2, 'Qualquer', 'Qualquer', 'Qualquer', 240, '#2dd4bf', 'Antena bioluminescente ilumina os túneis escuros de Vertigo.', 'lantern'],
     ['Peixe das Fendas', 'Comum', 'vertigo', 'abissal', 2.0, 9.5, 'Qualquer', 'Qualquer', 'Qualquer', 260, '#38bdf8', 'Corpo estreito adaptado para deslizar entre rochas submersas.', 'dart'],
     ['Caranguejo Espectral', 'Incomum', 'vertigo', 'espectral', 3.5, 16.0, 'Qualquer', 'Qualquer', 'Qualquer', 520, '#99f6e4', 'Carapaça translúcida que brilha com energia turquesa.', 'crab'],
-    ['Peixe-Fantasma', 'Incomum', 'vertigo', 'espectral', 1.8, 8.4, 'Qualquer', 'Qualquer', 'Qualquer', 560, '#c4b5fd', 'Quase invisível na água, revelando apenas seus olhos brilhantes.', 'jelly'],
+    ['Peixe-Fantasma', 'Incomum', 'vertigo', 'espectral', 1.8, 8.4, 'Qualquer', 'Qualquer', 'Qualquer', 560, '#c4b5fd', 'Quase invisível na água, revelando apenas seus olhos brilhantes.', 'dart'],
     ['Enguia de Cristal', 'Raro', 'vertigo', 'cristalina', 14.0, 58.0, 'Qualquer', 'Qualquer', 'Qualquer', 1150, '#67e8f9', 'Escamas cristalinas refratam a luz dos cristais de Vertigo.', 'serpent'],
     ['Lula das Profundezas', 'Raro', 'vertigo', 'abissal', 22.0, 88.0, 'Qualquer', 'Qualquer', 'Qualquer', 1280, '#818cf8', 'Tentáculos luminescentes pulsam em sincronia com as correntes.', 'octopus'],
     ['Medusa Prismática', 'MuitoRaro', 'vertigo', 'cristalina', 8.0, 32.0, 'Qualquer', 'Qualquer', 'Qualquer', 2450, '#f472b6', 'Cúpula multifacetada que irradia ondas prismáticas.', 'jelly'],
@@ -4354,7 +4585,7 @@ const FISH_DATABASE = (() => {
     ['Moeda de Oricalco', 'Lixo', 'atlantida', 'magnetica', 0.4, 1.5, 'Qualquer', 'Qualquer', 'Qualquer', 85, '#f59e0b', 'Cunhada pelos antigos reis atlantes.', 'dart'],
     ['Peixe-Coluna Dourado', 'Comum', 'atlantida', 'alga', 1.5, 7.0, 'Dia', 'Ensolarado', 'Primavera', 320, '#38bdf8', 'Patrulha os arcos de mármore submersos.', 'school'],
     ['Carpa de Oricalco', 'Incomum', 'atlantida', 'cristalina', 4.0, 18.0, 'Manhã', 'Ensolarado', 'Verão', 680, '#facc15', 'Escamas metálicas com runas brilhantes.', 'school'],
-    ['Tartaruga do Templo', 'Raro', 'atlantida', 'alga', 85.0, 310.0, 'Dia', 'Ensolarado', 'Primavera', 1550, '#2dd4bf', 'Casco gravado com mapas estelares antigos.', 'ray'],
+    ['Tartaruga do Templo', 'Raro', 'atlantida', 'alga', 85.0, 310.0, 'Dia', 'Ensolarado', 'Primavera', 1550, '#2dd4bf', 'Casco gravado com mapas estelares antigos.', 'turtle'],
     ['Sentinela de Cristal Azul', 'MuitoRaro', 'atlantida', 'cristalina', 65.0, 240.0, 'Tarde', 'Qualquer', 'Verão', 3200, '#0ea5e9', 'Construto aquático movido a energia atlante.', 'crab'],
     ['Serpente Real de Atlântida', 'Epico', 'atlantida', 'lendaria', 380.0, 1350.0, 'Amanhecer', 'Ensolarado', 'Primavera', 6800, '#fbbf24', 'Guardiã dos salões reais submersos.', 'serpent'],
     ['Celacanto Ancestral', 'Lendario', 'atlantida', 'abissal', 190.0, 680.0, 'Noite', 'Qualquer', 'Inverno', 15200, '#38bdf8', 'Fóssil vivo pré-histórico preservado nas criptas de Atlântida.', 'predator'],
@@ -4459,7 +4690,7 @@ const QUESTS_DATA = [
   { id: 'vq5', title: 'Ecos nas Profundezas',     category: 'vertigo', npc: 'Oráculo do Abismo', desc: 'Capture 3 espécies Raras ou superiores em Vertigo.',              type: 'vertigo_rare',    target: 3,  rewardCoins: 65000,  rewardXp: 22000, rewardBait: ['lendaria', 5], dialog: 'Quanto mais fundo você nadar, mais antigas são as criaturas.' },
   { id: 'vq6', title: 'O Bestiário Submerso',     category: 'vertigo', npc: 'Oráculo do Abismo', desc: 'Registre 10 espécies diferentes no Bestiário de Vertigo.',        type: 'vertigo_species', target: 10, rewardCoins: 95000,  rewardXp: 32000, rewardRelics: 4,          dialog: 'Complete o catálogo submerso para provar sua maestria.' },
   { id: 'vq7', title: 'O Segredo de Vertigo',     category: 'vertigo', npc: 'Oráculo do Abismo', desc: 'Capture 1 criatura Lendária, Mítica, Exótica, Secreta ou Relíquia de Vertigo.', type: 'vertigo_legend', target: 1, rewardCoins: 145000, rewardXp: 48000, rewardRelics: 6,     dialog: 'No núcleo da caverna repousa o próprio Coração do Abismo.' },
-  { id: 'vq8', title: 'A Verdadeira Vertigem',    category: 'vertigo', npc: 'Oráculo do Abismo', desc: 'Complete 100% do Bestiário de Vertigo (todas as 16 espécies).',   type: 'vertigo_species', target: 16, rewardCoins: 220000, rewardXp: 75000, rewardRelics: 10,         dialog: 'Com 100% do Bestiário de Vertigo, a relíquia Vertigem estará digna de você na loja abissal!' }
+  { id: 'vq8', title: 'A Verdadeira Vertigem',    category: 'vertigo', npc: 'Oráculo do Abismo', desc: 'Complete o Bestiário de Vertigo (as 16 espécies normais — a Serpente Anciã é bônus).',   type: 'vertigo_species', target: 16, rewardCoins: 220000, rewardXp: 75000, rewardRelics: 10,         dialog: 'Com 100% do Bestiário de Vertigo, a relíquia Vertigem estará digna de você na loja abissal!' }
 ];
 
 const NPCS_DATA = [
@@ -4679,6 +4910,77 @@ function ghostBagScheduleAt(nowMs) {
   };
 }
 
+/* Pedra segura da Bolsa Fantasma (v16.1.4): SEMPRE que a poça neon está
+   ativa, uma plataforma de pedra com ar aparece ao lado dela. A posição é
+   derivada só dos dados da própria Bolsa (ciclo/câmara/poça) — solo, modo
+   público e servidor próprio calculam a MESMA pedra no MESMO lugar, sem
+   campo novo no protocolo e sem mudança no servidor. Regra: centro da
+   pedra a (raio da poça + raio da pedra desenhada + 12) do centro da poça
+   (tangente, com uma folguinha segura — a pedra nunca cobre o neon),
+   escolhendo entre 32 direções a que melhor cabe dentro da câmara, longe
+   das Bolsas de Ar fixas e das bocas dos túneis, com preferência pelas
+   direções cardeais (virar para a poça e lançar reto). */
+const GHOST_BAG_STONE_R = 64;
+function ghostBagStoneFor(pool) {
+  if (!pool || !pool.active) return null;
+  const ch = VERTIGO_MAP.chambers[pool.chamber];
+  if (!ch) return null;
+  const rockR = GHOST_BAG_STONE_R;
+  const drawnR = rockR * 1.07; // parede lateral desenhada = área segura
+  const centerDist = pool.r + drawnR + 12;
+  const chamberRadiusAt = (ang) => {
+    const seed = pool.chamber * 1.37 + 0.6;
+    return ch.r * (1 + 0.07 * Math.sin(3 * ang + seed) + 0.05 * Math.sin(5 * ang + seed * 1.7) + 0.03 * Math.sin(8 * ang + seed * 2.3));
+  };
+  // Preferência determinística do ciclo (varia o lado entre ciclos, igual
+  // para todos os clientes porque o ciclo é o mesmo).
+  let h = (Math.imul((pool.cycle | 0) ^ 0x85ebca6b, 0xc2b2ae35) >>> 0);
+  h = (h ^ (h >>> 13)) >>> 0;
+  const prefAng = (h % 628) / 100;
+  let best = null;
+  for (let k = 0; k < 32; k++) {
+    const ang = (k / 32) * Math.PI * 2;
+    const sx = pool.x + Math.cos(ang) * centerDist;
+    const sy = pool.y + Math.sin(ang) * centerDist;
+    // Folga mínima da borda da pedra até a parede da câmara (16 amostras).
+    let clearance = Infinity;
+    for (let j = 0; j < 16; j++) {
+      const a2 = (j / 16) * Math.PI * 2;
+      const px = sx + Math.cos(a2) * drawnR, py = sy + Math.sin(a2) * drawnR;
+      const dx = px - ch.x, dy = py - ch.y;
+      clearance = Math.min(clearance, chamberRadiusAt(Math.atan2(dy, dx)) - Math.hypot(dx, dy));
+    }
+    let score = Math.min(clearance, 90);
+    if (k % 8 === 0) score += 22;            // cardeal: lançar reto p/ poça
+    else if (k % 4 === 0) score += 8;        // diagonal
+    let dPref = Math.abs(((ang - prefAng) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
+    score += (1 - dPref / Math.PI) * 10;     // lado preferido do ciclo
+    for (const ap of VERTIGO_MAP.airPockets) {
+      const d = Math.hypot(sx - ap.x, sy - ap.y);
+      const need = drawnR + ap.rockR * 1.07 + 10;
+      if (d < need) score -= (need - d) * 2.5; // nunca cobrir Bolsa de Ar fixa
+    }
+    for (const t of VERTIGO_MAP.tunnels) {
+      // Não tampar a boca de um túnel desta câmara (a pedra é pisável e não
+      // bloqueia natação, mas visualmente não deve fechar a passagem).
+      const nearChamber = (Math.hypot(t.x1 - ch.x, t.y1 - ch.y) < 4) || (Math.hypot(t.x2 - ch.x, t.y2 - ch.y) < 4);
+      if (!nearChamber) continue;
+      const dx = t.x2 - t.x1, dy = t.y2 - t.y1;
+      const len2 = dx * dx + dy * dy || 1;
+      const proj = Math.max(0, Math.min(1, ((sx - t.x1) * dx + (sy - t.y1) * dy) / len2));
+      const dSeg = Math.hypot(sx - (t.x1 + proj * dx), sy - (t.y1 + proj * dy));
+      if (dSeg < drawnR + t.r * 0.55) score -= (drawnR + t.r * 0.55 - dSeg) * 0.9;
+    }
+    if (!best || score > best.score) best = { score, clearance, x: Math.round(sx), y: Math.round(sy), ang };
+  }
+  return {
+    id: `ap_ghostbag_${pool.cycle}`, ghostStone: true,
+    name: 'Pedra Segura da Bolsa Fantasma',
+    x: best.x, y: best.y, rockR, safeR: rockR, fishWaterR: centerDist + pool.r,
+    cycle: pool.cycle, chamber: pool.chamber, clearance: Math.round(best.clearance)
+  };
+}
+
 
 /* ============================================================================
    FILTRO DE LINGUAGEM (chat + nomes) — espelho no cliente.
@@ -4789,6 +5091,37 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v17.1.1', title: 'Exótico Colorido', items: [
+    'EXÓTICO COLORIDO 🌈: a raridade Exótico agora é representada pela cor colorida (arco-íris) em todo lugar — nome e rótulo no inventário, bestiário e aquário, moldura arco-íris nos cartões, etiqueta do aquário, itens de troca, avisos de captura no chat, botão Exótico do mercado e textos de vara/conquista que citam a raridade. O banner de captura e a exclamação da mordida já eram coloridos e continuam. A cor da mutação continua separada, no colchete, e o rótulo continua escrito "Exótico".'
+  ] },
+  { version: 'v17.1', title: 'REBIRTH EXPANSION — Exploração, Criaturas e Mundo Compartilhado', items: [
+    'LOCAIS EXPLORÁVEIS 🧭: os 16 lugares antigos agora são explorados em etapas — 3 pontos de investigação ao redor de cada naufrágio, ruína, caverna e estrutura, cada um com um fragmento de história, e um segredo que só se revela depois dos 3. A recompensa vem ao completar o local. Quem já tinha descoberto mantém tudo.',
+    'MISTÉRIOS-INVESTIGAÇÃO 🗝️: os 3 mistérios viraram investigações de verdade (pistas nos locais, conversa com NPC que sabe a parte oculta e solução no local certo) e entrou um quarto mistério: A Carta Rasgada, com título próprio.',
+    'CRIATURAS COM IDENTIDADE 🐋: as 6 criaturas ganharam silhueta, movimento e som próprios — tartaruga gigante que atravessa o oceano, cardume que circula ruínas, raia que só aparece à noite, tubarão que se esconde (só a barbatana!), guardião que encara invasores e lula que acompanha seu barco. Observar cada uma com calma por alguns segundos dá recompensa.',
+    'FUNDO DO MAR POR REGIÃO 🌊: corais no Recife, algas na Floresta Submersa, rochas com rachaduras de lava nas regiões vulcânicas, gelo e cristais no Glacial, ossos no Cemitério e na Fantasma, ruínas em Atlântida e no Santuário — e Vertigo ganhou pilares tortos, arcos quebrados e vegetação luminosa estranha.',
+    'MUNDO REALMENTE COMPARTILHADO 🌐: a criatura itinerante agora é a mesma para todos na sala — no servidor próprio, o backend controla posição, direção, velocidade e estado dela; os mecanismos cooperativos são validados pelo servidor (dois jogadores, dois mecanismos, ao mesmo tempo). No modo público, o líder da sala publica a criatura (sem validação de servidor, como sempre foi rotulado).',
+    'INVESTIGAÇÃO DO DIA ⭐: todo dia um lugar antigo vira a investigação do dia, com bônus ao investigar qualquer ponto dele. O Diário mostra etapas, pistas, pendentes e progresso de cada local e mistério.',
+    'BESTIÁRIO SEM LOUCURA 📖: grade do Bestiário refeita com pintura estável — sem listras, sem cartões sobrepostos ou flutuando, rolando liso em paisagem e retrato.',
+    'MINIGAME LINHA CINZA 🎣: saiu o peixe da barrinha — o marcador agora é só uma linha vertical cinza, igual ao Fisch. Zona branca e barra de progresso branca continuam iguais.',
+    'LIXO COM CARA DE LIXO 🥫: remodelagem completa dos objetos — lata enferrujada é lata, tábua é tábua, coco é coco, âncora é âncora (e bota, concha, corrente, moeda...). Vale no bestiário, inventário, banner de captura e aquário, com comportamento neutro de objeto à deriva. Peixe-Borboleta, Baiacu, Cavalo-Marinho, Tartarugas e outros ganharam o modelo certo do nome.',
+    'BESTIÁRIO CORRIGIDO 📖: auditoria completa — são 218 espécies (196 das 16 regiões + 16 de Vertigo + Serpente Anciã + 4 de eventos + Relíquia Encantada), sem duplicatas. A aba Eventos entrou nas abas do Bestiário e os textos de contagem foram corrigidos.',
+    'Preservado: 16 regiões, 218 espécies, varas, barcos, crafting, NPCs, chefes, Vertigo, eventos, multiplayer, 3 slots e seu save inteiro. Qualidade Baixa/Média/Alta continua manual.'
+  ] },
+  { version: 'v17.0', title: 'REBIRTH — Identidade, Descobertas e Mistérios', items: [
+    'IDENTIDADE PRÓPRIA 🌊: o arquipélago ganhou linguagem visual própria — o símbolo dos três arcos de onda, tinta de água com cor própria ao redor de cada ilha, partículas ambientais por região (brasas no vulcão, neve no Glacial, vagalumes espectrais no Cemitério, faíscas no Celestial) e esteira de espuma atrás do barco navegando.',
+    'PEIXES COM SILHUETA PRÓPRIA 🐟: cada família de espécie tem desenho próprio (cardume, predador, serpente, água-viva, raia, polvo, caranguejo, leviatã, peixe-lanterna e mais), com padrão de escamas/listras/manchas único por espécie e camada visual da mutação. A arte aparece no inventário, no bestiário, no marcador do minigame e no banner de captura.',
+    'DESCOBERTAS MARÍTIMAS 🧭: 16 lugares antigos escondidos nas baías das ilhas — naufrágios, ruínas, cavernas e estruturas com história própria. Navegue ao redor das ilhas, procure o brilho dourado, aproxime-se de barco ou nadando e use Interagir para registrar no Diário, ganhar recompensa e Conhecimento.',
+    'MISTÉRIOS DO ARQUIPÉLAGO 🗝️: 3 cadeias de pistas ligando regiões distantes — O Símbolo dos Três Arcos, A Mesa para Quatro e O Ritmo da Maré. Resolver um mistério dá recompensa exclusiva e título próprio. Três lugares antigos só se revelam com outro jogador por perto: exploração cooperativa de verdade.',
+    'CRIATURAS ITINERANTES 🐋: 6 criaturas com comportamento próprio cruzam o oceano perto de quem navega — uma investiga seu barco, outra foge dele, outra circula, outra guarda o recife. Encontrar cada uma registra no Diário e dá Conhecimento. Não são chefes: são encontros.',
+    'PESCA COM COMPORTAMENTO 🎣: cada família de peixe luta do seu jeito no minigame — cardume em zigue-zague, fugidio em disparos, predador em investidas, polvo escondido que dispara, raia planando em arcos largos, leviatã lento e pesado. O comportamento está descrito no bestiário. Zona, progresso e stats das varas não mudaram.',
+    'DIÁRIO DE DESCOBERTAS 📖: nova aba em Missões & Mapa com objetivos de curto, médio e longo prazo, mistérios, lugares antigos, criaturas e seu nível de Conhecimento — progressão que não depende só de nível e dinheiro.',
+    'SERVIDOR NA ESCALA DO MAPA NOVO 🌐: o servidor próprio foi atualizado para a escala do mapa ampliado (limites e âncoras das 16 ilhas) — presença, eventos oceânicos e redemoinho agora nascem nos lugares certos do mapa grande. Suba o servidor v17.0.0 junto com esta versão.',
+    'NADA FOI REMOVIDO 🛡️: 16 regiões, espécies, varas, barcos, crafting, NPCs, chefes, Vertigo, eventos, multiplayer, save e os 3 slots continuam intactos. O progresso novo é aditivo: saves antigos carregam normalmente.'
+  ] },
+  { version: 'v16.1.4', title: 'Bolsa Fantasma: Pedra Segura com Ar ao Lado', items: [
+    'PEDRA SEGURA SEMPRE AO LADO 🪨: agora, sempre que a Bolsa Fantasma aparece em Vertigo, uma pedra segura com ar surge coladinha na poça neon — plataforma de pedra cinza-azulada com contorno ciano, do mesmo jeito das Bolsas de Ar. É só nadar até ela, subir e pescar da borda com a boia dentro da água neon, sem ficar nadando do lado da poça gastando oxigênio.',
+    'AR SEGURO DE VERDADE 🫧: sobre a pedra você fica em pé, em terra firme, o oxigênio restaura igual a uma Bolsa de Ar e a água neon não te alcança. Encostar na poça continua sendo morte instantânea, e a Serpente Anciã continua só com a boia dentro do neon (2,5% por fisgada). Para todo mundo na sala a pedra aparece no mesmo lugar, e quando a Bolsa se dissipa a pedra some junto — sem te derrubar de surpresa: você volta a nadar com o oxigênio que recuperou nela.'
+  ] },
   { version: 'v16.1.3', title: 'De Costas: Só a Parte de Cima da Vara', items: [
     'COSTAS DO JEITO CERTO 🎣: pescando ou segurando a vara de costas, agora SÓ A PARTE DE CIMA da vara aparece, saindo por trás do ombro — como quem está de costas para você segurando a vara na frente do corpo. Cabo, carretilha e a parte de baixo ficam escondidos atrás do personagem, sem vara atravessando a cabeça e sem mãos aparecendo dos lados do tronco: só as mangas junto aos ombros, com os braços esticados para a frente.',
     'VALE EM TUDO ✋: parado, na preparação, no arremesso, na espera, na fisgada, no minigame, na captura e no recolhimento — na terra, no barco (inclusive virando o barco, sem salto) e nos outros jogadores online. A linha e a boia continuam nascendo da ponta real da vara. De frente e de lado nada muda: as duas mãos seguem segurando o cabo, com luva se tiver luva. Com lamparina de costas, ela continua visível ao lado do corpo, com a mão na alça. A vara guardada nas costas continua diagonal como sempre foi.'
@@ -5681,7 +6014,11 @@ const TITLES_DATA = [
   { id: 'explorador_ab',name: 'Explorador Abissal',    desc: 'Entre em Vertigo e mergulhe nas profundezas.' },
   { id: 'guardiao_atl', name: 'Guardião de Atlântida', desc: 'Derrote o Guardião de Atlântida.' },
   { id: 'domador_prof', name: 'Domador das Profundezas',desc:'Derrote todos os 5 Chefes Oceânicos.' },
-  { id: 'mestre_oceanos',name:'Mestre dos Oceanos',    desc: 'Catalogar 100 espécies no Bestiário.' }
+  { id: 'mestre_oceanos',name:'Mestre dos Oceanos',    desc: 'Catalogar 100 espécies no Bestiário.' },
+  { id: 'guardiao_arcos',name:'Guardião dos Três Arcos',desc: 'Resolva o mistério O Símbolo dos Três Arcos.' },
+  { id: 'quarto_convidado',name:'O Quarto Convidado', desc: 'Resolva o mistério A Mesa para Quatro.' },
+  { id: 'ouvinte_mare',  name:'Ouvinte da Maré',       desc: 'Resolva o mistério O Ritmo da Maré.' },
+  { id: 'leitor_carta',  name:'Leitor da Carta Rasgada', desc: 'Resolva o mistério A Carta Rasgada.' }
 ];
 
 /* v15.7.1: CONQUISTAS — 41 conquistas avaliadas sobre o estado real do
@@ -5730,7 +6067,17 @@ const ACHIEVEMENTS_DATA = [
   { id: 'ach_fav1', icon: '⭐', name: 'Xodó', desc: 'Favorite 1 peixe no inventário.', test: (s, r) => (r.favoritesMade || 0) >= 1 || (s.fishBag || []).some(f => f.fav) },
   { id: 'ach_fav5', icon: '🌟', name: 'Coleção de Estrelas', desc: 'Favorite 5 peixes.', test: (s, r) => (r.favoritesMade || 0) >= 5 },
   { id: 'ach_peso100', icon: '🏋️', name: 'Peixão', desc: 'Pesque um peixe de 100 kg ou mais.', test: (s) => (s.stats.maxWeight || 0) >= 100 },
-  { id: 'ach_peso500', icon: '🐋', name: 'Colosso', desc: 'Pesque um peixe de 500 kg ou mais.', test: (s) => (s.stats.maxWeight || 0) >= 500 }
+  { id: 'ach_peso500', icon: '🐋', name: 'Colosso', desc: 'Pesque um peixe de 500 kg ou mais.', test: (s) => (s.stats.maxWeight || 0) >= 500 },
+  { id: 'ach_disc1', icon: '🧭', name: 'Primeira Descoberta', desc: 'Descubra 1 lugar antigo.', test: (s) => ((s.rebirth || {}).discoveries || []).length >= 1 },
+  { id: 'ach_disc8', icon: '🗺️', name: 'Cartógrafo', desc: 'Descubra 8 lugares antigos.', test: (s) => ((s.rebirth || {}).discoveries || []).length >= 8 },
+  { id: 'ach_disc16', icon: '🏆', name: 'Arquivo do Oceano', desc: 'Descubra os 16 lugares antigos.', test: (s) => ((s.rebirth || {}).discoveries || []).length >= 16 },
+  { id: 'ach_mist1', icon: '🗝️', name: 'Detetive do Mar', desc: 'Resolva 1 mistério do arquipélago.', test: (s) => ((s.rebirth || {}).mysteriesDone || []).length >= 1 },
+  { id: 'ach_mist3', icon: '👑', name: 'Segredos Revelados', desc: 'Resolva os 3 mistérios.', test: (s) => ((s.rebirth || {}).mysteriesDone || []).length >= 3 },
+  { id: 'ach_cri6', icon: '🐋', name: 'Amigo dos Gigantes', desc: 'Encontre as 6 criaturas itinerantes.', test: (s) => ((s.rebirth || {}).creaturesSeen || []).length >= 6 },
+  { id: 'ach_coop1', icon: '🤝', name: 'Juntos no Mar', desc: 'Revele 1 lugar antigo cooperativo com outro jogador.', test: (s) => ((s.rebirth || {}).coopDone || 0) >= 1 },
+  { id: 'ach_mist4', icon: '🗺️', name: 'Arquivo Completo', desc: 'Resolva os 4 mistérios do arquipélago.', test: (s) => ((s.rebirth || {}).mysteriesDone || []).length >= 4 },
+  { id: 'ach_obs6', icon: '👁️', name: 'Observador de Gigantes', desc: 'Observe as 6 criaturas itinerantes com calma.', test: (s) => ((s.rebirth || {}).creaturesObserved || []).length >= 6 },
+  { id: 'ach_bestiario218', icon: '📖', name: 'Bestiário Completo', desc: 'Registre as 218 espécies do Bestiário.', test: (s) => Object.keys(s.bestiary || {}).length >= FISH_DATABASE.length }
 ];
 
 
@@ -6791,7 +7138,7 @@ class SaveManager {
     const now = Date.now();
     return {
       id: `save_${now}_${Math.random().toString(36).slice(2, 7)}`,
-      gameVersion: '16.1.3',
+      gameVersion: '17.0',
       slotId: this.activeSlot,
       saveSystemVersion: this.saveSystemVersion,
       formatVersion: 2.8,
@@ -8144,6 +8491,7 @@ class OceanOdysseyGame {
       vertigoVisited: [],
       materialQuests: {},
       rodWorldSeen: [],
+      rebirth: { discoveries: [], mysteriesDone: [], creaturesSeen: [], knowledge: 0, coopDone: 0, sites: {}, creaturesObserved: [], mysteryHints: {}, coopUnlocks: [], dailyInv: { date: '', siteId: '', done: false } }, // v17.1 REBIRTH EXPANSION (aditivo)
       craftedUpgrades: { thermalSuit: false, omniSuit: false, abyssLantern: false, boatRadar: false },
       companions: { owned: [], active: '' },
       reputation: { porto: 10, palmeiras: 0, recife: 0, naufragios: 0, vulcanica: 0, glacial: 0, submersa: 0, cristalina: 0, tempestades: 0, abismo: 0, fantasma: 0, santuario: 0, atlantida: 0, celestial: 0, fenda_vulc: 0, cemiterio: 0 },
@@ -8911,7 +9259,43 @@ class OceanOdysseyGame {
     }
     merged.rodWorldSeen = [...new Set((Array.isArray(data.rodWorldSeen) ? data.rodWorldSeen : [])
       .filter(id => RODS_DATA.some(r => r.id === id)))];
-    // v15.8.0: online (aditivo). Nome/sala sanitizados: sem caracteres de
+
+    { // v17.0 REBIRTH: progresso de descobertas (aditivo, ids validados)
+      const rb = (data.rebirth && typeof data.rebirth === 'object') ? data.rebirth : {};
+      const validDisc = new Set(REBIRTH_DISCOVERIES.map(d => d.id));
+      const validMist = new Set(REBIRTH_MYSTERIES.map(m => m.id));
+      const validCri = new Set(REBIRTH_CREATURES.map(c => c.id));
+      const cleanSites = {};
+      if (rb.sites && typeof rb.sites === 'object' && !Array.isArray(rb.sites)) {
+        for (const [id, v] of Object.entries(rb.sites)) {
+          if (!validDisc.has(id) || !v || typeof v !== 'object') continue;
+          cleanSites[id] = {
+            pts: [...new Set((Array.isArray(v.pts) ? v.pts : []).filter(n => [0, 1, 2].includes(n)))],
+            secret: v.secret === true, done: v.done === true
+          };
+        }
+      }
+      const cleanHints = {};
+      if (rb.mysteryHints && typeof rb.mysteryHints === 'object' && !Array.isArray(rb.mysteryHints)) {
+        for (const [id, v] of Object.entries(rb.mysteryHints)) if (validMist.has(id) && v === true) cleanHints[id] = true;
+      }
+      merged.rebirth = {
+        discoveries: [...new Set((Array.isArray(rb.discoveries) ? rb.discoveries : []).filter(id => validDisc.has(id)))],
+        mysteriesDone: [...new Set((Array.isArray(rb.mysteriesDone) ? rb.mysteriesDone : []).filter(id => validMist.has(id)))],
+        creaturesSeen: [...new Set((Array.isArray(rb.creaturesSeen) ? rb.creaturesSeen : []).filter(id => validCri.has(id)))],
+        knowledge: Math.max(0, Math.min(100000, Number(rb.knowledge) || 0)),
+        coopDone: Math.max(0, Math.min(1000, Number(rb.coopDone) || 0)),
+        sites: cleanSites,
+        creaturesObserved: [...new Set((Array.isArray(rb.creaturesObserved) ? rb.creaturesObserved : []).filter(id => validCri.has(id)))],
+        mysteryHints: cleanHints,
+        coopUnlocks: [...new Set((Array.isArray(rb.coopUnlocks) ? rb.coopUnlocks : []).filter(x => typeof x === 'string' && x.length <= 64))].slice(-64),
+        dailyInv: (rb.dailyInv && typeof rb.dailyInv === 'object')
+          ? { date: String(rb.dailyInv.date || '').slice(0, 10),
+              siteId: validDisc.has(rb.dailyInv.siteId) ? rb.dailyInv.siteId : '',
+              done: rb.dailyInv.done === true }
+          : { date: '', siteId: '', done: false }
+      };
+    }    // v15.8.0: online (aditivo). Nome/sala sanitizados: sem caracteres de
     // tópico MQTT (# + /), sem HTML; desligado se o save não diz o contrário.
     merged.online = { ...def.online, ...((data.online && typeof data.online === 'object') ? data.online : {}) };
     merged.online.enabled = merged.online.enabled === true;
@@ -9488,7 +9872,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v16.1.3, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.1.1 REBIRTH EXPANSION, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -9751,7 +10135,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v16.1.3, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v17.1.1 REBIRTH EXPANSION, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -10078,8 +10462,24 @@ class OceanOdysseyGame {
   // Área segura = plataforma rochosa desenhada inteira: topo + parede lateral
   // (desenhada em escala 1,07). v11.3: antes a segura era só o topo (1,0) e
   // quem estava na borda visual da pedra era tratado como nadando.
+  // Pedra segura temporária da Bolsa Fantasma ativa (ou null). Cache por
+  // ciclo/câmara/poça: a mesma pedra enquanto a janela durar.
+  _ghostBagStone() {
+    const pool = this._ghostBagPool();
+    if (!pool) { this._ghostStoneCache = null; return null; }
+    const key = `${pool.cycle}|${pool.chamber}|${pool.x}|${pool.y}|${pool.r}`;
+    if (this._ghostStoneCache && this._ghostStoneCache.key === key) return this._ghostStoneCache.stone;
+    const stone = ghostBagStoneFor(pool);
+    this._ghostStoneCache = { key, stone };
+    return stone;
+  }
   _getVertigoAirPocketAt(x, y) {
-    for (const ap of VERTIGO_MAP.airPockets) {
+    // A pedra da Bolsa Fantasma conta como Bolsa de Ar para tudo: ficar em
+    // pé, restaurar O2, pescar da borda e não morrer no neon sobre ela.
+    const pockets = VERTIGO_MAP.airPockets;
+    const stone = this.inVertigo ? this._ghostBagStone() : null;
+    for (let pi = 0; pi < pockets.length + (stone ? 1 : 0); pi++) {
+      const ap = pi < pockets.length ? pockets[pi] : stone;
       if (Math.hypot(x - ap.x, y - ap.y) > ap.rockR * 1.07 + 2) continue;
       const pts = this._vertigoPocketPoints(ap, 1.07);
       if (this._pointInPolygon(x, y, pts)) return ap;
@@ -10417,6 +10817,94 @@ class OceanOdysseyGame {
       ctx.moveTo(px + pr, py); ctx.arc(px, py, pr, 0, Math.PI * 2);
     }
     ctx.fill();
+    ctx.restore();
+  }
+  // Pedra segura ao lado da poça (coordenadas do mundo, antes da
+  // escuridão): mesma linguagem visual das Bolsas de Ar — plataforma
+  // poligonal cinza-azulada, parede lateral = área segura exata, contorno
+  // ciano — com um anel neon discreto ligando ela à Bolsa Fantasma.
+  _drawGhostBagStone(ctx, quality) {
+    const stone = this._ghostBagStone();
+    if (!stone || !this._isWorldPointVisible(stone.x, stone.y, stone.rockR + 90)) return;
+    const pool = this._ghostBagPool();
+    const t = this.elapsed;
+    const pulse = 0.5 + Math.sin(t * 2.6) * 0.5;
+    ctx.save();
+    const glow = ctx.createRadialGradient(stone.x, stone.y, 8, stone.x, stone.y, stone.rockR + 26);
+    glow.addColorStop(0, 'rgba(134,239,172,0.30)');
+    glow.addColorStop(0.75, 'rgba(45,212,191,0.14)');
+    glow.addColorStop(1, 'rgba(45,212,191,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(stone.x, stone.y, stone.rockR + 26, 0, Math.PI * 2); ctx.fill();
+    const trace = (pts) => {
+      ctx.beginPath();
+      pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+      ctx.closePath();
+    };
+    ctx.fillStyle = '#16262f';
+    trace(this._vertigoPocketPoints(stone, 1.07)); ctx.fill();
+    const top = ctx.createRadialGradient(stone.x - stone.rockR * 0.3, stone.y - stone.rockR * 0.35, 6, stone.x, stone.y, stone.rockR);
+    top.addColorStop(0, '#557885'); top.addColorStop(0.65, '#2e4a59'); top.addColorStop(1, '#1d323d');
+    ctx.fillStyle = top;
+    const pts = this._vertigoPocketPoints(stone, 1);
+    trace(pts); ctx.fill();
+    ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 2.2; ctx.stroke();
+    if (quality !== 'low') {
+      ctx.strokeStyle = 'rgba(190,242,255,0.18)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const [px, py] of pts) { ctx.moveTo(stone.x, stone.y); ctx.lineTo(px, py); }
+      ctx.stroke();
+      // cristais neon incrustados (eco da poça ao lado)
+      ctx.fillStyle = `rgba(57,255,106,${0.55 + pulse * 0.4})`;
+      for (let i = 0; i < pts.length; i += 3) {
+        const [px, py] = pts[i];
+        ctx.beginPath();
+        ctx.arc(stone.x + (px - stone.x) * 0.72, stone.y + (py - stone.y) * 0.72, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(2,12,20,0.66)';
+    const secsLeft = pool && pool.endsAt ? Math.max(0, Math.round((pool.endsAt - Date.now()) / 1000)) : 0;
+    const label = secsLeft > 0 && secsLeft <= 60
+      ? `🪨 PEDRA SEGURA · ${secsLeft}s` : '🪨 PEDRA SEGURA';
+    const tw = ctx.measureText(label).width + 16;
+    ctx.beginPath(); ctx.roundRect(stone.x - tw / 2, stone.y + stone.rockR + 6, tw, 17, 8); ctx.fill();
+    ctx.fillStyle = '#a7f3d0';
+    ctx.fillText(label, stone.x, stone.y + stone.rockR + 18);
+    ctx.restore();
+  }
+  // Contorno/brilho da pedra SOBRE a escuridão (como o neon da poça): quem
+  // chega nadando enxerga onde subir mesmo sem lamparina forte.
+  _drawGhostBagStoneGlow(ctx, w, h, zoom) {
+    const stone = this._ghostBagStone();
+    if (!stone) return;
+    const sx = (stone.x - this.camera.x) * zoom + w * 0.5;
+    const sy = (stone.y - this.camera.y) * zoom + h * 0.5;
+    const sr = stone.rockR * 1.07 * zoom;
+    if (sx < -sr * 2 || sx > w + sr * 2 || sy < -sr * 2 || sy > h + sr * 2) return;
+    const pulse = 0.5 + Math.sin(this.elapsed * 2.6) * 0.5;
+    ctx.save();
+    const glow = ctx.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr * 1.7);
+    glow.addColorStop(0, `rgba(94,234,212,${0.20 + pulse * 0.08})`);
+    glow.addColorStop(1, 'rgba(94,234,212,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(sx, sy, sr * 1.7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(167,243,208,${0.55 + pulse * 0.3})`;
+    ctx.lineWidth = Math.max(1.4, 2 * zoom);
+    ctx.beginPath();
+    this._vertigoPocketPoints(stone, 1.07).forEach(([px, py], i) => {
+      const qx = (px - this.camera.x) * zoom + w * 0.5;
+      const qy = (py - this.camera.y) * zoom + h * 0.5;
+      i ? ctx.lineTo(qx, qy) : ctx.moveTo(qx, qy);
+    });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(62,94,110,0.42)'; ctx.fill();
+    ctx.stroke();
+    ctx.font = `bold ${Math.max(9, 10 * zoom)}px Inter, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(167,243,208,0.95)';
+    ctx.fillText('🪨 PEDRA SEGURA', sx, sy + sr + 14 * zoom);
     ctx.restore();
   }
   // Câmara atual do jogador (p/ vertigoVisited): centro mais próximo cujo
@@ -10934,6 +11422,7 @@ class OceanOdysseyGame {
     if (this.timeOfDay < prevTimeOfDay && !this._mpWorldFollower()) this.dayCount++;
     if (!this._mpWorldFollower()) this._updateAuroraCycle(prevTimeOfDay); // Aurora da sala vem da autoridade
     this._updateOceanEvents(dt); // v14.0: eventos oceânicos (Aurora independente)
+    this._updateRebirth(dt); // v17.0 REBIRTH: criaturas itinerantes + dicas de descoberta
 
     // v11.0/v15.4 vida: regeneração gradual (+0,5/s), mas a vida guardada
     // e exibida é sempre inteira (1 ponto a cada 2s), sem decimais.
@@ -10996,6 +11485,13 @@ class OceanOdysseyGame {
 
       const airPocket = this._getVertigoAirPocketAt(this.player.x, this.player.y);
       const onAirPocket = Boolean(airPocket);
+      // A Bolsa se dissipou com o jogador sobre a pedra: ela some e ele
+      // volta a nadar normalmente (O2 já restaurado nela, sem morte súbita).
+      const onGhostStone = Boolean(airPocket && airPocket.ghostStone);
+      if (this._wasOnGhostStone && !onGhostStone && !this._ghostBagPool() && !onAirPocket) {
+        this.notify('👻 A Bolsa Fantasma se dissipou e a pedra segura sumiu com ela. Nade para uma Bolsa de Ar!', false, true);
+      }
+      this._wasOnGhostStone = onGhostStone;
       // v15.3.2: no ar seguro da mini cidade toca "Postes do Oráculo";
       // fora dela, "Gotas no Escuro". setTrack faz crossfade e é no-op
       // quando a faixa já é a certa, então chamar todo quadro não duplica.
@@ -11007,7 +11503,14 @@ class OceanOdysseyGame {
         this.player.isSwimming = false;
         this.player.deepDive = false;
         this._syncRodWithWater();
-        if (!this.visitedAirPockets.has(airPocket.id)) {
+        if (airPocket.ghostStone) {
+          // Pedra temporária da Bolsa Fantasma: não conta como Bolsa de Ar
+          // fixa da missão; só avisa uma vez por ciclo.
+          if (this._ghostStoneNotifiedCycle !== airPocket.cycle) {
+            this._ghostStoneNotifiedCycle = airPocket.cycle;
+            this.notify('🪨 Pedra segura da Bolsa Fantasma! Ar puro aqui — vire-se para a poça neon e lance a boia dentro dela.', false, true);
+          }
+        } else if (!this.visitedAirPockets.has(airPocket.id)) {
           this.visitedAirPockets.add(airPocket.id);
           if (!this.state.quests.vq3.done) {
             this.state.quests.vq3.prog = Math.min(2, this.visitedAirPockets.size);
@@ -13336,11 +13839,12 @@ class OceanOdysseyGame {
       // Movimento cresce com a raridade: Lixo quase parado, Secreto/Relíquia voando.
       const motion = (rar.motion || 0.55) * resFactor;
       if (f.fishTimer <= 0 && !_isSerpente) {
-        f.fishTimer = (0.9 + Math.random() * 1.1) / (0.45 + motion * 0.55);
-        const swing = Math.min(0.5, 0.08 + motion * 0.09);
+        const _beh = this._fishBehavior(f.targetFish); // v17.0: comportamento por família
+        f.fishTimer = ((0.9 + Math.random() * 1.1) / (0.45 + motion * 0.55)) * _beh.timer;
+        const swing = Math.min(0.5, (0.08 + motion * 0.09) * _beh.swing);
         f.fishTarget = Math.max(0.07, Math.min(0.93, f.fishPos + (Math.random() * 2 - 1) * swing));
         // Chronos: 50% por movimento elegível de congelar o peixe por 3s.
-        if (stats.ench?.special === 'chronos' && !(f.slashGrace > 0) && !(f.freezeTimer > 0) && Math.random() < 0.50) {
+        if (stats.ench?.special === 'chronos' && !(f.slashGrace > 0) && !(f.freezeTimer > 0) && Math.random() < Math.min(0.95, 0.50 * _beh.timer)) { // v17.0: taxa por tempo preservada
           f.freezeTimer = 3;
           if (this.elapsed - (f.chronosNotifyAt || -99) > 6) {
             f.chronosNotifyAt = this.elapsed;
@@ -13348,7 +13852,7 @@ class OceanOdysseyGame {
           }
         }
         // Chaotic: 30% por movimento de ataque caótico (+4% de progresso).
-        if (stats.ench?.special === 'chaotic' && !(f.slashGrace > 0) && Math.random() < 0.30) {
+        if (stats.ench?.special === 'chaotic' && !(f.slashGrace > 0) && Math.random() < Math.min(0.9, 0.30 * _beh.timer)) {
           f.progress = Math.min(1, f.progress + 0.04);
           this.audio.playSlash();
           const chaosEl = document.getElementById('mg-slash');
@@ -13385,7 +13889,7 @@ class OceanOdysseyGame {
           if (_newDir) f._lastFishDir = _newDir;
         }
         // Corte do tridente: 25% por movimento, +6% progresso, 0,35s atordoado
-        if (this.state.equippedRod === 'atlantida_rod' && !(f.slashGrace > 0) && Math.random() < 0.25) {
+        if (this.state.equippedRod === 'atlantida_rod' && !(f.slashGrace > 0) && Math.random() < Math.min(0.85, 0.25 * _beh.timer)) {
           f.progress = Math.min(1, f.progress + 0.06);
           f.stunTimer = 0.35;
           this.audio.playSlash();
@@ -13403,11 +13907,11 @@ class OceanOdysseyGame {
       if (f._boltCd > 0) f._boltCd -= dt;
       if (f.freezeTimer > 0) f.freezeTimer -= dt;
       if (f.slashGrace > 0) f.slashGrace -= dt;
-      const springK = _isSerpente ? (f._serpSpringK || 6) : 2.2 + motion * 1.6;
+      const springK = _isSerpente ? (f._serpSpringK || 6) : (2.2 + motion * 1.6) * this._fishBehavior(f.targetFish).spring;
       const damping = _isSerpente ? (f._serpDamping || 2.2) : 3.8;
       const fishForce = (f.fishTarget - f.fishPos) * springK - f.fishVel * damping;
       f.fishVel += fishForce * dt;
-      const maxFishVel = _isSerpente ? (f._serpMaxVel || 0.85) : 0.22 + motion * 0.16;
+      const maxFishVel = _isSerpente ? (f._serpMaxVel || 0.85) : (0.22 + motion * 0.16) * this._fishBehavior(f.targetFish).vel;
       f.fishVel = Math.max(-maxFishVel, Math.min(maxFishVel, f.fishVel));
       if (!(f.stunTimer > 0) && !(f.freezeTimer > 0)) f.fishPos += f.fishVel * dt; else f.fishVel = 0;
       if (f.fishPos < 0.04) { f.fishPos = 0.04; f.fishVel *= -0.35; }
@@ -13427,7 +13931,7 @@ class OceanOdysseyGame {
 
       this._el('mg-catch-zone').style.left = `${(f.barPos - halfW) * 100}%`;
       this._el('mg-catch-zone').style.width = `${f.barWidth * 100}%`;
-      this._el('mg-fish-marker').style.left = `${f.fishPos * 100}%`;
+      this._el('mg-fish-marker').style.left = `${f.fishPos * 100}%`; // v17.1: linha vertical cinza
 
       this._setFishingProgress(f.progress);
 
@@ -13909,6 +14413,9 @@ class OceanOdysseyGame {
 
     const banner = document.getElementById('catch-banner');
     const message = document.getElementById('catch-message');
+    { const art = document.createElement('span'); art.className = 'catch-fish-art';
+      art.innerHTML = this._fishArtSvg(fish, false, mut && mut.id !== 'none' ? mut.id : null);
+      banner.querySelector('.catch-fish-art')?.remove(); banner.prepend(art); }
     const sentence = document.createTextNode('Você capturou um ');
     const parts = [sentence];
     if (mut && mut.id !== 'none') {
@@ -13951,7 +14458,7 @@ class OceanOdysseyGame {
     document.body.classList.remove('fishing-focus');
     const queued = this._deferredToasts || [];
     this._deferredToasts = [];
-    queued.forEach(t => this.notify(t.text, t.important, t.vertigoStyle));
+    queued.forEach(t => this.notify(t.text, t.important, t.vertigoStyle, t.rarity, t.fishName));
     if (this._deferredXp > 0) { const xp = this._deferredXp; this._deferredXp = 0; this._showXpPopup(xp); }
   }
 
@@ -14610,7 +15117,8 @@ class OceanOdysseyGame {
     const box = document.getElementById('npc-dialogue');
     if (!box) return;
     const svc = this._npcService(n);
-    this._dialogue = { npc: n, lines: [n.dialog, this._npcContextLine(n), this._npcAmbientLine(n)],
+    const _mistLine = this._mysteryNpcLine ? this._mysteryNpcLine(n) : null;
+    this._dialogue = { npc: n, lines: _mistLine ? [_mistLine, n.dialog, this._npcContextLine(n)] : [n.dialog, this._npcContextLine(n), this._npcAmbientLine(n)],
       line: 0, chars: 0, service: svc };
     document.getElementById('npc-dialogue-portrait').textContent = n.icon || '💬';
     document.getElementById('npc-dialogue-portrait').style.borderColor = n.color || '#38bdf8';
@@ -14676,6 +15184,1032 @@ class OceanOdysseyGame {
     }
   }
 
+  /* ===== v17.0 REBIRTH: descobertas, mistérios, criaturas, objetivos ===== */
+  /* ===== v17.1 REBIRTH EXPANSION: locais exploráveis em etapas,
+     mistérios-investigação, criaturas com identidade própria e
+     fundo do mar por região. ===== */
+  _rebirthState() {
+    const st = this.state;
+    if (!st.rebirth || typeof st.rebirth !== 'object') st.rebirth = {};
+    const r = st.rebirth;
+    if (!Array.isArray(r.discoveries)) r.discoveries = [];
+    if (!Array.isArray(r.mysteriesDone)) r.mysteriesDone = [];
+    if (!Array.isArray(r.creaturesSeen)) r.creaturesSeen = [];
+    if (!Number.isFinite(r.knowledge)) r.knowledge = 0;
+    if (!Number.isFinite(r.coopDone)) r.coopDone = 0;
+    // v17.1 (aditivo)
+    if (!r.sites || typeof r.sites !== 'object' || Array.isArray(r.sites)) r.sites = {};
+    if (!Array.isArray(r.creaturesObserved)) r.creaturesObserved = [];
+    if (!r.mysteryHints || typeof r.mysteryHints !== 'object' || Array.isArray(r.mysteryHints)) r.mysteryHints = {};
+    if (!Array.isArray(r.coopUnlocks)) r.coopUnlocks = [];
+    if (!r.dailyInv || typeof r.dailyInv !== 'object') r.dailyInv = { date: '', siteId: '', done: false };
+    // quem já descobriu na v17.0 mantém o local concluído (sem refazer)
+    for (const id of r.discoveries) {
+      if (!r.sites[id]) r.sites[id] = { pts: [0, 1, 2], secret: true, done: true };
+    }
+    return r;
+  }
+  _discoveryPos(d) {
+    const reg = REGIONS.find(r => r.id === d.region);
+    if (!reg) return { x: 0, y: 0, reg: null };
+    const dist = reg.radius + 300;
+    return { x: reg.x + Math.cos(d.angle) * dist, y: reg.y + Math.sin(d.angle) * dist, reg };
+  }
+  _siteState(d) {
+    const rb = this._rebirthState();
+    if (!rb.sites[d.id]) rb.sites[d.id] = { pts: [], secret: false, done: false };
+    const s = rb.sites[d.id];
+    if (!Array.isArray(s.pts)) s.pts = [];
+    return s;
+  }
+  /* Pontos do local: posições determinísticas ao redor do centro,
+     iguais para todos os jogadores (coop e segredo inclusos). */
+  _sitePoints(d) {
+    const pos = this._discoveryPos(d);
+    const tpl = SITE_POINT_TEMPLATES[d.type] || SITE_POINT_TEMPLATES.ruina;
+    const base = d.angle + 0.6;
+    const pts = [];
+    for (let i = 0; i < 3; i++) {
+      const a = base + i * (Math.PI * 2 / 3);
+      const dist = d.coop && i < 2 ? 95 : 72;
+      pts.push({ idx: i, x: pos.x + Math.cos(a) * dist, y: pos.y + Math.sin(a) * dist,
+        name: d.coop && i < 2 ? COOP_MECH_NAMES[i] : tpl[i].name, frag: tpl[i].frag,
+        mech: Boolean(d.coop && i < 2) });
+    }
+    const sa = base + Math.PI;
+    pts.push({ idx: 3, x: pos.x + Math.cos(sa) * 46, y: pos.y + Math.sin(sa) * 46,
+      name: tpl[3].name, frag: tpl[3].frag, secret: true });
+    return { pos, pts };
+  }
+  _nearestSitePoint(maxDist = 110) {
+    if (this.inVertigo) return null;
+    const p = this.boat.inBoat ? this.boat : this.player;
+    const rb = this._rebirthState();
+    let best = null;
+    for (const d of REBIRTH_DISCOVERIES) {
+      const { pos, pts } = this._sitePoints(d);
+      if (Math.hypot(p.x - pos.x, p.y - pos.y) > 320) continue;
+      const s = this._siteState(d);
+      for (const pt of pts) {
+        const done = pt.secret ? s.secret : s.pts.includes(pt.idx);
+        const locked = pt.secret && s.pts.length < 3;
+        const dist = Math.hypot(p.x - pt.x, p.y - pt.y);
+        if (dist < maxDist && (!best || dist < best.dist)) {
+          best = { d, pos, pt, dist, done, locked, site: s };
+        }
+      }
+      // centro do local (solução de mistério / informações)
+      const dc = Math.hypot(p.x - pos.x, p.y - pos.y);
+      if (dc < 90 && (!best || dc < best.dist)) {
+        best = { d, pos, pt: null, dist: dc, done: s.done, locked: false, site: s, center: true };
+      }
+    }
+    return best;
+  }
+  _dailyInvestigation() {
+    const rb = this._rebirthState();
+    const today = new Date().toISOString().slice(0, 10);
+    if (rb.dailyInv.date !== today) {
+      let h = 0; for (const ch of today) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const pool = REBIRTH_DISCOVERIES.filter(d => {
+        const reg = REGIONS.find(r => r.id === d.region);
+        return reg && this.isRegionUnlocked(reg) && !rb.discoveries.includes(d.id);
+      });
+      const pick = pool.length ? pool[h % pool.length] : null;
+      rb.dailyInv = { date: today, siteId: pick ? pick.id : '', done: false };
+    }
+    return rb.dailyInv;
+  }
+  _grantMat(matId, qty) {
+    if (!this.state.materials) this.state.materials = {};
+    this.state.materials[matId] = (this.state.materials[matId] || 0) + qty;
+    return (MATERIALS_DATA[matId] && MATERIALS_DATA[matId].name) || matId;
+  }
+  _completeSite(d, s) {
+    const rb = this._rebirthState();
+    s.done = true;
+    if (!rb.discoveries.includes(d.id)) rb.discoveries.push(d.id);
+    rb.knowledge += 10;
+    if (d.coop) rb.coopDone += 1;
+    this.state.coins += d.coins;
+    const [matId, matQty] = d.mat;
+    const matName = this._grantMat(matId, matQty);
+    this.audio.playUnlock?.();
+    const pos = this._discoveryPos(d);
+    this._spawnParticle?.(pos.x, pos.y, '#facc15', 8);
+    this.notify(`🧭 LOCAL EXPLORADO: ${d.name}! ${d.lore} Pista: ${d.clue} (+🪙 ${d.coins.toLocaleString('pt-BR')}, +${matQty} ${matName}, +10 de Conhecimento)`, true);
+    this._mysteryClueProgress(d.id);
+    this._checkAchievements?.();
+    this._updateHUD();
+    this.requestSave('rebirth_site', true);
+  }
+  _mysteryClueProgress() {
+    const rb = this._rebirthState();
+    for (const m of REBIRTH_MYSTERIES) {
+      if (rb.mysteriesDone.includes(m.id)) continue;
+      const got = m.clues.filter(c => rb.discoveries.includes(c)).length;
+      if (got === m.clues.length && !rb.mysteryHints[m.id]) {
+        this.notify(`🔎 ${m.name}: você reuniu todas as pistas! Fale com ${m.npcName} — ele sabe algo que o Diário não conta.`, true);
+      } else if (got > 0) {
+        this.notify(`🔎 ${m.name}: pista registrada (${got}/${m.clues.length}).`, false);
+      }
+    }
+  }
+  /* Diálogo de NPC: se um mistério aguarda a dica deste NPC, ele conta. */
+  _mysteryNpcLine(n) {
+    const rb = this._rebirthState();
+    for (const m of REBIRTH_MYSTERIES) {
+      if (rb.mysteriesDone.includes(m.id) || rb.mysteryHints[m.id]) continue;
+      if (!m.clues.every(c => rb.discoveries.includes(c))) continue;
+      if (n.role === m.npcRole || n.name === m.npcName) {
+        rb.mysteryHints[m.id] = true;
+        rb.knowledge += 5;
+        this.requestSave('rebirth_mystery_hint', true);
+        return `🔎 ${m.hint}`;
+      }
+    }
+    return null;
+  }
+  _tryMysterySolution(d) {
+    const rb = this._rebirthState();
+    for (const m of REBIRTH_MYSTERIES) {
+      if (rb.mysteriesDone.includes(m.id)) continue;
+      if (m.solutionSite !== d.id) continue;
+      if (!m.clues.every(c => rb.discoveries.includes(c))) continue;
+      if (!rb.mysteryHints[m.id]) {
+        this.notify(`🔎 ${m.name}: falta ouvir quem conhece esta história. Fale com ${m.npcName} antes de tentar a solução.`, true);
+        return true;
+      }
+      rb.mysteriesDone.push(m.id);
+      rb.knowledge += 50;
+      this.state.coins += m.coins;
+      const [mm, mq] = m.mat;
+      const matName = this._grantMat(mm, mq);
+      if (!this.state.titles.includes(m.title)) this.state.titles.push(m.title);
+      const tName = (TITLES_DATA.find(t => t.id === m.title) || {}).name || m.title;
+      this.audio.playLevelUp?.(this.state.level);
+      this.notify(`🗝️ MISTÉRIO RESOLVIDO: ${m.name}! ${m.solutionText} (+🪙 ${m.coins.toLocaleString('pt-BR')}, +${mq} ${matName}, título "${tName}")`, true);
+      this._checkAchievements?.();
+      this._updateHUD();
+      this.requestSave('rebirth_mystery', true);
+      return true;
+    }
+    return false;
+  }
+  _activateCoopMech(d, pt) {
+    const mp = this._mp;
+    const rb = this._rebirthState();
+    if (mp && mp.mode === 'server' && this._mpOnline()) {
+      // servidor valida posição dos dois jogadores e os dois mecanismos
+      this._mpPublishEvent({ t: 'coop-mech', siteId: d.id, mech: pt.idx });
+      this.notify(`🤝 ${pt.name} ativado! Seu parceiro precisa ativar o outro mecanismo em até 20 segundos.`, true);
+      return true;
+    }
+    if (mp && mp.mode !== 'server' && this._mpOnline()) {
+      // broker: presença compartilhada, sem validação de servidor (rotulado)
+      if (!this._coopPartnerNear(pt.x, pt.y, 340)) {
+        this.notify('🤝 Este mecanismo precisa de outro jogador por perto, no outro mecanismo. (Modo público: sem validação de servidor.)', true);
+        return true;
+      }
+      this._mpPublishEvent({ t: 'coop-mech', siteId: d.id, mech: pt.idx });
+      this._coopMechLocal = { siteId: d.id, mech: pt.idx, at: Date.now() };
+      this.notify(`🤝 ${pt.name} ativado! Parceiro: ative o outro mecanismo em até 20 segundos.`, true);
+      return true;
+    }
+    this.notify('🤝 Este local só se revela com outro jogador: dois mecanismos, duas pessoas, ao mesmo tempo. Entre no online e chame um amigo para a mesma sala!', true);
+    return true;
+  }
+  _onCoopUnlock(siteId, unlockId) {
+    const rb = this._rebirthState();
+    if (unlockId && rb.coopUnlocks.includes(unlockId)) return; // anti-duplicado
+    if (unlockId) rb.coopUnlocks.push(unlockId);
+    const d = REBIRTH_DISCOVERIES.find(x => x.id === siteId);
+    if (!d) return;
+    const s = this._siteState(d);
+    let changed = false;
+    for (const i of [0, 1]) if (!s.pts.includes(i)) { s.pts.push(i); changed = true; }
+    this.audio.playUnlock?.();
+    this.notify(`🤝 MECANISMOS ATIVADOS JUNTOS em ${d.name}! ${changed ? 'O caminho se abriu: investigue o terceiro ponto.' : 'O local já estava aberto para você.'}`, true);
+    this.requestSave('rebirth_coop_unlock', true);
+  }
+  _tryDiscoveryInteract() {
+    const near = this._nearestSitePoint(115);
+    if (!near) return false;
+    const { d, pos, pt, site: s } = near;
+    const rb = this._rebirthState();
+    const reg = pos.reg;
+    if (reg && !this.isRegionUnlocked(reg)) {
+      this.notify(`🔒 Algo antigo repousa nas águas de ${reg.name} (Requer Nível ${reg.requiredLevel}).`, true);
+      return true;
+    }
+    if (near.center) {
+      if (this._tryMysterySolution(d)) return true;
+      const donePts = s.pts.length + (s.secret ? 1 : 0);
+      this.notify(s.done
+        ? `🧭 ${d.name} — local já explorado. ${d.lore}`
+        : `🧭 ${d.name} (${donePts}/4 investigados). Aproxime-se dos pontos marcados ao redor e use Interagir em cada um${d.coop ? ' — os dois mecanismos precisam de dois jogadores ao mesmo tempo' : ''}.`, false);
+      return true;
+    }
+    if (pt.mech && !s.pts.includes(pt.idx)) return this._activateCoopMech(d, pt);
+    if (near.done) {
+      this.notify(`🔎 ${pt.name}: já investigado. ${pt.frag}`, false);
+      return true;
+    }
+    if (near.locked) {
+      this.notify('🔒 Algo selado repousa aqui, mas ainda não se revela. Investigue os outros pontos do local primeiro.', true);
+      return true;
+    }
+    // investigar o ponto
+    if (pt.secret) s.secret = true; else s.pts.push(pt.idx);
+    rb.knowledge += 3;
+    this.audio.playUnlock?.();
+    this._spawnParticle?.(pt.x, pt.y, '#7dd3fc', 5);
+    const daily = this._dailyInvestigation();
+    let bonus = '';
+    if (daily.siteId === d.id && !daily.done) {
+      daily.done = true;
+      this.state.coins += DAILY_INVESTIGATION_BONUS.coins;
+      rb.knowledge += DAILY_INVESTIGATION_BONUS.knowledge;
+      bonus = ` Investigação do dia cumprida: +🪙 ${DAILY_INVESTIGATION_BONUS.coins.toLocaleString('pt-BR')}!`;
+    }
+    if (pt.secret) {
+      this.notify(`🔎 ${pt.name}: ${pt.frag}${bonus}`, true);
+      this._completeSite(d, s);
+      return true;
+    }
+    const left = 3 - s.pts.length;
+    this.notify(`🔎 ${pt.name}: ${pt.frag} (+3 de Conhecimento)${bonus}${left > 0 ? ` Faltam ${left} ponto(s) neste local.` : ' O segredo do local se revelou: procure o brilho dourado!'}`, true);
+    this._checkAchievements?.();
+    this.requestSave('rebirth_site_point', true);
+    return true;
+  }
+  _coopPartnerNear(x, y, radius = 300) {
+    const mp = this._mp;
+    if (!mp || !mp.remotes || !mp.remotes.size) return false;
+    for (const r of mp.remotes.values()) {
+      if (Boolean(r.vertigo) !== Boolean(this.inVertigo)) continue;
+      if (Number.isFinite(r.rx) && Math.hypot(r.rx - x, r.ry - y) < radius) return true;
+    }
+    return false;
+  }
+  /* ===== Criaturas itinerantes v17.1 =====
+     Uma por vez, ciclo de 150s. Solo: simulação local reagindo ao
+     jogador. Broker: líder simula e publica no world-state; demais
+     adotam. Servidor: backend simula (reage aos jogadores da sala)
+     e manda no campo creature do world — autoridade única. */
+  _creatureSchedule(nowMs) {
+    const cycleMs = 150000;
+    const cycle = Math.floor(nowMs / cycleMs);
+    const def = REBIRTH_CREATURES[cycle % REBIRTH_CREATURES.length];
+    const home = def.homes[cycle % def.homes.length];
+    const reg = REGIONS.find(r => r.id === home) || REGIONS[0];
+    const ang = ((cycle * 137) % 628) / 100;
+    const dist = reg.radius + 420;
+    return { def, cycle, reg,
+      homeX: reg.x + Math.cos(ang) * dist, homeY: reg.y + Math.sin(ang) * dist,
+      spawnAt: cycle * cycleMs, despawnAt: (cycle + 1) * cycleMs };
+  }
+  _creatureNightOk(def) {
+    if (!def.nightOnly) return true;
+    const h = this.timeOfDay;
+    return h >= 19.5 || h < 5 || this.auroraActive;
+  }
+  _updateRebirth(dt) {
+    if (this.inVertigo || this.inTransition) return;
+    const p = this.boat.inBoat ? this.boat : this.player;
+    const mp = this._mp;
+    const serverCreature = mp && mp.mode === 'server' && this._mpWorldFollower() && this._creatureServer;
+    const brokerFollower = mp && mp.mode !== 'server' && this._mpOnline() && !this._mpWorldAuthority() && this._creatureBroker;
+    if (serverCreature || brokerFollower) {
+      const src = serverCreature ? this._creatureServer : this._creatureBroker;
+      const def = REBIRTH_CREATURES.find(c => c.id === src.id);
+      if (def && Date.now() < src.despawnAt) {
+        if (!this._rebCreature || this._rebCreature.cycle !== src.cycle || this._rebCreature.def.id !== src.id) {
+          this._rebCreature = { def, cycle: src.cycle, x: src.x, y: src.y, vx: src.vx || 0, vy: src.vy || 0,
+            phase: 0, met: false, state: src.state || 'nada', homeX: src.x, homeY: src.y, observeT: 0, shared: true };
+        }
+        const c = this._rebCreature;
+        // extrapola com a velocidade da autoridade e corrige suave
+        c.x += c.vx * dt; c.y += c.vy * dt;
+        c.x += (src.x - c.x) * Math.min(1, dt * 1.2);
+        c.y += (src.y - c.y) * Math.min(1, dt * 1.2);
+        c.vx = src.vx || 0; c.vy = src.vy || 0; c.state = src.state || c.state;
+        c.phase += dt;
+        this._creatureEncounter(c, p, dt);
+      } else this._rebCreature = null;
+    } else {
+      const sch = this._creatureSchedule(Date.now());
+      if (!this._creatureNightOk(sch.def)) { this._rebCreature = null; }
+      else {
+        if (!this._rebCreature || this._rebCreature.cycle !== sch.cycle) {
+          this._rebCreature = { def: sch.def, cycle: sch.cycle, x: sch.homeX, y: sch.homeY,
+            vx: 0, vy: 0, phase: (sch.cycle % 628) / 100, met: false, state: 'nada',
+            homeX: sch.homeX, homeY: sch.homeY, observeT: 0, accompanyUntil: 0, shared: false };
+        }
+        const c = this._rebCreature;
+        c.phase += dt;
+        this._simulateCreature(c, p, dt);
+        this._creatureEncounter(c, p, dt);
+      }
+    }
+    // dica de proximidade de local (sem spam: 1x por local/60s)
+    const near = this._nearestSitePoint(340);
+    if (near && !near.site.done) {
+      const key = near.d.id;
+      if (!this._rebHintAt || this._rebHintAt.key !== key || this.elapsed - this._rebHintAt.at > 60) {
+        this._rebHintAt = { key, at: this.elapsed };
+        this.notify('🧭 Algo antigo repousa nestas águas... Aproxime-se dos pontos marcados e use Interagir.', false);
+      }
+    }
+  }
+  _simulateCreature(c, p, dt) {
+    const dx = p.x - c.x, dy = p.y - c.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const ux = dx / dist, uy = dy / dist;
+    const boatSpeed = this.boat.inBoat ? Math.abs(this.boat.speed || 0) : 0;
+    let tx = 0, ty = 0;
+    const b = c.def.behavior;
+    if (b === 'atravessa') {
+      // gigante lento cruzando o oceano em linha longa; pausa e olha
+      // se o barco estiver perto e devagar
+      if (dist < 260 && boatSpeed < 60) { c.state = 'observa'; tx = ux * 6; ty = uy * 6; }
+      else {
+        c.state = 'atravessa';
+        const a = c.cycle * 2.399;
+        tx = Math.cos(a) * 26; ty = Math.sin(a) * 26;
+      }
+    } else if (b === 'circula_estrutura') {
+      c.state = 'circula';
+      const hx = c.homeX - c.x, hy = c.homeY - c.y;
+      const hd = Math.hypot(hx, hy) || 1;
+      tx = (-hy / hd) * 58 + hx * 0.22; ty = (hx / hd) * 58 + hy * 0.22;
+    } else if (b === 'investiga') {
+      if (dist > 170) { c.state = 'aproxima'; tx = ux * 46; ty = uy * 46; }
+      else { c.state = 'observa'; tx = -uy * 14; ty = ux * 14; }
+    } else if (b === 'esconde') {
+      if (dist < 380) { c.state = 'escondido'; tx = -ux * 105; ty = -uy * 105; }
+      else { c.state = 'nada'; tx = Math.cos(c.phase * 0.4) * 20; ty = Math.sin(c.phase * 0.4) * 20; }
+    } else if (b === 'guarda') {
+      const hx = c.homeX - c.x, hy = c.homeY - c.y;
+      const hd = Math.hypot(hx, hy) || 1;
+      if (dist < 220) { c.state = 'encara'; tx = ux * 26 + hx * 0.1; ty = uy * 26 + hy * 0.1; }
+      else { c.state = 'patrulha'; tx = (-hy / hd) * 40 + hx * 0.18; ty = (hx / hd) * 40 + hy * 0.18; }
+    } else if (b === 'acompanha') {
+      if (c.met && Date.now() < (c.accompanyUntil || 0)) {
+        c.state = 'acompanha';
+        const gx = p.x - 90, gy = p.y + 60;
+        tx = (gx - c.x) * 0.9; ty = (gy - c.y) * 0.9;
+        const sp = Math.hypot(tx, ty);
+        if (sp > 150) { tx = tx / sp * 150; ty = ty / sp * 150; }
+      } else if (dist > 200) { c.state = 'aproxima'; tx = ux * 52; ty = uy * 52; }
+      else { c.state = 'danca'; tx = -uy * 44 + ux * (dist - 180) * 0.3; ty = ux * 44 + uy * (dist - 180) * 0.3; }
+    }
+    c.vx += (tx - c.vx) * Math.min(1, dt * 1.4);
+    c.vy += (ty - c.vy) * Math.min(1, dt * 1.4);
+    c.x += c.vx * dt; c.y += c.vy * dt;
+    c.x = Math.max(-WORLD_HALF + 90, Math.min(WORLD_HALF - 90, c.x));
+    c.y = Math.max(-WORLD_HALF + 90, Math.min(WORLD_HALF - 90, c.y));
+  }
+  _creatureEncounter(c, p, dt) {
+    const dist = Math.hypot(p.x - c.x, p.y - c.y);
+    const rb = this._rebirthState();
+    if (!c.met && dist < 230) {
+      c.met = true;
+      if (c.def.behavior === 'acompanha') c.accompanyUntil = Date.now() + 90000;
+      this._creatureSound(c.def);
+      if (!rb.creaturesSeen.includes(c.def.id)) {
+        rb.creaturesSeen.push(c.def.id);
+        rb.knowledge += 15;
+        this.audio.playUnlock?.();
+        this.notify(`🐋 ENCONTRO: ${c.def.name}! ${c.def.lore} (+15 de Conhecimento) ${c.def.observeHint}`, true);
+        this._checkAchievements?.();
+        this.requestSave('rebirth_creature', true);
+      } else {
+        this.notify(`🐋 ${c.def.name} cruza seu caminho de novo. ${c.def.observeHint}`, false);
+      }
+    }
+    // observar com calma: perto, devagar, sem pescar — 6s contínuos
+    const boatSpeed = this.boat.inBoat ? Math.abs(this.boat.speed || 0) : 0;
+    const calm = dist > 80 && dist < 300 && boatSpeed < 70 && this.fishing.state === 'idle' && c.state !== 'escondido';
+    if (calm && !rb.creaturesObserved.includes(c.def.id)) {
+      c.observeT = (c.observeT || 0) + dt;
+      if (c.observeT >= 6) {
+        rb.creaturesObserved.push(c.def.id);
+        rb.knowledge += 10;
+        const matName = this._grantMat(c.def.rewardMat[0], c.def.rewardMat[1]);
+        this._creatureSound(c.def);
+        this.notify(`👁️ OBSERVAÇÃO COMPLETA: ${c.def.name} ${c.def.observeText} (+10 de Conhecimento, +${c.def.rewardMat[1]} ${matName})`, true);
+        this._checkAchievements?.();
+        this.requestSave('rebirth_observe', true);
+      }
+    } else if (!calm) c.observeT = Math.max(0, (c.observeT || 0) - dt * 2);
+  }
+  _creatureSound(def) {
+    const notes = def.sound || [392, 523];
+    notes.forEach((f, i) => setTimeout(() => this.audio.playTone?.(f, 'sine', 0.5, 0.16), i * 180));
+  }
+  _adoptCreatureField(cr, fromServer) {
+    if (!cr || typeof cr !== 'object') return;
+    const def = REBIRTH_CREATURES.find(c => c.id === cr.id);
+    if (!def) return;
+    const x = Number(cr.x), y = Number(cr.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    if (Math.abs(x) > WORLD_HALF + 200 || Math.abs(y) > WORLD_HALF + 200) return;
+    const data = { id: def.id, cycle: Math.floor(Number(cr.cycle) || 0),
+      x, y, vx: Number(cr.vx) || 0, vy: Number(cr.vy) || 0,
+      state: typeof cr.state === 'string' ? cr.state.slice(0, 24) : 'nada',
+      spawnAt: Number(cr.spawnAt) || 0, despawnAt: Number(cr.despawnAt) || (Date.now() + 150000) };
+    if (fromServer) this._creatureServer = data; else this._creatureBroker = data;
+  }
+  /* Fundo do mar por região: pontos determinísticos em cache por ilha,
+     só perto da câmera, quantidade por qualidade (Baixa = desligado). */
+  _seabedPoints(reg) {
+    if (!this._seabedCache) this._seabedCache = new Map();
+    let pts = this._seabedCache.get(reg.id);
+    if (pts) return pts;
+    pts = [];
+    let seed = 0; for (const ch of reg.id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < 90; i++) {
+      const a = rnd() * Math.PI * 2;
+      const dist = reg.radius * (1.04 + rnd() * 1.15);
+      pts.push({ x: reg.x + Math.cos(a) * dist, y: reg.y + Math.sin(a) * dist,
+        s: 0.6 + rnd() * 1.1, ph: rnd() * 6.28, kind: Math.floor(rnd() * 4) });
+    }
+    this._seabedCache.set(reg.id, pts);
+    return pts;
+  }
+  _drawSeabedDecor(ctx) {
+    const q = this._graphicsQuality();
+    if (q === 'low') return;
+    const cap = q === 'high' ? 64 : 36;
+    const t = this.elapsed;
+    for (const reg of REGIONS) {
+      const R = reg.radius * 2.3;
+      if (Math.hypot(reg.x - this.camera.x, reg.y - this.camera.y) > R + 650) continue;
+      const vis = REGION_VISUAL[reg.id];
+      if (!vis) continue;
+      const pts = this._seabedPoints(reg);
+      let drawn = 0;
+      ctx.save();
+      for (const pt of pts) {
+        if (drawn >= cap) break;
+        if (!this._isWorldPointVisible(pt.x, pt.y, 70)) continue;
+        drawn++;
+        const sway = Math.sin(t * 1.3 + pt.ph) * 3;
+        ctx.save(); ctx.translate(pt.x, pt.y); ctx.scale(pt.s, pt.s);
+        ctx.globalAlpha = 0.75;
+        const sb = vis.seabed;
+        if (sb === 'coral') {
+          ctx.strokeStyle = pt.kind % 2 ? '#fb7185' : '#f59e0b'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          for (let b = -1; b <= 1; b++) {
+            ctx.beginPath(); ctx.moveTo(0, 8);
+            ctx.quadraticCurveTo(b * 7 + sway, -4, b * 11 + sway * 1.6, -14 - Math.abs(b) * -3); ctx.stroke();
+            ctx.beginPath(); ctx.arc(b * 11 + sway * 1.6, -15, 2.6, 0, Math.PI * 2);
+            ctx.fillStyle = '#fda4af'; ctx.fill();
+          }
+        } else if (sb === 'kelp') {
+          ctx.strokeStyle = pt.kind % 2 ? '#16a34a' : '#65a30d'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          for (let b = -1; b <= 1; b++) {
+            ctx.beginPath(); ctx.moveTo(b * 6, 10);
+            ctx.quadraticCurveTo(b * 6 + sway * 2, -8, b * 6 + sway * 3.4, -24); ctx.stroke();
+          }
+        } else if (sb === 'basalt') {
+          ctx.fillStyle = '#292524';
+          ctx.beginPath(); ctx.moveTo(-14, 8); ctx.lineTo(-6, -10); ctx.lineTo(6, -13); ctx.lineTo(15, 6); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = `rgba(249,115,22,${0.55 + Math.sin(t * 2.4 + pt.ph) * 0.35})`; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(-1, -3); ctx.lineTo(7, 2); ctx.stroke();
+        } else if (sb === 'ice') {
+          ctx.fillStyle = 'rgba(186,230,253,0.85)';
+          ctx.beginPath(); ctx.moveTo(-12, 8); ctx.lineTo(0, -18); ctx.lineTo(12, 8); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.beginPath(); ctx.moveTo(-4, 2); ctx.lineTo(0, -12); ctx.lineTo(5, 2); ctx.closePath(); ctx.fill();
+        } else if (sb === 'crystal') {
+          ctx.fillStyle = pt.kind % 2 ? '#a78bfa' : '#67e8f9';
+          for (const [ox, h] of [[-8, 16], [0, 24], [8, 13]]) {
+            ctx.beginPath(); ctx.moveTo(ox - 4, 8); ctx.lineTo(ox, 8 - h); ctx.lineTo(ox + 4, 8); ctx.closePath(); ctx.fill();
+          }
+        } else if (sb === 'bones') {
+          ctx.strokeStyle = '#e7e5e4'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(0, 6, 15, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 6, 9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        } else if (sb === 'ruins') {
+          ctx.fillStyle = '#a8a29e';
+          ctx.fillRect(-13, -4, 26, 9);
+          ctx.fillRect(-9, -14, 7, 11); ctx.fillRect(4, -11, 7, 8);
+          ctx.strokeStyle = vis.accent; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(13, 0); ctx.stroke();
+        } else if (sb === 'wreck') {
+          ctx.strokeStyle = '#78716c'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+          for (let b = 0; b < 3; b++) {
+            ctx.beginPath(); ctx.arc(-8 + b * 8, 8, 11, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+          }
+        } else if (sb === 'vents') {
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.moveTo(-11, 9); ctx.lineTo(-4, -9); ctx.lineTo(5, -12); ctx.lineTo(12, 9); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(125,211,252,0.8)'; ctx.lineWidth = 1.6;
+          for (let b = 0; b < 3; b++) {
+            const yy = -14 - ((t * 22 + pt.ph * 20 + b * 13) % 34);
+            ctx.beginPath(); ctx.arc(sway * 0.6 + b * 3 - 3, yy, 2.4, 0, Math.PI * 2); ctx.stroke();
+          }
+        } else if (sb === 'stars') {
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath();
+          for (let k = 0; k < 5; k++) {
+            const a = -Math.PI / 2 + k * (Math.PI * 4 / 5);
+            const xx = Math.cos(a) * 10, yy = Math.sin(a) * 10;
+            if (k === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+          }
+          ctx.closePath(); ctx.fill();
+        } else { // sand / rock
+          ctx.fillStyle = sb === 'rock' ? '#475569' : '#d6c48a';
+          ctx.beginPath(); ctx.ellipse(0, 4, 15, 7, 0.3, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = vis.accent; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-6, 6); ctx.quadraticCurveTo(-4 + sway, -4, -2 + sway * 1.5, -11); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(5, 6); ctx.quadraticCurveTo(7 + sway, -3, 9 + sway * 1.5, -9); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+  /* Estrutura do local explorável + pontos de investigação. */
+  _drawSite(ctx, d, pos) {
+    const rb = this._rebirthState();
+    const s = this._siteState(d);
+    const pulse = 0.5 + Math.sin(this.elapsed * 2 + pos.x * 0.01) * 0.5;
+    ctx.save(); ctx.translate(pos.x, pos.y);
+    ctx.globalAlpha = s.done ? 0.6 : 0.95;
+    ctx.fillStyle = 'rgba(10,34,58,0.82)';
+    ctx.strokeStyle = s.done ? 'rgba(148,163,184,0.7)' : `rgba(250,204,21,${0.5 + pulse * 0.4})`;
+    ctx.lineWidth = 2.2;
+    if (d.type === 'naufragio') {
+      ctx.beginPath(); ctx.moveTo(-78, 22); ctx.quadraticCurveTo(0, 48, 78, 22); ctx.lineTo(56, -14); ctx.lineTo(-56, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(168,162,158,0.9)'; ctx.lineWidth = 3;
+      for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 18, 20); ctx.quadraticCurveTo(i * 18, -6, i * 14, -22); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(-8, -14); ctx.lineTo(-16, -74); ctx.moveTo(-16, -74); ctx.lineTo(22, -52); ctx.lineTo(-12, -46); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(34, -14); ctx.lineTo(40, -52); ctx.stroke();
+    } else if (d.type === 'ruina') {
+      for (const ox of [-58, -34, -10, 14, 38, 60]) {
+        const h = 58 - Math.abs(ox) * 0.35;
+        ctx.fillRect(ox - 7, 26 - h, 14, h); ctx.strokeRect(ox - 7, 26 - h, 14, h);
+      }
+      ctx.beginPath(); ctx.moveTo(-74, -38); ctx.lineTo(74, -38); ctx.lineWidth = 5; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 34, 66, 14, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (d.type === 'caverna') {
+      ctx.beginPath(); ctx.ellipse(0, 0, 74, 46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3f3f46';
+      for (const [ox, oy, r] of [[-52, -22, 20], [48, -26, 24], [0, -40, 26], [-64, 14, 16], [64, 16, 18]]) {
+        ctx.beginPath(); ctx.arc(ox, oy, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(2,10,24,0.95)';
+      ctx.beginPath(); ctx.ellipse(0, 4, 44, 27, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(125,211,252,0.85)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 4, 44, 27, 0, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(-24, 40); ctx.lineTo(-24, -44); ctx.lineTo(24, -44); ctx.lineTo(24, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-44, 40); ctx.lineTo(-44, -10); ctx.lineTo(-24, -10); ctx.moveTo(44, 40); ctx.lineTo(44, -10); ctx.lineTo(24, -10); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -62, 17, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(250,204,21,0.9)';
+      ctx.beginPath(); ctx.arc(0, -62, 8 + pulse * 3, 0, Math.PI * 2); ctx.stroke();
+    }
+    // três arcos de onda
+    ctx.strokeStyle = s.done ? 'rgba(148,163,184,0.8)' : 'rgba(125,211,252,0.95)';
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath(); ctx.ellipse(0, 58 + k * 9, 18 - k * 3, 6, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+    }
+    ctx.restore();
+    // pontos de investigação
+    const { pts } = this._sitePoints(d);
+    for (const pt of pts) {
+      const done = pt.secret ? s.secret : s.pts.includes(pt.idx);
+      if (pt.secret && s.pts.length < 3) continue; // segredo ainda oculto
+      ctx.save(); ctx.translate(pt.x, pt.y);
+      if (pt.mech) {
+        ctx.fillStyle = done ? '#14532d' : '#713f12';
+        ctx.strokeStyle = done ? '#4ade80' : '#facc15'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(-13, 16); ctx.lineTo(-9, -20); ctx.lineTo(9, -20); ctx.lineTo(13, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -28, 8 + (done ? 0 : pulse * 3), 0, Math.PI * 2);
+        ctx.fillStyle = done ? '#4ade80' : '#fde047'; ctx.fill();
+      } else {
+        ctx.globalAlpha = done ? 0.45 : 0.65 + pulse * 0.35;
+        ctx.strokeStyle = pt.secret ? '#facc15' : '#7dd3fc'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, 0, done ? 10 : 14 + pulse * 5, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = pt.secret ? '#facc15' : '#bae6fd';
+        ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!done) {
+        ctx.globalAlpha = 1;
+        ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(2,12,26,0.7)';
+        const label = pt.mech ? '🤝 mecanismo' : (pt.secret ? '✨ segredo' : '🔎 investigar');
+        const tw = ctx.measureText(label).width + 12;
+        ctx.beginPath(); ctx.roundRect(-tw / 2, -52, tw, 16, 8); ctx.fill();
+        ctx.fillStyle = '#e0f2fe'; ctx.fillText(label, 0, -40);
+      }
+      ctx.restore();
+    }
+    void rb;
+  }
+  /* Criaturas: silhueta própria por espécie. */
+  _drawCreature(ctx, c) {
+    const s = c.def.size;
+    const ang = Math.atan2(c.vy, c.vx);
+    const moving = Math.hypot(c.vx, c.vy) > 4;
+    const heading = moving ? ang : (c._lastAng || 0);
+    c._lastAng = heading;
+    const ph = c.phase;
+    ctx.save(); ctx.translate(c.x, c.y);
+    // sombra
+    ctx.fillStyle = 'rgba(4,20,38,0.35)';
+    ctx.beginPath(); ctx.ellipse(4, 8, s * 1.05, s * 0.45, heading, 0, Math.PI * 2); ctx.fill();
+    ctx.rotate(heading);
+    if (c.state === 'escondido') ctx.globalAlpha = 0.35;
+    const col = c.def.color;
+    if (c.def.form === 'tartaruga') {
+      const flap = Math.sin(ph * 2.2) * 0.35;
+      ctx.fillStyle = '#365314';
+      for (const [fx, fy, fa] of [[s * 0.55, -s * 0.75, -0.7 + flap], [s * 0.55, s * 0.75, 0.7 - flap], [-s * 0.6, -s * 0.7, -2.2 - flap], [-s * 0.6, s * 0.7, 2.2 + flap]]) {
+        ctx.save(); ctx.translate(fx, fy); ctx.rotate(fa);
+        ctx.beginPath(); ctx.ellipse(s * 0.28, 0, s * 0.34, s * 0.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.82, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(20,40,10,0.55)'; ctx.lineWidth = 2;
+      for (const rr of [0.75, 0.5, 0.26]) { ctx.beginPath(); ctx.ellipse(0, 0, s * rr, s * rr * 0.82, 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.fillStyle = '#65a30d'; // jardim nas costas
+      for (let i = 0; i < 7; i++) {
+        const gx = Math.cos(i * 2.4) * s * 0.45, gy = Math.sin(i * 2.4) * s * 0.36;
+        ctx.beginPath(); ctx.arc(gx, gy, s * 0.13, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#4d7c0f';
+      ctx.beginPath(); ctx.arc(s * 1.08, 0, s * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#041324';
+      ctx.beginPath(); ctx.arc(s * 1.16, -s * 0.09, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 1.16, s * 0.09, 2.6, 0, Math.PI * 2); ctx.fill();
+    } else if (c.def.form === 'cardume') {
+      for (let i = 0; i < 26; i++) {
+        const a = i * 2.399 + ph * 0.7;
+        const rr = s * (0.25 + (i % 5) * 0.22);
+        const fx = Math.cos(a) * rr * 1.5, fy = Math.sin(a) * rr;
+        ctx.save(); ctx.translate(fx, fy); ctx.rotate(Math.sin(ph * 6 + i) * 0.3);
+        ctx.fillStyle = i % 3 ? '#e2e8f0' : '#94a3b8';
+        ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-7, -3.4); ctx.lineTo(-4, 0); ctx.lineTo(-7, 3.4); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    } else if (c.def.form === 'raia') {
+      const flap = Math.sin(ph * 2.6) * s * 0.22;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(s * 1.05, 0);
+      ctx.quadraticCurveTo(s * 0.2, -s * 1.25 - flap, -s * 0.55, -s * 0.35);
+      ctx.quadraticCurveTo(-s * 0.3, 0, -s * 0.55, s * 0.35);
+      ctx.quadraticCurveTo(s * 0.2, s * 1.25 + flap, s * 1.05, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-s * 0.5, 0);
+      ctx.quadraticCurveTo(-s * 1.3, Math.sin(ph * 3) * 8, -s * 1.9, Math.sin(ph * 3 + 1) * 12); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; // crateras lunares
+      for (const [ox, oy, r] of [[0.2, -0.4, 0.13], [-0.15, 0.3, 0.1], [0.45, 0.25, 0.09], [-0.3, -0.2, 0.08]]) {
+        ctx.beginPath(); ctx.arc(s * ox, s * oy, s * r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#041324';
+      ctx.beginPath(); ctx.arc(s * 0.72, -s * 0.16, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.72, s * 0.16, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (c.def.form === 'tubarao') {
+      if (c.state === 'escondido') {
+        // só a barbatana dorsal corta a superfície
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.moveTo(-s * 0.1, 0); ctx.quadraticCurveTo(s * 0.25, -s * 0.75, s * 0.55, 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(224,242,254,0.65)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 2, s * 0.8, s * 0.2, 0, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        const wag = Math.sin(ph * 4.4) * s * 0.16;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(s * 1.15, 0);
+        ctx.quadraticCurveTo(s * 0.2, -s * 0.42, -s * 0.75, wag * 0.4);
+        ctx.lineTo(-s * 1.25, -s * 0.6 + wag); ctx.lineTo(-s * 1.05, wag); ctx.lineTo(-s * 1.25, s * 0.6 + wag);
+        ctx.lineTo(-s * 0.75, wag * 0.4);
+        ctx.quadraticCurveTo(s * 0.2, s * 0.42, s * 1.15, 0);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.ellipse(s * 0.25, 0, s * 0.62, s * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.moveTo(-s * 0.05, -s * 0.1); ctx.quadraticCurveTo(s * 0.2, -s * 0.72, s * 0.42, -s * 0.08); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#041324';
+        ctx.beginPath(); ctx.arc(s * 0.82, -s * 0.15, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (c.def.form === 'guardiao') {
+      const wag = Math.sin(ph * 3) * s * 0.12;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(s * 1.05, 0);
+      ctx.quadraticCurveTo(s * 0.3, -s * 0.78, -s * 0.6, -s * 0.3 + wag * 0.3);
+      ctx.lineTo(-s * 1.2, -s * 0.75 + wag); ctx.lineTo(-s * 0.95, wag); ctx.lineTo(-s * 1.2, s * 0.75 + wag);
+      ctx.lineTo(-s * 0.6, s * 0.3 + wag * 0.3);
+      ctx.quadraticCurveTo(s * 0.3, s * 0.78, s * 1.05, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(136,19,55,0.6)'; ctx.lineWidth = 2.4;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath(); ctx.arc(s * (0.45 - i * 0.28), 0, s * 0.5, -0.9, 0.9); ctx.stroke();
+      }
+      ctx.fillStyle = '#fda4af'; // crista de coral
+      for (let i = 0; i < 5; i++) {
+        const cx = s * (0.55 - i * 0.24);
+        ctx.beginPath(); ctx.arc(cx, -s * (0.52 - i * 0.05), s * 0.11, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, s * (0.52 - i * 0.05), s * 0.11, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(s * 0.7, -s * 0.24, s * 0.13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.7, s * 0.24, s * 0.13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#041324';
+      ctx.beginPath(); ctx.arc(s * 0.74, -s * 0.24, s * 0.06, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.74, s * 0.24, s * 0.06, 0, Math.PI * 2); ctx.fill();
+    } else if (c.def.form === 'lula') {
+      const pulseS = 1 + Math.sin(ph * 5) * 0.08;
+      ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8 - 0.5) * 1.5;
+        const wob = Math.sin(ph * 6 + i * 1.3) * 9;
+        ctx.beginPath(); ctx.moveTo(-s * 0.3, Math.sin(a) * s * 0.4);
+        ctx.quadraticCurveTo(-s * 0.9, Math.sin(a) * s * 0.75 + wob, -s * 1.45, Math.sin(a) * s * 0.95 + wob * 1.6);
+        ctx.stroke();
+      }
+      ctx.fillStyle = col;
+      ctx.save(); ctx.scale(pulseS, 1);
+      ctx.beginPath();
+      ctx.moveTo(s * 1.15, 0);
+      ctx.quadraticCurveTo(s * 0.5, -s * 0.55, -s * 0.35, -s * 0.42);
+      ctx.quadraticCurveTo(-s * 0.55, 0, -s * 0.35, s * 0.42);
+      ctx.quadraticCurveTo(s * 0.5, s * 0.55, s * 1.15, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = `rgba(240,171,252,${0.5 + Math.sin(ph * 4) * 0.4})`; // brilho aurora
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath(); ctx.arc(s * (0.7 - i * 0.2), Math.sin(i * 2.1) * s * 0.26, 3.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#041324';
+      ctx.beginPath(); ctx.arc(s * 0.55, -s * 0.2, 3.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.55, s * 0.2, 3.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    // rótulo + progresso de observação
+    ctx.save();
+    ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+    const label = c.def.name;
+    const tw = ctx.measureText(label).width + 14;
+    ctx.fillStyle = 'rgba(2,12,26,0.65)';
+    ctx.beginPath(); ctx.roundRect(c.x - tw / 2, c.y - s - 30, tw, 18, 9); ctx.fill();
+    ctx.fillStyle = '#e0f2fe'; ctx.fillText(label, c.x, c.y - s - 17);
+    const rb = this._rebirthState();
+    if (c.observeT > 0.2 && !rb.creaturesObserved.includes(c.def.id)) {
+      ctx.fillStyle = 'rgba(2,12,26,0.7)';
+      ctx.beginPath(); ctx.roundRect(c.x - 34, c.y + s + 12, 68, 9, 5); ctx.fill();
+      ctx.fillStyle = '#7dd3fc';
+      ctx.beginPath(); ctx.roundRect(c.x - 32, c.y + s + 14, 64 * Math.min(1, c.observeT / 6), 5, 3); ctx.fill();
+    }
+    ctx.restore();
+  }
+  /* Vertigo: estruturas estranhas/ruínas/vegetação nas câmaras. */
+  _drawVertigoDecor(ctx) {
+    const q = this._graphicsQuality();
+    if (q === 'low') return;
+    const t = this.elapsed;
+    const chambers = (typeof VERTIGO_MAP !== 'undefined' && VERTIGO_MAP.chambers) || [];
+    for (let ci = 0; ci < chambers.length; ci++) {
+      const ch = chambers[ci];
+      if (!this._isWorldPointVisible(ch.x, ch.y, ch.r)) continue;
+      ctx.save();
+      for (let i = 0; i < 7; i++) {
+        const h1 = this._wxHash(ci * 31.7 + i * 7.1, ch.x * 0.01);
+        const h2 = this._wxHash(ci * 17.3 + i * 3.9, ch.y * 0.01);
+        const a = h1 * Math.PI * 2;
+        const dist = ch.r * (0.45 + h2 * 0.45);
+        const x = ch.x + Math.cos(a) * dist, y = ch.y + Math.sin(a) * dist;
+        if (!this._isWorldPointVisible(x, y, 60)) continue;
+        const kind = (ci + i) % 4;
+        ctx.save(); ctx.translate(x, y); ctx.globalAlpha = 0.8;
+        if (kind === 0) { // pilar torto de ruína
+          ctx.rotate((h1 - 0.5) * 0.5);
+          ctx.fillStyle = '#334155'; ctx.fillRect(-7, -34, 14, 62);
+          ctx.strokeStyle = 'rgba(45,212,191,0.7)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(-7, -12); ctx.lineTo(7, -12); ctx.moveTo(-7, 8); ctx.lineTo(7, 8); ctx.stroke();
+        } else if (kind === 1) { // vegetação estranha luminosa
+          ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          for (let b = -1; b <= 1; b++) {
+            const sway = Math.sin(t * 1.6 + h1 * 9 + b) * 5;
+            ctx.beginPath(); ctx.moveTo(b * 7, 12);
+            ctx.quadraticCurveTo(b * 7 + sway, -8, b * 7 + sway * 1.8, -26); ctx.stroke();
+            ctx.fillStyle = `rgba(153,246,228,${0.6 + Math.sin(t * 3 + i) * 0.35})`;
+            ctx.beginPath(); ctx.arc(b * 7 + sway * 1.8, -28, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (kind === 2) { // arco quebrado
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.arc(0, 14, 30, Math.PI * 1.05, Math.PI * 1.75); ctx.stroke();
+          ctx.strokeStyle = 'rgba(192,132,252,0.65)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 14, 30, Math.PI * 1.2, Math.PI * 1.6); ctx.stroke();
+        } else { // cristais escuros com núcleo
+          ctx.fillStyle = '#1e1b4b';
+          for (const [ox, h] of [[-10, 26], [0, 40], [10, 20]]) {
+            ctx.beginPath(); ctx.moveTo(ox - 6, 14); ctx.lineTo(ox, 14 - h); ctx.lineTo(ox + 6, 14); ctx.closePath(); ctx.fill();
+          }
+          ctx.fillStyle = `rgba(192,132,252,${0.55 + Math.sin(t * 2.6 + h2 * 8) * 0.4})`;
+          ctx.beginPath(); ctx.arc(0, -6, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+  _drawRebirthWorld(ctx) {
+    // Tinta da água por região: disco radial suave (identidade além da costa)
+    if (this._graphicsQuality() !== 'low') {
+      for (const reg of REGIONS) {
+        const R = reg.radius * 2.35;
+        if (Math.hypot(reg.x - this.camera.x, reg.y - this.camera.y) > R + 700) continue;
+        const vis = REGION_VISUAL[reg.id];
+        if (!vis) continue;
+        const grad = ctx.createRadialGradient(reg.x, reg.y, reg.radius * 0.4, reg.x, reg.y, R);
+        grad.addColorStop(0, vis.tint + '55');
+        grad.addColorStop(1, vis.tint + '00');
+        ctx.save(); ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(reg.x, reg.y, R, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    this._drawSeabedDecor(ctx); // v17.1: fundo do mar próprio por região
+    // Locais exploráveis: estrutura + pontos de investigação
+    for (const d of REBIRTH_DISCOVERIES) {
+      const pos = this._discoveryPos(d);
+      if (!this._isWorldPointVisible(pos.x, pos.y, 260)) continue;
+      this._drawSite(ctx, d, pos);
+    }
+    // Criatura itinerante (silhueta própria por espécie)
+    const c = this._rebCreature;
+    if (c && this._isWorldPointVisible(c.x, c.y, 220)) this._drawCreature(ctx, c);
+    // Partículas ambientais por região + esteira do barco (v17.0)
+    const q = this._graphicsQuality();
+    if (q !== 'low') {
+      const cam = this.camera;
+      let nearest = null, nd = 1e12;
+      for (const reg of REGIONS) { const dd = Math.hypot(reg.x - cam.x, reg.y - cam.y); if (dd < nd) { nd = dd; nearest = reg; } }
+      if (nearest && nd < nearest.radius * 2.1) {
+        const vis = REGION_VISUAL[nearest.id];
+        const n = q === 'high' ? 42 : 26;
+        ctx.save();
+        for (let i = 0; i < n; i++) {
+          const h1 = this._wxHash(i * 13.7, nearest.x * 0.01);
+          const h2 = this._wxHash(i * 7.3, nearest.y * 0.01);
+          const drift = (this.elapsed * (6 + h1 * 10) + h2 * 400) % 420;
+          const x = nearest.x + (h1 - 0.5) * nearest.radius * 2.6 + Math.sin(this.elapsed * 0.7 + i) * 14;
+          const y = nearest.y + (h2 - 0.5) * nearest.radius * 2.6 - drift + 210;
+          if (!this._isWorldPointVisible(x, y, 30)) continue;
+          ctx.globalAlpha = 0.35 + h1 * 0.4;
+          ctx.fillStyle = vis.accent;
+          if (vis.mote === 'bubble' || vis.mote === 'wisp') {
+            ctx.strokeStyle = vis.accent; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(x, y, 2.5 + h2 * 3.5, 0, Math.PI * 2); ctx.stroke();
+          } else if (vis.mote === 'sparkle') {
+            ctx.beginPath();
+            ctx.moveTo(x, y - 6); ctx.lineTo(x + 1.8, y - 1.8); ctx.lineTo(x + 6, y); ctx.lineTo(x + 1.8, y + 1.8);
+            ctx.lineTo(x, y + 6); ctx.lineTo(x - 1.8, y + 1.8); ctx.lineTo(x - 6, y); ctx.lineTo(x - 1.8, y - 1.8);
+            ctx.closePath(); ctx.fill();
+          } else {
+            ctx.beginPath(); ctx.ellipse(x, y, 3.4, 1.9, h1 * 3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+    }
+    if (this.boat.inBoat && Math.abs(this.boat.speed || 0) > 30) {
+      const sp = Math.min(1, Math.abs(this.boat.speed) / 420);
+      ctx.save(); ctx.translate(this.boat.x, this.boat.y); ctx.rotate(this.boat.angle || 0);
+      ctx.strokeStyle = `rgba(224,242,254,${0.35 * sp})`; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      for (const side of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(-24, side * 10);
+        ctx.quadraticCurveTo(-70 - sp * 60, side * (26 + sp * 22), -120 - sp * 110, side * (40 + sp * 34));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  _fishBehavior(fish) {
+    if (fish && fish.rarity === 'Lixo') return { name: 'Objeto à deriva', desc: 'Não nada: apenas boia e deriva com a correnteza, devagar.', timer:1.8, swing:0.45, spring:0.55, vel:0.5 };
+    return FISH_BEHAVIOR[(fish && fish.shape) || 'dart'] || FISH_BEHAVIOR.dart;
+  }
+  _knowledgeTitle(k) {
+    if (k >= 300) return 'Cartógrafo do Impossível';
+    if (k >= 200) return 'Leitor de Marés';
+    if (k >= 120) return 'Explorador de Ruínas';
+    if (k >= 60) return 'Caçador de Histórias';
+    if (k >= 20) return 'Curioso do Mar';
+    return 'Recém-chegado';
+  }
+  _rebirthGoals() {
+    const rb = this._rebirthState();
+    const species = Object.keys(this.state.bestiary || {}).length;
+    const regions = (this.state.unlockedRegions || []).length;
+    const daily = this._dailyInvestigation();
+    const short = [
+      { label: 'Investigar 1 ponto de um lugar antigo', cur: Math.min(1, Object.values(rb.sites).reduce((a, s) => a + (s.pts ? s.pts.length : 0), 0)), max: 1 },
+      { label: 'Investigação do dia', cur: daily.done ? 1 : 0, max: 1 },
+      { label: 'Encontrar 1 criatura itinerante', cur: Math.min(1, rb.creaturesSeen.length), max: 1 },
+      { label: 'Registrar 10 espécies', cur: Math.min(10, species), max: 10 }
+    ];
+    const medium = [
+      { label: 'Explorar 8 lugares antigos por completo', cur: Math.min(8, rb.discoveries.length), max: 8 },
+      { label: 'Resolver 1 mistério', cur: Math.min(1, rb.mysteriesDone.length), max: 1 },
+      { label: 'Observar 3 criaturas com calma', cur: Math.min(3, rb.creaturesObserved.length), max: 3 },
+      { label: 'Desbloquear 8 regiões', cur: Math.min(8, regions), max: 8 }
+    ];
+    const long = [
+      { label: 'Explorar os 16 lugares antigos', cur: rb.discoveries.length, max: 16 },
+      { label: `Resolver os ${REBIRTH_MYSTERIES.length} mistérios`, cur: rb.mysteriesDone.length, max: REBIRTH_MYSTERIES.length },
+      { label: 'Observar as 6 criaturas itinerantes', cur: rb.creaturesObserved.length, max: 6 },
+      { label: 'Registrar 218 espécies (Bestiário completo)', cur: Math.min(FISH_DATABASE.length, species), max: FISH_DATABASE.length },
+      { label: '300 de Conhecimento', cur: Math.min(300, rb.knowledge), max: 300 }
+    ];
+    return { short, medium, long };
+  }
+  _renderRebirthJournal(body) {
+    const rb = this._rebirthState();
+    const goals = this._rebirthGoals();
+    const daily = this._dailyInvestigation();
+    const dailyDisc = REBIRTH_DISCOVERIES.find(d => d.id === daily.siteId);
+    const goalHtml = (title, list) => `<h4 style="margin:12px 0 6px;">${title}</h4>` + list.map(g => {
+      const pct = Math.round(g.cur / g.max * 100);
+      return `<div class="oo-card" style="margin-bottom:6px;"><span class="oo-name">${g.cur >= g.max ? '✅' : '🧭'} ${escapeHtml(g.label)}</span>
+        <span class="oo-sub">${g.cur}/${g.max}</span>
+        <div class="oo-progress-bar" style="margin-top:4px;"><i style="width:${pct}%;"></i></div></div>`;
+    }).join('');
+    const discHtml = REBIRTH_DISCOVERIES.map(d => {
+      const reg = REGIONS.find(r => r.id === d.region);
+      const s = this._siteState(d);
+      const found = s.done;
+      const started = s.pts.length > 0;
+      const stage = found ? 'Explorado por completo'
+        : s.pts.length >= 3 ? 'Segredo revelado: procure o brilho dourado no local'
+        : started ? `Investigando: ${s.pts.length}/3 pontos${d.coop ? ' (mecanismos cooperativos)' : ''}`
+        : 'Não explorado';
+      return `<div class="oo-card" style="margin-bottom:6px;${found || started ? '' : 'opacity:.75;'}">
+        <span class="oo-name">${found ? '🧭' : started ? '🔎' : '❔'} ${found || started ? escapeHtml(d.name) : 'Lugar não descoberto'}${d.coop ? ' 🤝' : ''}${daily.siteId === d.id && !daily.done ? ' ⭐ hoje' : ''}</span>
+        <span class="oo-sub">${reg ? escapeHtml(reg.name) : ''} • ${stage}${d.coop ? ' • dois mecanismos, dois jogadores' : ''}</span>
+        <span class="oo-sub">${found ? escapeHtml(d.lore) : started ? 'Continue investigando os pontos marcados ao redor do local.' : 'Algo antigo repousa na baía desta ilha. Navegue ao redor dela e procure os pontos de investigação.'}</span>
+        ${found ? `<span class="oo-sub">Pista: <i>${escapeHtml(d.clue)}</i></span>` : ''}</div>`;
+    }).join('');
+    const mistHtml = REBIRTH_MYSTERIES.map(m => {
+      const got = m.clues.filter(c => rb.discoveries.includes(c)).length;
+      const done = rb.mysteriesDone.includes(m.id);
+      const hint = Boolean(rb.mysteryHints[m.id]);
+      const stage = done ? 'Resolvido! Título e recompensa já são seus.'
+        : got < m.clues.length ? `Etapa 1 — explore os lugares das pistas (${got}/${m.clues.length}). As pistas estão nos lugares antigos abaixo.`
+        : !hint ? `Etapa 2 — pistas completas! Fale com ${m.npcName}: ele conhece a parte que o Diário não conta.`
+        : `Etapa 3 — volte ao local da solução e use Interagir no centro dele. ${m.solutionHint}`;
+      return `<div class="oo-card" style="margin-bottom:6px;">
+        <span class="oo-name">${done ? '🗝️' : '🔎'} ${escapeHtml(m.name)} (${got}/${m.clues.length} pistas)</span>
+        <span class="oo-sub">${escapeHtml(m.story)}</span>
+        <span class="oo-sub">${escapeHtml(stage)}</span></div>`;
+    }).join('');
+    const criHtml = REBIRTH_CREATURES.map(c => {
+      const seen = rb.creaturesSeen.includes(c.id);
+      const observed = rb.creaturesObserved.includes(c.id);
+      return `<div class="oo-card" style="margin-bottom:6px;${seen ? '' : 'opacity:.75;'}">
+        <span class="oo-name">${seen ? '🐋' : '❔'} ${seen ? escapeHtml(c.name) : 'Criatura não encontrada'}${observed ? ' 👁️ observada' : ''}</span>
+        <span class="oo-sub">Comportamento: ${escapeHtml(c.behaviorLabel)}${c.nightOnly ? ' • só à noite/Aurora' : ''}</span>
+        <span class="oo-sub">${seen ? escapeHtml(c.lore) : 'Ela cruza o oceano em ciclos de 2min30s, sempre a mesma para todos na sala. Fique de olho na água ao redor do barco.'}</span>
+        ${seen && !observed ? `<span class="oo-sub">${escapeHtml(c.observeHint)}</span>` : ''}</div>`;
+    }).join('');
+    const pending = [];
+    if (dailyDisc && !daily.done) pending.push(`⭐ Investigação do dia: ${dailyDisc.name} (+🪙 ${DAILY_INVESTIGATION_BONUS.coins.toLocaleString('pt-BR')})`);
+    for (const m of REBIRTH_MYSTERIES) {
+      if (rb.mysteriesDone.includes(m.id)) continue;
+      if (m.clues.every(c => rb.discoveries.includes(c))) {
+        pending.push(rb.mysteryHints[m.id]
+          ? `🗝️ ${m.name}: solução pronta, volte ao local indicado`
+          : `🔎 ${m.name}: fale com ${m.npcName}`);
+      }
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'oo-shop-scroll';
+    wrap.innerHTML = `
+      <div class="oo-card" style="margin-bottom:8px;">
+        <span class="oo-name">🧭 Diário de Descobertas — REBIRTH EXPANSION</span>
+        <span class="oo-sub">Conhecimento: <b>${rb.knowledge}</b> • ${escapeHtml(this._knowledgeTitle(rb.knowledge))} • Lugares explorados ${rb.discoveries.length}/16 • Mistérios ${rb.mysteriesDone.length}/${REBIRTH_MYSTERIES.length} • Criaturas ${rb.creaturesSeen.length}/6 (observadas ${rb.creaturesObserved.length}/6)${rb.coopDone ? ` • Cooperativas ${rb.coopDone}` : ''}</span>
+        <span class="oo-sub">Cada lugar antigo tem 3 pontos de investigação e um segredo. Aproxime-se de barco ou nadando e use Interagir em cada ponto marcado.</span>
+        ${pending.length ? `<span class="oo-sub"><b>Pendentes:</b> ${pending.map(escapeHtml).join(' • ')}</span>` : ''}
+      </div>
+      ${goalHtml('🎯 Objetivos de curto prazo', goals.short)}
+      ${goalHtml('🧭 Objetivos de médio prazo', goals.medium)}
+      ${goalHtml('🏆 Objetivos de longo prazo', goals.long)}
+      <h4 style="margin:12px 0 6px;">🗝️ Mistérios do arquipélago (${REBIRTH_MYSTERIES.length})</h4>${mistHtml}
+      <h4 style="margin:12px 0 6px;">🧭 Lugares antigos exploráveis (16)</h4>${discHtml}
+      <h4 style="margin:12px 0 6px;">🐋 Criaturas itinerantes (6)</h4>${criHtml}`;
+    body.appendChild(wrap);
+  }
+
   interactWorld() {
     if (!this.running || this.inTransition || this._isModalOpen() || this.fishing.state !== 'idle') return;
     const p = this.boat.inBoat ? this.boat : this.player;
@@ -14724,6 +16258,7 @@ class OceanOdysseyGame {
         this.openNpcDialogue(shoreNpc);
         return;
       }
+      if (this._tryDiscoveryInteract()) return; // v17.0: descoberta da baía, de barco
       this._disembarkFromBoat();
       return;
     }
@@ -14781,6 +16316,7 @@ class OceanOdysseyGame {
       return;
     }
 
+    if (this._tryDiscoveryInteract()) return; // v17.0: descoberta antiga próxima
     // Mapa do Tesouro ativo: cavar no X tem prioridade (a pé, no local).
     if (this._tryDigTreasure()) return;
 
@@ -16567,6 +18103,8 @@ class OceanOdysseyGame {
     { const cityAp = VERTIGO_MAP.airPockets.find(a => a.id === 'ap_oracle');
       if (cityAp && this._isWorldPointVisible(cityAp.x, cityAp.y, cityAp.rockR + 120)) this._drawVertigoOracleCity(ctx, cityAp, quality); }
     this._drawGhostBagPool(ctx); // poça neon sob a escuridão (o brilho vai por cima)
+    this._drawGhostBagStone(ctx, quality); // pedra segura ao lado da poça
+    this._drawVertigoDecor(ctx); // v17.1: ruínas/vegetação estranha das câmaras
     this._drawVertigoRodStands(ctx);
     this._drawNamedNPC(ctx, VERTIGO_MAP.merchant);
     this._drawNamedNPC(ctx, VERTIGO_MAP.auroraNpc);
@@ -16688,6 +18226,7 @@ class OceanOdysseyGame {
     }
     // Bolsa Fantasma: o neon atravessa a escuridão (visível sem lamparina).
     this._drawGhostBagGlow(ctx, w, h, zoom);
+    this._drawGhostBagStoneGlow(ctx, w, h, zoom);
     // Calor da luz equipada dentro do raio claro (discreto).
     if (vis.lightBonus > 0) {
       const lamp = VERTIGO_LANTERNS.find(l => l.id === this.state.equippedLantern);
@@ -16735,6 +18274,7 @@ class OceanOdysseyGame {
     // nunca visíveis sobre a terra (a ilha desenhada depois as oculta).
     this._drawAmbientCreatures(ctx, halfW, halfH);
     this._drawOceanEvent(ctx); // v14.0: área do evento sobre a água, atrás das ilhas
+    this._drawRebirthWorld(ctx); // v17.0: tinta regional, descobertas e criatura itinerante
 
     // Ilhas
     this.islandGeometries.forEach((g) => {
@@ -16823,7 +18363,7 @@ class OceanOdysseyGame {
         ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.3;
         for (let k = 0; k < 3; k++) {
-          const ph = (this.elapsed * 0.35 + k / 3 + reg.x * 0.001) % 1;
+          const ph = ((this.elapsed * 0.35 + k / 3 + reg.x * 0.001) % 1 + 1) % 1; // v17.0: fase sempre positiva (ilha com x negativo)
           ctx.globalAlpha = (1 - ph) * 0.7;
           ctx.beginPath();
           ctx.ellipse(0, 0, g.lake.rx * (0.25 + ph * 0.6), g.lake.ry * (0.25 + ph * 0.6), 0, 0, Math.PI * 2);
@@ -19236,6 +20776,13 @@ class OceanOdysseyGame {
           mctx.beginPath(); mctx.arc(mx(pool.x), my(pool.y), Math.max(4.5, pool.r * sc) + pulse * 2, 0, Math.PI * 2); mctx.fill();
           mctx.strokeStyle = '#39ff6a'; mctx.lineWidth = 1.6;
           mctx.beginPath(); mctx.arc(mx(pool.x), my(pool.y), Math.max(4, pool.r * sc), 0, Math.PI * 2); mctx.stroke();
+          const stone = this._ghostBagStone();
+          if (stone) {
+            mctx.fillStyle = '#a7f3d0';
+            mctx.beginPath(); mctx.arc(mx(stone.x), my(stone.y), 2.8, 0, Math.PI * 2); mctx.fill();
+            mctx.strokeStyle = '#5eead4'; mctx.lineWidth = 1;
+            mctx.beginPath(); mctx.arc(mx(stone.x), my(stone.y), 2.8, 0, Math.PI * 2); mctx.stroke();
+          }
         }
         mctx.fillStyle = '#ffffff';
         mctx.beginPath(); mctx.arc(mx(this.player.x), my(this.player.y), 4.4, 0, Math.PI * 2); mctx.fill();
@@ -20528,14 +22075,14 @@ class OceanOdysseyGame {
     }
   }
 
-  notify(text, important = false, vertigoStyle = false) {
+  notify(text, important = false, vertigoStyle = false, rarity = '', fishName = '') {
     if (!this.state.settings.tips && !important) return;
     // v10.64: durante o minigame nada aparece; importantes aguardam (máx. 3, sem repetir)
     if (document.body.classList.contains('fishing-focus')) {
       if (!important) return;
       this._deferredToasts = this._deferredToasts || [];
       if (!this._deferredToasts.some(t => t.text === text)) {
-        this._deferredToasts.push({ text, important, vertigoStyle });
+        this._deferredToasts.push({ text, important, vertigoStyle, rarity, fishName });
         if (this._deferredToasts.length > 3) this._deferredToasts.shift();
       }
       return;
@@ -20552,7 +22099,8 @@ class OceanOdysseyGame {
     // v15.0.1: moeda da notificação é a redonda de CSS (sem emoji achatado),
     // montada com nós de texto seguros (sem innerHTML).
     String(text).split('🪙').forEach((part, i, arr) => {
-      if (part) div.appendChild(document.createTextNode(part));
+      if (part && rarity === 'Exotico') this._appendRainbowNotice(div, part, fishName);
+      else if (part) div.appendChild(document.createTextNode(part));
       if (i < arr.length - 1) {
         const coin = document.createElement('span');
         coin.className = 'oo-coin-icon'; coin.setAttribute('aria-hidden', 'true');
@@ -20652,7 +22200,44 @@ class OceanOdysseyGame {
 
   // v11.9: arte vetorial simples do peixe (cor/forma reais do banco de dados),
   // usada nos cartões do inventário e do bestiário. Desconhecido = silhueta.
-  _fishArtSvg(fish, unknown = false) {
+
+  // v17.1: modelos de OBJETOS para espécies de Lixo (lata é lata, tábua é tábua)
+  _objectArtSvg(fish, silhouette = false) {
+    const c = silhouette ? '#1e293b' : (fish.color || '#94a3b8');
+    const d = silhouette ? '#0f172a' : 'rgba(0,0,0,.35)';
+    const rust = silhouette ? '#1e293b' : '#b45309';
+    const wood = silhouette ? '#1e293b' : '#92400e';
+    const wood2 = silhouette ? '#0f172a' : '#78350f';
+    const metal = silhouette ? '#1e293b' : '#64748b';
+    const M = {
+      'Bota Velha': `<path d="M42 14 L62 14 L62 46 Q62 54 72 58 L96 66 Q104 69 102 76 L100 82 L40 82 L40 20 Q40 14 42 14Z" fill="${c}"/><rect x="38" y="78" width="66" height="7" rx="2" fill="${d}"/><rect x="40" y="12" width="24" height="8" rx="2" fill="${d}"/><path d="M46 34 L58 34 M46 44 L58 44" stroke="${d}" stroke-width="3"/>`,
+      'Lata Enferrujada': `<path d="M48 18 L92 18 L88 84 L52 84Z" fill="${metal}"/><ellipse cx="70" cy="18" rx="22" ry="6" fill="${silhouette?'#0f172a':'#94a3b8'}"/><ellipse cx="70" cy="18" rx="13" ry="3.5" fill="${d}"/><path d="M50 38 L90 38 M51 62 L89 62" stroke="${rust}" stroke-width="5" opacity=".8"/><circle cx="60" cy="50" r="5" fill="${rust}"/><circle cx="80" cy="72" r="4" fill="${rust}"/><circle cx="76" cy="28" r="3" fill="${rust}"/>`,
+      'Coco Flutuante': `<circle cx="70" cy="52" r="32" fill="${c}"/><path d="M44 34 Q70 20 96 34" stroke="${d}" stroke-width="4" fill="none"/><circle cx="58" cy="40" r="4" fill="${d}"/><circle cx="70" cy="36" r="4" fill="${d}"/><circle cx="82" cy="40" r="4" fill="${d}"/><path d="M48 66 Q70 78 92 66" stroke="${d}" stroke-width="3" fill="none" opacity=".6"/>`,
+      'Concha Quebrada': `<path d="M70 84 L34 44 Q40 18 70 16 Q100 18 106 44Z" fill="${c}"/><path d="M70 84 L46 30 M70 84 L70 18 M70 84 L94 30" stroke="${d}" stroke-width="3" fill="none"/><path d="M38 40 Q70 28 102 40" stroke="${d}" stroke-width="3" fill="none" opacity=".6"/><path d="M84 16 L76 34 L90 38 L80 54" stroke="#0b1220" stroke-width="3" fill="none"/>`,
+      'Tábua Podre': `<g transform="rotate(-8 70 50)"><rect x="14" y="36" width="112" height="26" rx="3" fill="${wood}"/><path d="M18 45 Q60 40 122 46 M18 55 Q70 60 122 54" stroke="${wood2}" stroke-width="3" fill="none"/><circle cx="30" cy="49" r="3.5" fill="${d}"/><circle cx="110" cy="49" r="3.5" fill="${d}"/><path d="M122 40 L134 44 L124 50 L133 56 L122 60" fill="${wood}"/></g>`,
+      'Âncora Enferrujada': `<circle cx="70" cy="16" r="8" fill="none" stroke="${metal}" stroke-width="6"/><rect x="65" y="22" width="10" height="52" fill="${metal}"/><rect x="42" y="30" width="56" height="8" rx="3" fill="${metal}"/><path d="M30 56 Q32 84 70 86 Q108 84 110 56 L98 62 L104 44 Q88 66 70 66 Q52 66 36 44 L42 62Z" fill="${metal}"/><circle cx="58" cy="48" r="4" fill="${rust}"/><circle cx="84" cy="72" r="4" fill="${rust}"/><circle cx="70" cy="34" r="3" fill="${rust}"/>`,
+      'Pedra-Pomes': `<path d="M34 66 Q28 36 58 26 Q96 16 108 44 Q116 70 92 82 Q52 92 34 66Z" fill="${c}"/><circle cx="56" cy="46" r="6" fill="${d}"/><circle cx="80" cy="38" r="4" fill="${d}"/><circle cx="88" cy="62" r="7" fill="${d}"/><circle cx="62" cy="70" r="4" fill="${d}"/><circle cx="44" cy="60" r="3" fill="${d}"/>`,
+      'Bloco de Gelo Sujo': `<path d="M38 26 L92 18 L108 52 L96 84 L44 86 L28 54Z" fill="${c}"/><path d="M38 26 L66 50 L92 18 M66 50 L96 84 M66 50 L28 54" stroke="${silhouette?'#0f172a':'rgba(255,255,255,.65)'}" stroke-width="3" fill="none"/><circle cx="52" cy="70" r="5" fill="${d}" opacity=".55"/><circle cx="84" cy="66" r="4" fill="${d}" opacity=".55"/>`,
+      'Raiz Subaquática': `<path d="M66 12 Q60 34 70 50 Q52 62 34 84 M70 50 Q72 70 64 88 M70 50 Q90 60 106 80 M70 50 Q84 44 104 46 M70 50 Q54 42 36 44" stroke="${wood}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M66 12 Q72 8 78 14" stroke="${silhouette?'#1e293b':'#4ade80'}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+      'Fragmento Opaco': `<path d="M70 10 L104 44 L86 88 L48 84 L32 40Z" fill="${c}"/><path d="M70 10 L66 52 L104 44 M66 52 L48 84 M66 52 L86 88" stroke="${d}" stroke-width="3" fill="none" opacity=".6"/>`,
+      'Vela Rasgada': `<path d="M70 8 L70 88" stroke="${wood2}" stroke-width="6"/><path d="M74 14 Q116 34 108 66 Q92 58 74 62Z" fill="${silhouette?'#1e293b':'#e7e5e4'}"/><path d="M96 30 L86 48 L100 50 L88 64" stroke="#0b1220" stroke-width="3" fill="none"/><path d="M66 22 Q34 38 40 62 Q54 54 66 56Z" fill="${silhouette?'#0f172a':'#d6d3d1'}"/>`,
+      'Detrito Abissal': `<path d="M28 62 L52 34 L84 28 L112 52 L100 80 L46 84Z" fill="${c}"/><rect x="52" y="44" width="34" height="22" rx="3" transform="rotate(-10 69 55)" fill="${metal}"/><path d="M40 74 L104 40" stroke="${rust}" stroke-width="5" opacity=".7"/><circle cx="62" cy="52" r="4" fill="${d}"/>`,
+      'Ectoplasma Frio': `<path d="M70 16 Q98 16 100 46 Q101 64 88 58 Q84 76 72 64 Q62 80 54 62 Q40 70 40 48 Q40 16 70 16Z" fill="${c}" opacity=".85"/><circle cx="58" cy="42" r="5" fill="${d}"/><circle cx="82" cy="42" r="5" fill="${d}"/><ellipse cx="70" cy="56" rx="6" ry="8" fill="${d}"/>`,
+      'Relíquia Quebrada': `<path d="M44 84 L44 40 L58 24 L70 38 L84 20 L96 40 L96 84Z" fill="${c}"/><path d="M70 38 L64 58 L78 66 L68 84" stroke="#0b1220" stroke-width="4" fill="none"/><circle cx="70" cy="50" r="6" fill="${silhouette?'#0f172a':'#facc15'}"/>`,
+      'Moeda de Oricalco': `<circle cx="70" cy="50" r="34" fill="${silhouette?'#1e293b':'#d97706'}"/><circle cx="70" cy="50" r="26" fill="none" stroke="${silhouette?'#0f172a':'#fbbf24'}" stroke-width="4"/><path d="M52 62 Q70 34 88 62 M58 62 L82 62" stroke="${silhouette?'#0f172a':'#fde68a'}" stroke-width="5" fill="none"/>`,
+      'Pena de Nuvem': `<path d="M96 12 Q44 22 34 78 Q78 74 96 12Z" fill="${silhouette?'#1e293b':'#f8fafc'}"/><path d="M96 12 Q62 48 36 84" stroke="${silhouette?'#0f172a':'#cbd5e1'}" stroke-width="4" fill="none"/><path d="M74 34 L52 36 M64 50 L44 54" stroke="${silhouette?'#0f172a':'#e2e8f0'}" stroke-width="3"/>`,
+      'Escória de Obsidiana': `<path d="M36 78 L48 34 L74 16 L104 40 L98 80 L58 88Z" fill="${silhouette?'#1e293b':'#27272a'}"/><path d="M48 34 L70 54 L104 40 M70 54 L58 88" stroke="${silhouette?'#0f172a':'#7c3aed'}" stroke-width="3" fill="none" opacity=".8"/><circle cx="62" cy="44" r="4" fill="${d}"/><circle cx="84" cy="66" r="5" fill="${d}"/>`,
+      'Corrente Enferrujada': `<g fill="none" stroke="${metal}" stroke-width="7"><ellipse cx="34" cy="34" rx="16" ry="11" transform="rotate(-30 34 34)"/><ellipse cx="58" cy="48" rx="16" ry="11" transform="rotate(-30 58 48)"/><ellipse cx="82" cy="62" rx="16" ry="11" transform="rotate(-30 82 62)"/><ellipse cx="104" cy="76" rx="14" ry="10" transform="rotate(-30 104 76)"/></g><circle cx="48" cy="42" r="4" fill="${rust}"/><circle cx="76" cy="58" r="4" fill="${rust}"/>`,
+      'Tesouro Vivo de Barba-Negra': `<rect x="30" y="44" width="80" height="42" rx="5" fill="${wood}"/><path d="M30 48 Q70 18 110 48Z" fill="${wood2}"/><rect x="30" y="58" width="80" height="7" fill="${silhouette?'#0f172a':'#facc15'}"/><rect x="63" y="52" width="14" height="18" rx="3" fill="${silhouette?'#0f172a':'#f59e0b'}"/><circle cx="52" cy="40" r="4" fill="#0b1220"/><circle cx="88" cy="40" r="4" fill="#0b1220"/>`,
+    };
+    const inner = M[fish.name];
+    if (!inner) return null;
+    return `<svg viewBox="0 0 140 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+  }
+
+  _fishArtSvg(fish, unknown = false, mutationId = null) {
+    const objArt = this._objectArtSvg(fish, unknown);
+    if (objArt) return objArt;
     const color = unknown ? '#1e293b' : (fish.color || '#38bdf8');
     const shape = fish.shape || 'dart';
     // v15.6.7: relíquia — pedra escura com runa brilhante, 
@@ -20673,14 +22258,65 @@ class OceanOdysseyGame {
         (unknown ? '<text x="92" y="62" text-anchor="middle" font-size="30" font-weight="900" fill="#64748b">?</text>' : '') +
         `</svg>`;
     }
-    const wide = ['ray', 'jelly', 'octopus', 'crab', 'abyss_heart'].includes(shape);
-    const long = ['serpent', 'leviathan', 'predator'].includes(shape);
-    const body = wide
-      ? 'M18 52 Q55 14 96 30 Q132 14 158 52 Q132 88 96 74 Q55 90 18 52 Z'
-      : long
-        ? 'M8 54 Q52 30 104 42 L150 24 L140 52 L152 80 L104 62 Q52 76 8 54 Z'
-        : 'M14 52 Q48 24 92 34 L132 18 L122 52 L134 86 L92 70 Q48 80 14 52 Z';
-    return `<svg viewBox="0 0 170 104" role="img" aria-hidden="true"><path d="${body}" fill="${escapeHtml(color)}" opacity="${unknown ? '0.85' : '0.95'}"/><path d="M42 38 Q66 52 42 68 Q56 52 42 38Z" fill="rgba(255,255,255,.28)"/><circle cx="34" cy="47" r="4" fill="${unknown ? '#475569' : '#041324'}"/>${unknown ? '<text x="88" y="62" text-anchor="middle" font-size="30" font-weight="900" fill="#64748b">?</text>' : ''}</svg>`;
+    // v17.0 REBIRTH: silhueta própria por família + padrão por espécie
+    // (hash do id) + camada de mutação. Mesma arte no inventário,
+    // bestiário e banner de captura.
+    const BODIES = {
+      dart: 'M10 52 Q46 30 94 38 L134 16 L124 52 L136 88 L94 66 Q46 74 10 52 Z',
+      school: 'M22 52 Q52 20 96 28 L128 24 L118 52 L128 80 L96 76 Q52 84 22 52 Z',
+      predator: 'M6 54 Q44 34 96 40 L148 18 L136 50 L150 82 L96 64 Q44 72 6 54 Z',
+      serpent: 'M8 62 Q36 30 66 48 Q96 66 122 40 L150 26 L142 50 L154 72 L124 62 Q96 84 64 64 Q34 46 8 62 Z',
+      jelly: 'M38 44 Q52 12 86 12 Q120 12 132 44 Q120 58 86 56 Q52 58 38 44 Z',
+      leviathan: 'M14 54 Q40 22 92 26 L138 10 L128 46 L146 78 L98 78 Q44 84 14 54 Z',
+      ray: 'M84 26 Q126 30 158 52 Q126 76 84 80 Q42 76 10 52 Q42 30 84 26 Z',
+      octopus: 'M48 50 Q52 16 86 16 Q120 16 124 50 Q110 62 86 60 Q62 62 48 50 Z',
+      crab: 'M34 58 Q40 30 86 28 Q132 30 138 58 Q120 78 86 78 Q52 78 34 58 Z',
+      lantern: 'M16 56 Q48 34 92 42 L128 28 L120 56 L130 84 L92 70 Q48 78 16 56 Z',
+      rune: 'M14 52 Q48 26 92 34 L132 18 L122 52 L134 86 L92 70 Q48 80 14 52 Z',
+      turtle: 'M28 52 Q36 24 84 22 Q132 24 140 52 Q132 80 84 82 Q36 80 28 52 Z',
+      seahorse: 'M62 14 Q88 10 92 30 Q94 44 80 50 Q96 58 92 76 Q88 94 68 92 Q54 90 56 78 Q58 68 70 70 Q60 60 58 44 Q56 24 62 14 Z',
+      puffer: 'M34 52 Q40 20 84 18 Q128 20 134 52 Q128 84 84 86 Q40 84 34 52 Z',
+      abyss_heart: 'M86 88 Q30 62 34 36 Q38 14 64 18 Q80 20 86 34 Q92 20 108 18 Q134 14 138 36 Q142 62 86 88 Z'
+    };
+    const body = BODIES[shape] || BODIES.dart;
+    const seed = Math.abs(Math.sin((fish.id || fish.name || 'x').split('').reduce((a, c) => a + c.charCodeAt(0) * 7, 13)) * 10000) % 1;
+    const accent = unknown ? '#334155' : ((REGION_VISUAL[fish.region] || {}).accent || '#7dd3fc');
+    const patternKind = Math.floor(seed * 4);
+    let pattern = '';
+    if (!unknown) {
+      if (patternKind === 0) pattern = [58, 76, 94].map(x => `<path d="M${x} 30 Q${x + 8} 52 ${x} 74" fill="none" stroke="${accent}" stroke-width="5" opacity="0.45"/>`).join('');
+      else if (patternKind === 1) pattern = [[56,44],[74,58],[92,42],[108,56],[66,66]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${accent}" opacity="0.5"/>`).join('');
+      else if (patternKind === 2) pattern = `<path d="M24 58 Q70 44 118 56" fill="none" stroke="${accent}" stroke-width="6" opacity="0.45"/><path d="M30 42 Q72 32 112 42" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3"/>`;
+      else pattern = [52, 68, 84, 100].map(x => `<path d="M${x} 36 Q${x + 10} 52 ${x} 68" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2.4"/>`).join('');
+    }
+    let extra = '';
+    if (shape === 'jelly') extra = [54, 70, 86, 102, 118].map(x => `<path d="M${x} 56 Q${x - 6} 76 ${x + 2} 94" fill="none" stroke="${escapeHtml(color)}" stroke-width="4" opacity="0.75"/>`).join('');
+    if (shape === 'octopus') extra = [56, 72, 88, 104, 118].map(x => `<path d="M${x} 58 Q${x - 10} 80 ${x + 4} 94" fill="none" stroke="${escapeHtml(color)}" stroke-width="6" opacity="0.85"/>`).join('');
+    if (shape === 'crab') extra = `<circle cx="26" cy="42" r="13" fill="${escapeHtml(color)}"/><circle cx="146" cy="42" r="13" fill="${escapeHtml(color)}"/>` +
+      [0,1,2].map(i => `<path d="M40 ${66 + i * 6} L18 ${78 + i * 8} M132 ${66 + i * 6} L154 ${78 + i * 8}" stroke="${escapeHtml(color)}" stroke-width="4" fill="none"/>`).join('');
+    if (shape === 'turtle') extra = `<ellipse cx="20" cy="52" rx="13" ry="9" fill="${escapeHtml(color)}"/><path d="M52 24 L38 10 M116 24 L130 10 M52 80 L38 94 M116 80 L130 94" stroke="${escapeHtml(color)}" stroke-width="9" stroke-linecap="round"/><path d="M84 28 L108 52 L84 76 L60 52 Z M60 52 L108 52" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="3"/>`;
+    if (shape === 'seahorse') extra = `<path d="M62 18 L40 26 L58 34" fill="${escapeHtml(color)}"/><path d="M84 24 L96 10 M76 20 L84 6" stroke="${escapeHtml(color)}" stroke-width="4"/>`;
+    if (shape === 'puffer') extra = [[44,26],[66,18],[92,18],[116,28],[126,52],[116,76],[92,86],[64,86],[42,74],[34,50]].map(([x,y])=>`<path d="M84 52 L${x} ${y}" stroke="${escapeHtml(color)}" stroke-width="3.4"/>`).join('');
+    if (shape === 'ray') extra = `<path d="M86 78 Q92 94 108 100" fill="none" stroke="${escapeHtml(color)}" stroke-width="3.4"/>`;
+    if (shape === 'lantern' && !unknown) extra = `<path d="M34 40 Q30 18 48 12" fill="none" stroke="${escapeHtml(color)}" stroke-width="3.4"/><circle cx="52" cy="12" r="7" fill="#fef08a"/><circle cx="52" cy="12" r="12" fill="#fef08a" opacity="0.3"/>`;
+    if (shape === 'predator' && !unknown) extra = `<path d="M14 58 L20 66 L26 58 L32 66 L38 58" fill="none" stroke="#f8fafc" stroke-width="2.2"/>`;
+    if (shape === 'leviathan' && !unknown) extra = `<path d="M30 34 L18 16 M44 28 L38 8" stroke="${accent}" stroke-width="4" fill="none"/>`;
+    if (shape === 'rune' && !unknown) extra = `<path d="M78 38 L90 52 L78 66 L66 52 Z M78 44 L78 60" fill="none" stroke="${accent}" stroke-width="2.6"/>`;
+    let mutFx = '';
+    if (!unknown && mutationId) {
+      const mut = (typeof MUTATIONS !== 'undefined' ? MUTATIONS : []).find(m => m.id === mutationId);
+      const fx = mut ? mut.fx : '';
+      const mc = mut ? mut.color : '#facc15';
+      if (fx === 'sparkle' || fx === 'cosmos' || fx === 'holy') mutFx = [[40,30],[86,22],[124,38],[64,78]].map(([x,y]) => `<path d="M${x} ${y - 7} L${x + 2} ${y - 2} L${x + 7} ${y} L${x + 2} ${y + 2} L${x} ${y + 7} L${x - 2} ${y + 2} L${x - 7} ${y} L${x - 2} ${y - 2} Z" fill="${mc}"/>`).join('');
+      else if (fx === 'electric') mutFx = `<path d="M52 26 L66 46 L56 48 L74 72" fill="none" stroke="${mc}" stroke-width="3.4"/>`;
+      else if (fx === 'fire') mutFx = `<path d="M60 30 Q54 12 68 8 Q66 20 76 26 Q86 14 92 30" fill="${mc}" opacity="0.85"/>`;
+      else if (fx === 'frost' || fx === 'crystal') mutFx = `<path d="M56 32 L64 14 L72 32 M84 30 L94 10 L102 30" fill="none" stroke="${mc}" stroke-width="3.4"/>`;
+      else if (fx === 'ghost' || fx === 'pale') mutFx = `<ellipse cx="86" cy="52" rx="62" ry="34" fill="${mc}" opacity="0.22"/>`;
+      else if (fx) mutFx = `<ellipse cx="86" cy="52" rx="64" ry="36" fill="none" stroke="${mc}" stroke-width="3" opacity="0.8"/>`;
+    }
+    const eyeX = shape === 'crab' ? 70 : shape === 'ray' ? 62 : 34;
+    const eyeY = shape === 'jelly' || shape === 'octopus' ? 40 : 47;
+    return `<svg viewBox="0 0 170 104" role="img" aria-hidden="true">${extra}<path d="${body}" fill="${escapeHtml(color)}" opacity="${unknown ? '0.85' : '0.96'}"/><ellipse cx="78" cy="66" rx="46" ry="16" fill="rgba(255,255,255,.20)"/>${pattern}<path d="M42 38 Q66 52 42 68 Q56 52 42 38Z" fill="rgba(255,255,255,.28)"/>${mutFx}<circle cx="${eyeX}" cy="${eyeY}" r="4.4" fill="${unknown ? '#475569' : '#041324'}"/><circle cx="${eyeX + 1.4}" cy="${eyeY - 1.4}" r="1.4" fill="#fff" opacity="${unknown ? '0' : '0.9'}"/>${unknown ? '<text x="88" y="62" text-anchor="middle" font-size="30" font-weight="900" fill="#64748b">?</text>' : ''}</svg>`;
   }
 
   _regionLabel(regionId) {
@@ -20884,9 +22520,9 @@ class OceanOdysseyGame {
     return `<div class="oo-shop-stats">${this._shopRodStatsHtml(r, req)}</div>
       <div class="oo-rod-art"><canvas class="rod-preview-canvas" width="360" height="120"></canvas></div>
       <div class="oo-name" style="color:#f0f9ff; text-shadow:0 0 10px ${r.color};">[${escapeHtml(r.name)}]</div>
-      <div class="oo-shop-meta"><span>${escapeHtml(r.cat)}</span><span>🎯 ${escapeHtml(r.spec || 'Equilíbrio')}</span></div>
+      <div class="oo-shop-meta"><span>${escapeHtml(r.cat)}</span><span>🎯 ${rainbowWordHtml(escapeHtml(r.spec || 'Equilíbrio'))}</span></div>
       <p class="oo-desc">${escapeHtml(r.desc)}</p>
-      <p class="oo-shop-skill">${escapeHtml(r.skill)}</p>
+      <p class="oo-shop-skill">${rainbowWordHtml(escapeHtml(r.skill))}</p>
       <p class="oo-desc">📍 ${escapeHtml(this._rodWorldPlace(r))}</p>
       ${action}`;
   }
@@ -21149,7 +22785,8 @@ class OceanOdysseyGame {
           { id: 'cemiterio', label: 'Cemitério' },
           { id: 'atlantida', label: 'Atlântida' },
           { id: 'fenda_vulc', label: 'Fenda Vulc.' },
-          { id: 'celestial', label: 'Celestial' }
+          { id: 'celestial', label: 'Celestial' },
+          { id: 'eventos', label: '🌊 Eventos' }
         ]
       },
       aquarium: {
@@ -21160,6 +22797,7 @@ class OceanOdysseyGame {
         title: '📜 Missões, Mapa das 16 Regiões & Vertigo',
         tabs: [
           { id: 'list', label: 'Missões & Vertigo' },
+          { id: 'rebirth', label: '🧭 Diário de Descobertas' },
           { id: 'map', label: 'Mapa do Arquipélago' },
           { id: 'vmap', label: '🌀 Mapa de Vertigo' }
         ]
@@ -21237,6 +22875,7 @@ class OceanOdysseyGame {
     if (section === 'merchant') { this._renderMerchantModal(body, tab); return; }
     if (section === 'escritor') { this._renderEscritorModal(body, tab); return; }
     if (section === 'quests' && tab === 'vmap') { this._renderVertigoMapModal(body); return; }
+    if (section === 'quests' && tab === 'rebirth') { this._renderRebirthJournal(body); return; }
     if (section === 'rodstand') { this._renderRodStandModal(body); return; }
     if (section === 'inventory' && tab === 'materials') { this._renderMaterialsInv(body); return; }
     if (section === 'inventory' && tab === 'maps') { this._renderMapsInv(body); return; }
@@ -21300,14 +22939,14 @@ class OceanOdysseyGame {
         const rar = RARITIES[item.rarity] || RARITIES.Comum;
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = `oo-card${g.key === this._invSelFish ? ' selected' : ''}`;
+        card.className = `oo-card${g.key === this._invSelFish ? ' selected' : ''}${rarityFrameClass(item.rarity)}`;
         card.style.borderColor = rar.color;
         card.innerHTML = `
           ${item.fav ? '<span class="oo-fav-star" title="Peixe favorito — protegido da venda em massa" style="position:absolute; top:4px; left:6px; color:#facc15; font-size:17px; text-shadow:0 0 4px #000;">★</span>' : ''}
           ${g.idxs.length > 1 ? `<span class="oo-qty">x${g.idxs.length}</span>` : ''}
-          <span class="oo-fish-art">${this._fishArtSvg(item)}</span>
-          <span class="oo-name" style="color:${rar.color};">${item.mutation !== 'none' ? `<span style="color:${escapeHtml(item.mutationColor)};">[${escapeHtml(item.mutationName)}]</span> ` : ''}${escapeHtml(item.name)}</span>
-          <span class="oo-sub" style="color:${rar.color};">${rar.label}</span>
+          <span class="oo-fish-art">${this._fishArtSvg(item, false, item.mutation || null)}</span>
+          <span class="oo-name" style="color:${rar.color};">${item.mutation !== 'none' ? `<span style="color:${escapeHtml(item.mutationColor)};">[${escapeHtml(item.mutationName)}]</span> ` : ''}<span class="${rarityTextClass(item.rarity).trim()}">${escapeHtml(item.name)}</span></span>
+          <span class="oo-sub${rarityTextClass(item.rarity)}" style="color:${rar.color};">${rar.label}</span>
           <span class="oo-sub">${item.weight} kg • ${this._coinIcon()}${item.value.toLocaleString('pt-BR')}</span>`;
         card.onclick = () => { this._invSelFish = g.key; this._renderModalContent('inventory', tab); };
         grid.appendChild(card);
@@ -21318,9 +22957,9 @@ class OceanOdysseyGame {
       const detail = document.createElement('div');
       detail.className = 'oo-detail';
       detail.innerHTML = `
-        <div class="oo-fish-art">${this._fishArtSvg(item)}</div>
-        <h3 style="color:${rar.color};">${item.fav ? '<span style="color:#facc15;">★</span> ' : ''}${item.mutation !== 'none' ? `<span style="color:${escapeHtml(item.mutationColor)};">[${escapeHtml(item.mutationName)}]</span> ` : ''}${escapeHtml(item.name)}</h3>
-        <div class="oo-rarity" style="color:${rar.color};">${rar.label}${item.fav ? ' • <span style="color:#facc15;">★ Favorito (protegido)</span>' : ''}</div>
+        <div class="oo-fish-art">${this._fishArtSvg(item, false, item.mutation || null)}</div>
+        <h3 style="color:${rar.color};">${item.fav ? '<span style="color:#facc15;">★</span> ' : ''}${item.mutation !== 'none' ? `<span style="color:${escapeHtml(item.mutationColor)};">[${escapeHtml(item.mutationName)}]</span> ` : ''}<span class="${rarityTextClass(item.rarity).trim()}">${escapeHtml(item.name)}</span></h3>
+        <div class="oo-rarity${rarityTextClass(item.rarity)}" style="color:${rar.color};">${rar.label}${item.fav ? ' • <span style="color:#facc15;">★ Favorito (protegido)</span>' : ''}</div>
         <div class="oo-kv"><span>Quantidade</span><span>${sel.idxs.length}</span></div>
         <div class="oo-kv"><span>Peso (exemplar)</span><span>${item.weight} kg</span></div>
         <div class="oo-kv"><span>Valor de venda</span><span>${this._coinIcon()}${item.value.toLocaleString('pt-BR')}</span></div>
@@ -21694,8 +23333,8 @@ class OceanOdysseyGame {
           <div class="oo-rod-stats">${this._rodStatsLinesHtml(r)}<br>Nível requerido: <b>${reqLevel}</b></div>
           <div class="oo-rod-art"><canvas class="rod-preview-canvas" width="150" height="240"></canvas></div>
           <div class="oo-name" style="color:#f0f9ff; text-shadow:0 0 10px ${r.color};">[${escapeHtml(r.name)}]${ench && ENCHANT_BY_ID[ench] ? ` ${ENCHANT_BY_ID[ench].icon}` : ''}</div>
-          <div class="oo-sub" style="text-align:center;">${escapeHtml(r.cat)} • 🎯 ${escapeHtml(r.spec || 'Equilíbrio')}${ench && ENCHANT_BY_ID[ench] ? ` • ${escapeHtml(ENCHANT_BY_ID[ench].name)}` : ''}</div>
-          <p class="oo-desc">${escapeHtml(r.desc)}<br><span style="color:#7dd3fc;">${escapeHtml(r.skill)}</span></p>
+          <div class="oo-sub" style="text-align:center;">${escapeHtml(r.cat)} • 🎯 ${rainbowWordHtml(escapeHtml(r.spec || 'Equilíbrio'))}${ench && ENCHANT_BY_ID[ench] ? ` • ${escapeHtml(ENCHANT_BY_ID[ench].name)}` : ''}</div>
+          <p class="oo-desc">${escapeHtml(r.desc)}<br><span style="color:#7dd3fc;">${rainbowWordHtml(escapeHtml(r.skill))}</span></p>
           ${eq
             ? '<div style="display:flex; gap:6px;"><button class="btn btn-gold btn-sm" style="flex:1;" disabled>✓ Equipada</button><button class="btn btn-ghost btn-sm" style="flex:1;" data-unequip-inv="1">Desequipar</button></div>'
             : '<button class="btn btn-primary btn-sm" data-equip-inv="1">Equipar</button>'}`;
@@ -22092,12 +23731,12 @@ class OceanOdysseyGame {
         const rar = RARITIES[fish.rarity] || RARITIES.Comum;
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = `oo-card oo-best-card${entry ? '' : ' unknown'}${fish.id === this._bestiarySel ? ' selected' : ''}`;
+        card.className = `oo-card oo-best-card${entry ? '' : ' unknown'}${fish.id === this._bestiarySel ? ' selected' : ''}${entry ? rarityFrameClass(fish.rarity) : ''}`;
         const hasFav = [...(this.state.fishBag || []), ...(this.state.aquarium || [])].some(f => f.fav && f.fishId === fish.id);
         card.innerHTML = entry
           ? `${hasFav ? '<span class="oo-fav-star" title="Você tem um favorito desta espécie" style="position:absolute; top:4px; left:6px; color:#facc15; font-size:17px; text-shadow:0 0 4px #000;">★</span>' : ''}<span class="oo-fish-art">${this._fishArtSvg(fish)}</span>
-             <span class="oo-name" style="color:${rar.color};${fish.rarity === 'Secreto' ? ' text-shadow:0 0 6px #fff, 0 0 3px #fff;' : ''}">${escapeHtml(fish.name)}</span>
-             <span class="oo-sub" style="color:${rar.color};">${rar.label}</span>`
+             <span class="oo-name${rarityTextClass(fish.rarity)}" style="color:${rar.color};${fish.rarity === 'Secreto' ? ' text-shadow:0 0 6px #fff, 0 0 3px #fff;' : ''}">${escapeHtml(fish.name)}</span>
+             <span class="oo-sub${rarityTextClass(fish.rarity)}" style="color:${rar.color};">${rar.label}</span>`
           : `<span class="oo-fish-art">${this._fishArtSvg(fish, true)}</span>
              <span class="oo-name" style="color:#64748b;">???</span>
              <span class="oo-sub">Não descoberto</span>`;
@@ -22127,12 +23766,13 @@ class OceanOdysseyGame {
           <div class="oo-kv"><span>Horário</span><span>${escapeHtml(sel.prefTime)}</span></div>
           <div class="oo-kv"><span>Estação</span><span>${escapeHtml(sel.prefSeason)}</span></div>
           <div class="oo-fish-art" style="margin-top:10px;">${this._fishArtSvg(sel)}</div>
-          <h3 style="color:${rar.color};${sel.rarity === 'Secreto' ? ' text-shadow:0 0 8px #fff, 0 0 3px #fff;' : ''}">${escapeHtml(sel.name)}</h3>
-          <div class="oo-rarity" style="color:${rar.color};">${rar.label}</div>
+          <h3 class="${rarityTextClass(sel.rarity).trim()}" style="color:${rar.color};${sel.rarity === 'Secreto' ? ' text-shadow:0 0 8px #fff, 0 0 3px #fff;' : ''}">${escapeHtml(sel.name)}</h3>
+          <div class="oo-rarity${rarityTextClass(sel.rarity)}" style="color:${rar.color};">${rar.label}</div>
           <div class="oo-kv"><span>Localização</span><span>${escapeHtml(this._regionLabel(sel.region))}</span></div>
           <div class="oo-kv"><span>Peso da espécie</span><span>${sel.minKg}–${sel.maxKg} kg</span></div>
           ${mutNames.length ? `<div class="oo-kv"><span>Mutações vistas</span><span>${escapeHtml(mutNames.join(', '))}</span></div>` : ''}
-          <p class="oo-desc">${escapeHtml(sel.desc)}</p>`;
+          <div class="oo-kv"><span>Comportamento</span><span>${escapeHtml(this._fishBehavior(sel).name)}</span></div>
+          <p class="oo-desc">${escapeHtml(sel.desc)}<br><i>${escapeHtml(this._fishBehavior(sel).desc)}</i></p>`;
       } else if (sel) {
         detail.innerHTML = `
           <div class="oo-fish-art">${this._fishArtSvg(sel, true)}</div>
@@ -22238,24 +23878,35 @@ class OceanOdysseyGame {
         const fy = 45 + (idx * 37) % 115;
         const rad = Math.min(24, 9 + Math.log10(Math.max(1, af.weight)) * 5);
         tctx.fillStyle = af.mutation !== 'none' ? af.mutationColor : (af.color || '#38bdf8');
-        tctx.beginPath();
-        tctx.ellipse(fx, fy, rad, rad * 0.52, 0, 0, Math.PI * 2);
-        tctx.fill();
-        tctx.beginPath();
-        tctx.moveTo(fx - rad, fy);
-        tctx.lineTo(fx - rad - 8, fy - 6);
-        tctx.lineTo(fx - rad - 8, fy + 6);
-        tctx.fill();
+        if (af.rarity === 'Lixo') {
+          // v17.1: objeto no fundo do aquário (tábua/lata/coco/âncora...)
+          const oy = 168;
+          tctx.save(); tctx.translate(fx, oy); tctx.rotate(((idx * 37) % 20 - 10) * Math.PI / 180);
+          if (/Tábua|Vela/.test(af.name)) { tctx.fillStyle = '#92400e'; tctx.fillRect(-rad, -6, rad * 2, 12); }
+          else if (/Coco|Moeda|Pedra|Fragmento|Escória|Bloco/.test(af.name)) { tctx.beginPath(); tctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2); tctx.fill(); }
+          else if (/Âncora|Corrente/.test(af.name)) { tctx.strokeStyle = '#64748b'; tctx.lineWidth = 5; tctx.beginPath(); tctx.moveTo(0, -16); tctx.lineTo(0, 12); tctx.moveTo(-13, 2); tctx.quadraticCurveTo(0, 20, 13, 2); tctx.stroke(); }
+          else { tctx.fillRect(-rad * 0.55, -rad * 0.8, rad * 1.1, rad * 1.6); tctx.fillStyle = 'rgba(180,83,9,.8)'; tctx.fillRect(-rad * 0.55, -3, rad * 1.1, 6); }
+          tctx.restore();
+        } else {
+          tctx.beginPath();
+          tctx.ellipse(fx, fy, rad, rad * 0.52, 0, 0, Math.PI * 2);
+          tctx.fill();
+          tctx.beginPath();
+          tctx.moveTo(fx - rad, fy);
+          tctx.lineTo(fx - rad - 8, fy - 6);
+          tctx.lineTo(fx - rad - 8, fy + 6);
+          tctx.fill();
+        }
       });
       const grid = document.createElement('div');
       grid.className = 'grid-cards';
       this.state.aquarium.forEach((f, idx) => {
         const rar = RARITIES[f.rarity] || RARITIES.Comum;
         const card = document.createElement('div');
-        card.className = 'item-card';
+        card.className = 'item-card' + rarityFrameClass(f.rarity);
         card.innerHTML = `
           <div>
-            <span class="rarity-tag" style="background:${rar.color}; color:#041324;">${rar.label}</span>
+            <span class="rarity-tag${f.rarity === 'Exotico' ? ' rainbow-tag' : ''}" style="background:${rar.color}; color:#041324;">${rar.label}</span>
             <h5 style="margin-top:6px;">🐠 ${f.mutation !== 'none' ? `<span style="color:${escapeHtml(f.mutationColor)};">[${escapeHtml(f.mutationName)}]</span> ` : ''}<span class="${f.rarity === 'Exotico' ? 'rainbow-text' : ''}" style="color:${(RARITIES[f.rarity] || RARITIES.Comum).color};">${escapeHtml(f.name)}</span></h5>
             <p>Peso: ${f.weight} kg</p>
           </div>
@@ -22478,7 +24129,7 @@ class OceanOdysseyGame {
         <div class="item-card" style="margin-bottom:10px; border-color:#38bdf8; background:rgba(8,34,58,0.92);">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
             <div>
-              <h5 style="color:#7dd3fc;">🌐 Jogar Online (v16.1.3 — servidor próprio ou modo público)</h5>
+              <h5 style="color:#7dd3fc;">🌐 Jogar Online (v17.0 — servidor próprio ou modo público)</h5>
               <p>Veja outros jogadores no mundo, converse pelo chat 💬, adicione amigos ⭐, crie grupo privado e pesque junto 🎣. Combine o <b>mesmo código de sala</b> com seus amigos — amigos, grupo e trocas reais (só no servidor próprio) ficam no painel do botão 🌐.</p>
               <p style="margin-top:4px;">${mpStatusTxt}</p>
             </div>
@@ -22587,7 +24238,7 @@ class OceanOdysseyGame {
             <h5>${this._coinIcon()}O que vender no Mercado</h5>
             <p>Toque para alternar: 🟢 verde = vende, 🔴 vermelho = salva (fica na bolsa).</p>
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-              ${Object.keys(RARITIES).map(r => `<button class="btn btn-sm" data-sell-rarity="${r}" style="background:${(s.sellRarities && s.sellRarities[r]) ? '#16a34a' : '#dc2626'}; color:#fff; border:none;">${(s.sellRarities && s.sellRarities[r]) ? '🟢' : '🔴'} ${r}</button>`).join('')}
+              ${Object.keys(RARITIES).map(r => `<button class="btn btn-sm${r === 'Exotico' ? ' rainbow-outline' : ''}" data-sell-rarity="${r}" style="background:${(s.sellRarities && s.sellRarities[r]) ? '#16a34a' : '#dc2626'}; color:#fff; ${r === 'Exotico' ? '' : 'border:none;'}">${(s.sellRarities && s.sellRarities[r]) ? '🟢' : '🔴'} ${RARITIES[r].label}</button>`).join('')}
             </div>
           </div>
           <div class="item-card">
@@ -22928,8 +24579,8 @@ class OceanOdysseyGame {
           if (unlocked) card.style.borderColor = '#facc15';
           card.innerHTML = `<div>
               <span class="rarity-tag" style="background:${unlocked ? '#facc15' : '#334155'}; color:#041324;">${unlocked ? '🏅 Desbloqueada' : '🔒 Bloqueada'}</span>
-              <h5 style="margin-top:6px;">${a.icon} ${escapeHtml(a.name)}</h5>
-              <p>${escapeHtml(a.desc)}</p>
+              <h5 style="margin-top:6px;">${a.icon} ${rainbowWordHtml(escapeHtml(a.name))}</h5>
+              <p>${rainbowWordHtml(escapeHtml(a.desc))}</p>
             </div>`;
           grid.appendChild(card);
         });
@@ -23687,6 +25338,14 @@ class OceanOdysseyGame {
         this._mpAdoptGoalState({ catches: msg.goal.catches, parts: msg.goal.parts || [], page: msg.goal.page, pages: msg.goal.pages }, '__server__');
         return;
       }
+      if (msg.kind === 'coop-unlock' && typeof msg.siteId === 'string') {
+        this._onCoopUnlock(msg.siteId, typeof msg.unlockId === 'string' ? msg.unlockId : msg.eid);
+        return;
+      }
+      if (msg.kind === 'coop-mech-ack') {
+        this.notify('🤝 Mecanismo confirmado pelo servidor! Seu parceiro tem 20 segundos para ativar o outro.', true);
+        return;
+      }
       if (msg.from === mp.social.pid) return;
       const { kind, from, ...rest } = msg;
       const fromRemote = [...mp.remotes.values()].find(r => r.pid === from);
@@ -24026,6 +25685,10 @@ class OceanOdysseyGame {
       ghostBag: (() => { const gb = ghostBagScheduleAt(now);
         return { active: gb.active, cycle: gb.cycle, chamber: gb.chamber,
                  startsAt: gb.startsAt, endsAt: gb.endsAt, nextAt: gb.nextAt, x: gb.x, y: gb.y, r: gb.r }; })(),
+      creature: this._rebCreature ? { id: this._rebCreature.def.id, cycle: this._rebCreature.cycle,
+        x: Math.round(this._rebCreature.x), y: Math.round(this._rebCreature.y),
+        vx: Math.round(this._rebCreature.vx), vy: Math.round(this._rebCreature.vy),
+        state: this._rebCreature.state, despawnAt: (this._rebCreature.cycle + 1) * 150000 } : null,
       ev: ev ? {
         wid: ev.wid || (ev.wid = 'w' + now.toString(36) + Math.random().toString(36).slice(2, 8)),
         defId: ev.def.id, x: Math.round(ev.x), y: Math.round(ev.y),
@@ -24121,6 +25784,7 @@ class OceanOdysseyGame {
     // Bolsa Fantasma da autoridade (antes do retorno por !ev: o campo vale
     // mesmo sem evento oceânico ativo)
     if (msg.ghostBag !== undefined) this._adoptGhostBagField(msg.ghostBag);
+    if (msg.creature !== undefined && msg.creature) this._adoptCreatureField(msg.creature, fromServer);
     // evento oceânico do líder (mesmo tipo/lugar/tempo p/ todos)
     const ev = msg.ev;
     if (!ev) {
@@ -24575,7 +26239,7 @@ class OceanOdysseyGame {
     const allow = ['catch', 'room-close', 'goal-sync-req', 'goal-state', 'world-sync-req', 'world-state',
                    'trade-req', 'trade-accept', 'trade-decline', 'trade-offer',
                    'trade-confirm', 'trade-cancel', 'neon-death'];
-    if (!allow.includes(msg.t)) return;
+    if (!allow.includes(msg.t) && msg.t !== 'coop-mech') return;
     if (!this._mpValidId(msg.eid)) return; // evento sem id: não dá p/ deduplicar
     if (!this._mpValidId(msg.id)) return; // remetente inválido
     if (typeof msg.n !== 'string' || !msg.n.trim()) return;
@@ -24624,14 +26288,25 @@ class OceanOdysseyGame {
         if (near) { r.bubble = `🎣 ${v.fish}!`; r.bubbleUntil = Date.now() + 4500; }
         r.lastSeen = Date.now();
       }
-      if (v.rank >= 5) this._mpSysMsg(`🎣 ${name} capturou ${v.fish} (${label}${v.kg ? ', ' + v.kg + ' kg' : ''})!`);
-      if (v.rank >= 6) this.notify(`🎣 ${name} capturou ${v.fish} (${label})!`, true);
+      if (v.rank >= 5) this._mpSysMsg(`🎣 ${name} capturou ${v.fish} (${label}${v.kg ? ', ' + v.kg + ' kg' : ''})!`, v.rarity, v.fish);
+      if (v.rank >= 6) this.notify(`🎣 ${name} capturou ${v.fish} (${label})!`, true, false, v.rarity, v.fish);
       this._mpCheckRoomGoal();
       this._mpRenderPanel();
     } else if (msg.t === 'room-close') {
       this._mpSysMsg(`👑 ${name} (líder) encerrou a sala. Você saiu do online; o jogo solo continua normal.`);
       this.notify('👑 O líder encerrou a sala online.', true);
       this._mpSetEnabled(false);
+    } else if (msg.t === 'coop-mech') {
+      // broker: parceiro ativou um mecanismo; se eu ativei o outro há
+      // pouco, os dois abrem (sem validação de servidor neste modo)
+      const mine = this._coopMechLocal;
+      if (mine && mine.siteId === msg.siteId && mine.mech !== msg.mech &&
+          Date.now() - mine.at < 20000 && REBIRTH_DISCOVERIES.some(d => d.id === msg.siteId && d.coop)) {
+        this._coopMechLocal = null;
+        this._onCoopUnlock(msg.siteId, 'broker-' + msg.siteId + '-' + Math.floor(Date.now() / 20000));
+      } else {
+        this.notify(`🤝 ${name} ativou um mecanismo cooperativo! Ative o outro em até 20 segundos.`, true);
+      }
     } else if (msg.t === 'neon-death') {
       this._mpNeonDeath(); // só age em modo servidor (autoridade)
     } else if (msg.t.startsWith('trade-')) {
@@ -24907,10 +26582,29 @@ class OceanOdysseyGame {
     }
   }
 
-  _mpSysMsg(text) { this._mpPushChat(null, text, false, true); }
+  // v17.1.1: aviso de captura Exótico com nome e rótulo coloridos (arco-íris),
+  // montado com nós de texto seguros (sem innerHTML).
+  _appendRainbowNotice(el, text, fishName) {
+    const targets = [fishName, 'Exótico'].filter(Boolean);
+    let rest = String(text);
+    while (rest) {
+      let best = null;
+      for (const t of targets) {
+        const i = rest.indexOf(t);
+        if (i >= 0 && (!best || i < best.i)) best = { i, t };
+      }
+      if (!best) { el.appendChild(document.createTextNode(rest)); break; }
+      if (best.i > 0) el.appendChild(document.createTextNode(rest.slice(0, best.i)));
+      const sp = document.createElement('span');
+      sp.className = 'rainbow-text'; sp.textContent = best.t;
+      el.appendChild(sp);
+      rest = rest.slice(best.i + best.t.length);
+    }
+  }
+  _mpSysMsg(text, rarity, fishName) { this._mpPushChat(null, text, false, true, '', rarity, fishName); }
 
-  _mpPushChat(name, text, mine, sys, mid) {
-    this._mp.chat.push({ name, text, mine: Boolean(mine), sys: Boolean(sys), mid: mid || '' });
+  _mpPushChat(name, text, mine, sys, mid, rarity, fishName) {
+    this._mp.chat.push({ name, text, mine: Boolean(mine), sys: Boolean(sys), mid: mid || '', rarity: rarity || '', fishName: fishName || '' });
     if (this._mp.chat.length > 30) this._mp.chat.splice(0, this._mp.chat.length - 30);
     if (!this._mp.chatOpen && !mine) this._mp.unread++;
     if (this._mp.chatOpen) this._mpRenderChat();
@@ -24930,7 +26624,11 @@ class OceanOdysseyGame {
     }
     for (const m of this._mp.chat) {
       const d = document.createElement('div');
-      if (m.sys) { d.className = 'oo-sys'; d.textContent = m.text; }
+      if (m.sys) {
+        d.className = 'oo-sys';
+        if (m.rarity === 'Exotico') this._appendRainbowNotice(d, m.text, m.fishName);
+        else d.textContent = m.text;
+      }
       else {
         d.className = 'oo-msg' + (m.mine ? ' oo-me' : '');
         const b = document.createElement('b');
@@ -25205,6 +26903,8 @@ class OceanOdysseyGame {
       const rarity = RARITIES[d.rarity] ? d.rarity : (fish ? fish.rarity : 'Comum');
       const mut = d.mutation && d.mutation !== 'none' ? `[${d.mutationName || d.mutation}] ` : '';
       return { label: `🐟 ${mut}${fish ? fish.name : (d.name || item.label || 'Peixe')}`,
+        fishName: fish ? fish.name : (d.name || item.label || 'Peixe'),
+        mutLabel: mut, mutColor: d.mutationColor || '#ffffff', rarity,
         sub: `${(RARITIES[rarity] || {}).label || rarity}${d.weight ? ` • ${d.weight} kg` : ''}${d.value ? ` • ${Number(d.value).toLocaleString('pt-BR')} moedas` : ''}`,
         color: rarity === 'Secreto' ? '#f8fafc' : ((RARITIES[rarity] || {}).color || '#e0f2fe') };
     }
@@ -25351,10 +27051,22 @@ class OceanOdysseyGame {
       const info = this._tradeItemInfo(item);
       const row = this._mpEl('div', 'oo-mp-row');
       const grow = this._mpEl('div', 'oo-grow');
-      const name = this._mpEl('div', 'oo-mp-name', info.label);
+      const name = this._mpEl('div', 'oo-mp-name');
       name.style.color = info.color;
+      if (info.rarity === 'Exotico' && info.fishName) {
+        name.appendChild(document.createTextNode('🐟 '));
+        if (info.mutLabel) {
+          const ms = document.createElement('span');
+          ms.textContent = info.mutLabel; ms.style.color = info.mutColor;
+          name.appendChild(ms);
+        }
+        const fs = document.createElement('span');
+        fs.className = 'rainbow-text'; fs.textContent = info.fishName;
+        name.appendChild(fs);
+      } else name.textContent = info.label;
       grow.appendChild(name);
-      grow.appendChild(this._mpEl('div', 'oo-mp-sub', info.sub));
+      const sub = this._mpEl('div', 'oo-mp-sub' + (info.rarity === 'Exotico' ? ' rainbow-text' : ''), info.sub);
+      grow.appendChild(sub);
       row.appendChild(grow);
       if (removeIdx !== null) row.appendChild(this._mpBtn('Remover', 'trade-remove', String(removeIdx), 'oo-ghost'));
       return row;
