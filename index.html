@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v18.1.1 SEGURANÇA REFORÇADA</title>
+<title>Ocean Odyssey v18.2 SEGREDOS DO OCEANO</title>
 <style>
   :root {
     color-scheme: dark;
@@ -998,6 +998,12 @@
   #hud-health .hp-track { height:6px; margin-top:3px; border-radius:999px; background:rgba(0,0,0,.65); overflow:hidden; }
   #hud-health-fill { height:100%; width:100%; background:linear-gradient(90deg,#dc2626,#f87171); transition:width .35s ease; }
   #hud-health.critical { animation:ooHpPulse .8s ease-in-out infinite alternate; }
+  #hud-boat-hull { margin-top:6px; background:rgba(4,19,36,.72); border:1px solid rgba(125,211,252,.5); border-radius:10px; padding:4px 8px; font-size:11px; font-weight:800; color:#bae6fd; pointer-events:none; }
+  #hud-boat-hull .hp-track { height:6px; margin-top:3px; border-radius:999px; background:rgba(0,0,0,.65); overflow:hidden; }
+  #hud-boat-hull-fill { height:100%; width:100%; background:linear-gradient(90deg,#b45309,#facc15,#4ade80); transition:width .35s ease; }
+  #hud-boat-hull.critical { border-color:rgba(248,113,113,.8); color:#fecaca; animation:ooHpPulse .8s ease-in-out infinite alternate; }
+  #hud-boat-hull-fill.warn { background:linear-gradient(90deg,#b45309,#f59e0b); }
+  #hud-boat-hull-fill.critical { background:linear-gradient(90deg,#991b1b,#ef4444); }
   @keyframes ooHpPulse { from { box-shadow:0 0 0 rgba(220,38,38,0);} to { box-shadow:0 0 14px rgba(220,38,38,.85);} }
   #hud-enchant-pill { margin-top:6px; background:rgba(4,19,36,.72); border:1px solid rgba(192,132,252,.5); border-radius:999px; padding:3px 9px; font-size:11px; font-weight:800; color:#e9d5ff; pointer-events:none; white-space:nowrap; }
   #wormhole-fx { position:fixed; inset:0; z-index:26; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 50%, transparent 30%, rgba(167,139,250,.55) 62%, rgba(30,10,60,.9) 100%); }
@@ -3623,7 +3629,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v18.1.1 SEGURANÇA REFORÇADA</div>
+  <div class="title-badge">OCEAN ODYSSEY v18.2 SEGREDOS DO OCEANO</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -3743,6 +3749,7 @@
         <p id="tracker-text">Primeiros Arremessos</p>
       </div>
       <div id="hud-health">❤️ <span id="hud-health-label">100/100</span><div class="hp-track"><div id="hud-health-fill"></div></div></div>
+      <div id="hud-boat-hull" class="hidden">⛵ Casco <span id="hud-boat-hull-label">100/100</span><div class="hp-track"><div id="hud-boat-hull-fill"></div></div></div>
       <div id="hud-enchant-pill" class="hidden"></div>
     </div>
 
@@ -4165,6 +4172,30 @@ const REGIONS = [
   { id: 'fenda_vulc', name: 'Fenda Vulcânica',        icon: '🌋', requiredLevel: 72, x: 6990, y: 5640, radius: 520, sand: '#1c1917', grass: '#7f1d1d', inner: '#ea580c', shallow: '#dc2626', biome: 'rift',      desc: 'Fissuras submarinas incandescentes com lava viva, vapor e minérios raros.' },
   { id: 'cemiterio',  name: 'Cemitério dos Navios',   icon: '⚓', requiredLevel: 62, x: -6700,y: 5730, radius: 535, sand: '#334155', grass: '#1e293b', inner: '#0f172a', shallow: '#0d9488', biome: 'graveyard', desc: 'Cascos partidos, mastros submersos, névoa densa e o Navio Fantasma.' }
 ];
+
+/* v18.2: segredos de região só aparecem nas condições do OCEANO GLOBAL
+   (estação + clima global this.weather + dia/noite + Aurora quando
+   exigida) — o clima local da ilha (REGION_WEATHER) NUNCA conta.
+   weather usa o nome interno; 'Ensolarado' é o céu Limpo.
+   Recompensa determinística (mesma tabela no servidor 18.2.0). */
+const SECRET_CONDITIONS = {
+  porto:      { name:'Sino do Primeiro Farol', season:'Primavera', weather:'Ensolarado', period:'dia',   coins:7500,   knowledge:30, mat:['madeira_flutuante',6], relic:0 },
+  palmeiras:  { name:'Coco que Canta ao Vento', season:'Verão',    weather:'Ventania',   period:'dia',   coins:13500,  knowledge:32, mat:['fibra_palmeira',6],    relic:0 },
+  recife:     { name:'Coral da Chuva Serena',  season:'Primavera', weather:'Chuvoso',    period:'dia',   coins:21000,  knowledge:35, mat:['coral_arcano',4],      relic:0 },
+  naufragios: { name:'Carta do Capitão Cinzento', season:'Outono', weather:'Nublado',    period:'dia',   coins:28500,  knowledge:37, mat:['perola',3],            relic:0 },
+  vulcanica:  { name:'Coração de Basalto',     season:'Verão',     weather:'Ensolarado', period:'dia',   coins:36000,  knowledge:40, mat:['cinza_vulcanica',8],   relic:0 },
+  glacial:    { name:'Flor de Gelo Eterno',    season:'Inverno',   weather:'Nevasca',    period:'dia',   coins:43500,  knowledge:42, mat:['minerio_gelido',8],    relic:0 },
+  submersa:   { name:'Raiz que Sonha',         season:'Primavera', weather:'Chuvoso',    period:'noite', coins:51000,  knowledge:45, mat:['coral_arcano',6],      relic:0 },
+  cristalina: { name:'Prisma da Aurora',       season:'Inverno',   weather:'Ensolarado', period:'noite', aurora:true, coins:58500, knowledge:47, mat:['escama_cristalina',6], relic:1 },
+  tempestades:{ name:'Olho da Tormenta',       season:'Outono',    weather:'Tempestade', period:'noite', coins:66000,  knowledge:50, mat:['nucleo_tempestade',3], relic:0 },
+  abismo:     { name:'Sussurro da Fossa',      season:'Inverno',   weather:'Neblina',    period:'noite', coins:73500,  knowledge:52, mat:['ambar_abissal',3],     relic:1 },
+  fantasma:   { name:'Vela que Não Apaga',     season:'Outono',    weather:'Neblina',    period:'noite', coins:81000,  knowledge:55, mat:['fio_espectral',4],     relic:1 },
+  santuario:  { name:'Escama do Primeiro Leviatã', season:'Verão', weather:'Ensolarado', period:'noite', aurora:true, coins:96000, knowledge:60, mat:['osso_leviata',2], relic:2 },
+  atlantida:  { name:'Chave dos Três Arcos',   season:'Primavera', weather:'Neblina',    period:'dia',   coins:108000, knowledge:64, mat:['oricalco',2],          relic:2 },
+  celestial:  { name:'Pena da Maré Alta',      season:'Primavera', weather:'Ventania',   period:'dia',   coins:118500, knowledge:67, mat:['fragmento_est',5],     relic:2 },
+  fenda_vulc: { name:'Brasa que Não Esfria',   season:'Verão',     weather:'Nublado',    period:'noite', coins:114000, knowledge:66, mat:['minerio_magma',5],     relic:2 },
+  cemiterio:  { name:'Âncora do Navio Sem Nome', season:'Outono',  weather:'Tempestade', period:'dia',   coins:99000,  knowledge:61, mat:['essencia_fant',5],     relic:1 }
+};
 
 /* ===== v17.0 REBIRTH: identidade própria, descobertas, mistérios,
    criaturas itinerantes e comportamento de pesca por família.
@@ -4757,9 +4788,9 @@ const OCEAN_FISH_LIST = FISH_DATABASE.filter(f => OCEAN_FISH_IDS.has(f.id));
 const QUESTS_DATA = [
   { id: 'q1', title: 'Primeiros Arremessos',     category: 'main', npc: 'Mestre Barnabé',     desc: 'Pesque 3 peixes em qualquer região.',              type: 'catch_any',   target: 3,  rewardCoins: 200,   rewardXp: 150,   rewardBait: ['camarao', 5], dialog: 'Lance sua linha nas águas calmas do Porto!' },
   { id: 'q2', title: 'Explorador do Arquipélago', category: 'main', npc: 'Mestre Barnabé',     desc: 'Descubra 3 regiões diferentes.',                  type: 'regions',     target: 3,  rewardCoins: 500,   rewardXp: 350,   rewardBait: ['sardinha', 6], dialog: 'Use seu barco para navegar rumo a novas ilhas.' },
-  { id: 'q3', title: 'Caçador de Raridades',     category: 'main', npc: 'Mercadora Coralina', desc: 'Capture 2 peixes Raros ou superiores.',           type: 'catch_rare',  target: 2,  rewardCoins: 1400,  rewardXp: 800,   rewardRelics: 1, dialog: 'Iscas especiais atraem espécies muito mais valiosas.' },
+  { id: 'q3', title: 'Caçador de Raridades',     category: 'main', npc: 'Irmão Tomás do Cais', desc: 'Capture 2 peixes Raros ou superiores.',           type: 'catch_rare',  target: 2,  rewardCoins: 1400,  rewardXp: 800,   rewardRelics: 1, dialog: 'Iscas especiais atraem espécies muito mais valiosas — vendo todas aqui no Porto, e compro sua bolsa inteira de uma vez!' },
   { id: 'q4', title: 'Colecionador do Bestiário', category: 'main', npc: 'Mestre Barnabé',     desc: 'Registre 15 espécies no Bestiário.',              type: 'species',     target: 15, rewardCoins: 3200,  rewardXp: 1600,  rewardRelics: 2, dialog: 'Seu catálogo marinho já começa a impressionar!' },
-  { id: 'q5', title: 'Anomalia Genética',        category: 'main', npc: 'Mercadora Coralina', desc: 'Capture 1 peixe com Mutação.',                    type: 'mutation',    target: 1,  rewardCoins: 4000,  rewardXp: 2100,  rewardBait: ['cristalina', 5], dialog: 'As correntes místicas alteram a forma dos peixes.' },
+  { id: 'q5', title: 'Anomalia Genética',        category: 'main', npc: 'Merlin', desc: 'Capture 1 peixe com Mutação.',                    type: 'mutation',    target: 1,  rewardCoins: 4000,  rewardXp: 2100,  rewardBait: ['cristalina', 5], dialog: 'As correntes místicas alteram a forma dos peixes. Minhas poções, na Caverna Cristalina, ajudam a encontrá-los.' },
   { id: 'q6', title: 'Mestre dos Mares',         category: 'main', npc: 'Mestre Barnabé',     desc: 'Capture 1 criatura Lendária, Mítica, Exótica, Secreta ou Relíquia.', type: 'legendary',   target: 1,  rewardCoins: 14000, rewardXp: 6000,  rewardRelics: 5, dialog: 'Prepare-se para os grandes desafios do oceano!' },
 
   { id: 'vq1', title: 'O Chamado do Redemoinho', category: 'vertigo', npc: 'Oráculo do Abismo', desc: 'Alcance o Nível 65 e entre no Redemoinho de Vertigo.',          type: 'vertigo_enter',   target: 1,  rewardCoins: 18000,  rewardXp: 7500,  rewardBait: ['abissal', 8],  dialog: 'A cada 5 minutos o abismo abre uma fenda espiral no oceano.' },
@@ -4774,9 +4805,10 @@ const QUESTS_DATA = [
 
 const NPCS_DATA = [
   { id: 'npc_velho',   name: 'Mestre Barnabé',     tag: 'Missões', icon: '📜',      color: '#f59e0b', region: 'porto',      dx: -70, dz: -101, role: 'quests',  dialog: 'O oceano recompensa a paciência! Complete missões para ganhar relíquias.' },
-  { id: 'npc_merc',    name: 'Mercadora Coralina', tag: 'Loja', icon: '🏪', color: '#38bdf8', region: 'porto',      dx: 85, dz: -62, role: 'shop',    dialog: 'Minha loja tem iscas, poções e equipamentos de mergulho — e compro seus peixes frescos! As VARAS não ficam mais aqui: cada ilha tem um Irmão Comerciante com suportes de varas ao lado da casa dele. Barcos? Só nas docas. Encantamentos? Só no Altar da Caverna Cristalina, à noite.' },
+  { id: 'npc_merlin',  name: 'Merlin', tag: 'Poções', icon: '🧙', color: '#7c3aed', region: 'cristalina', dx: 125, dz: 95, role: 'merlin', dialog: 'Ah, um pescador com sede de magia! Sou Merlin, e vendo TODAS as poções do arquipélago — Sorte, XP e Lure Speed, do nível I ao III. Iscas e venda de peixes? Com os Irmãos Comerciantes de cada ilha. Mergulho? Com a Marina, no Recife.' },
+  { id: 'npc_cronista',name: 'Cronista das Marés', tag: 'Índice de Segredos', icon: '📖', color: '#f59e0b', region: 'santuario', dx: -165, dz: 115, role: 'secret_index', dialog: 'Eu registro os segredos das 16 ilhas e as condições exatas do oceano em que cada um desperta: estação, clima global, dia ou noite — e Aurora, para os mais raros. O clima local da ilha não conta, pescador: quem manda é o oceano inteiro.' },
   { id: 'npc_mergulho',name: 'Mergulhadora Marina',tag: 'Mergulho', icon: '🤿',     color: '#2dd4bf', region: 'recife',     dx: 54, dz: 62,  role: 'diving',  dialog: 'Aprimore seu cilindro e nadadeiras para explorar o fundo do mar e Vertigo!' },
-  // v10.66/v10.67: NPCs de serviço (substituem o menu rápido de ícones); loja única com a Coralina
+  // NPCs de serviço: Merlin (poções), Cronista (segredos), Marina (mergulho) e os demais
   { id: 'npc_oficina', name: 'Ferreiro Hasty',     tag: 'Oficina',    icon: '⚒️', color: '#dc2626', region: 'fenda_vulc', dx: -285, dz: 181, role: 'crafting',    dialog: 'Forjei minha oficina aqui na Fenda Vulcânica — o calor da lava é o melhor forno do arquipélago! Traga materiais que eu forjo varas relíquia e equipamentos!' },
   { id: 'npc_exp',     name: 'Capitã Rumo',        tag: 'Expedições', icon: '🧭', color: '#0ea5e9', region: 'porto',      dx: 46, dz: -217, role: 'expeditions', dialog: 'Expedições, chefes e companheiros: é comigo que você se prepara!' },
   { id: 'npc_aquario', name: 'Aquarista Nilo',     tag: 'Aquário',    icon: '🐠', color: '#22d3ee', region: 'recife',     dx: 132, dz: -85, role: 'aquarium',    dialog: 'Seu aquário particular fica aqui, entre os corais. Vamos ver os peixes?' },
@@ -5170,6 +5202,20 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v18.2', title: 'Segredos do Oceano, Casco e Merlin', items: [
+    'SEGREDOS SÓ NAS CONDIÇÕES DO OCEANO ✨: cada uma das 16 ilhas guarda um segredo que só aparece (brilho dourado + Interagir) nas condições exatas do OCEANO GLOBAL — estação, clima global, dia ou noite e, para dois deles, Aurora Borealis. O clima local da ilha NÃO conta: o segredo da Ilha Vulcânica, por exemplo, só desperta no Verão, com o oceano Limpo, de dia. Fora da condição, o segredo nem brilha.',
+    'ÍNDICE DE SEGREDOS 📖: o Cronista das Marés, novo NPC no Santuário do Leviatã, mostra o índice completo — ilha por ilha, as condições exatas de cada segredo (não descoberto aparece como ???), as condições do oceano agora e quais segredos estão DESPERTOS neste momento.',
+    'RECOMPENSAS MUITO MAIORES 🎁: segredos agora pagam de 7.500 a 118.500 moedas (antes: 2.500 fixas), +30 a +67 de Conhecimento, materiais raros e, nos mais difíceis, Relíquias Encantadas — no solo e no servidor próprio, pelo mesmo valor.',
+    'CASCO DO BARCO 🛶: a bordo, a chuva global desgasta o casco -1 por segundo e a tempestade global -5 por segundo, sem regeneração (atracado, desembarcado ou só com o clima local da ilha, não desgasta). Barra do casco na HUD, rachaduras no barco, ondas de tempestade com espuma e balanço forte. Se zerar, o barco quebra: você cai na água em segurança, sem perder nada, e o mestre de qualquer doca reboca e repara (parcial ou completo, preço pelo tamanho do barco).',
+    'MERLIN E FIM DA CORALINA 🧙: a Mercadora Coralina saiu do Porto. Merlin, na Caverna Cristalina, vende TODAS as poções (Sorte, XP e Lure Speed I–III). Todas as iscas e a compra de peixes foram para os 16 Irmãos Comerciantes; o mergulho continua com a Marina no Recife. Missões e tutorial atualizados; nada ficou sem onde comprar.',
+    'VENDER TUDO NOS IRMÃOS 🐟: todo Irmão Comerciante agora compra todos os peixes não-favoritos de uma vez, com confirmação mostrando quantidade e total. Favoritos ⭐ e peixes ofertados em troca nunca saem. No servidor próprio, a venda é confirmada pela economia autoritativa, como sempre.',
+    'MATERIAIS 11× MAIS CAROS 📈: os preços dos materiais nas lojas subiram +1000% (11× o preço original), iguais no jogo e no servidor. Valores de venda de peixes e recompensas de missões de material não mudaram — pescar e coletar materiais ficou bem mais valioso que comprar.',
+    'TREMOR DE CÂMERA 📳: ondas de tempestade, dano e quebra do casco, golpes de chefe, capturas raras e descoberta de segredo tremem a tela de leve, proporcional ao evento. Só visual (não muda posição nem o online), desligável em Configurações e respeita o «reduzir movimento» do aparelho.',
+    'SONS DE CADA CLIMA 🌧️: o oceano global ganhou som natural próprio — brisa no Limpo, vento macio no Nublado, chuva no Chuvoso, trovões/vento/ondas na Tempestade (a música abaixa de leve), sino abafado na Neblina, rajadas na Ventania e hiss de neve na Nevasca — com transição suave entre climas, sem arquivos externos. A música da Aurora continua a mesma e eventos oceânicos nunca a tocam.',
+    'NPCs E BARCO DE CARA NOVA 🎨: Merlin de chapéu pontudo e cajado, Cronista com o livro-índice, comerciantes, ferreiro, Marina e mestres de doca com silhuetas e retratos próprios; barco com borda do casco, bancos, lanterna de proa à noite e pose de leme (as duas mãos no timão dirigindo; pescando, as duas no cabo, como sempre).',
+    'CORREÇÕES 🛠️: a venda em massa online enviava as raridades no formato errado e podia ser recusada pelo servidor; o resgate de segredo online validava um ponto diferente do brilho e podia recusar resgates legítimos. Ambos corrigidos — servidor atualizado para 18.2.0 junto com o jogo.',
+    'PRESERVADO 🛡️: save local e os 3 slots intactos (casco e tremor são campos novos; save antigo começa com casco cheio), Aurora Borealis igual, modo público (broker) e servidor próprio separados e rotulados, mundo 2D vista de cima e qualidade Baixa/Média/Alta manual.'
+  ] },
   { version: 'v18.1.1', title: 'Pesca do Servidor Resiliente e Classes de Migração', items: [
     'PESCA QUE NÃO SE PERDE 🎣: se o servidor disser que a captura ficou incompleta (amostras faltando, queda de conexão, celular minimizado), o ticket NÃO é apagado — o minigame volta de onde estava, as amostras continuam sendo enviadas em ordem e a confirmação é tentada de novo quando estiver válida. Só expiração ou cancelamento confirmado encerram a pescaria, com aviso claro.',
     'CANCELAR DE VERDADE 🚫: recolher a linha, sair da pescaria ou desconectar pela interface envia um cancelamento explícito ao servidor; o ticket só sai do aparelho depois da confirmação dele (ou da expiração). Não dá para lançar uma segunda vara enquanto houver um ticket ativo, aguardando confirmação ou cancelamento.',
@@ -6077,22 +6123,22 @@ const ROD_WORLD = {
 // Um Irmão Comerciante por ilha: nome, personalidade, cor da casa e
 // estoque local (iscas/poções/materiais com preço próprio).
 const MERCHANT_BROTHERS = [
-  { region:'porto',      name:'Irmão Tomás do Cais',   color:'#0ea5e9', roof:'#b45309', icon:'🧺', dialog:'Eu sou o Tomás, o Irmão Comerciante do Porto! A Coralina vende iscas e poções, mas as VARAS agora ficam aqui fora, nos suportes ao lado da minha casa. Dá uma olhada!', stock:[['bait','minhoca',5,32],['bait','larva',5,56],['mat','madeira_flutuante',1,90],['mat','fibra_palmeira',1,80]] },
-  { region:'palmeiras',  name:'Irmã Lina das Palmeiras',color:'#16a34a', roof:'#65a30d', icon:'🌴', dialog:'Oi! Sou a Lina. Entre um coco e outro, vendo suprimentos da ilha e guardo a Vara de Bambu no suporte aqui do lado.', stock:[['bait','larva',5,60],['bait','alga',5,120],['mat','fibra_palmeira',1,70],['mat','concha_ressonante',1,260]] },
-  { region:'recife',     name:'Irmão Caio do Recife',  color:'#2dd4bf', roof:'#0d9488', icon:'🪸', dialog:'Caio, ao seu dispor! Corais, conchas e a Vara Marinha no suporte. A Capitã Pérola cuida dos contratos; eu cuido da mercadoria.', stock:[['bait','camarao',5,180],['mat','concha_ressonante',1,240],['mat','coral_arcano',1,900]] },
-  { region:'naufragios', name:'Irmão Rufino dos Destroços',color:'#64748b',roof:'#475569',icon:'⚓', dialog:'Rufino. Tudo que o mar joga na baía passa pela minha barraca — inclusive a Vara Reforçada, ali no suporte.', stock:[['bait','sardinha',5,260],['mat','madeira_flutuante',1,70],['potion','luck_1',1,450]] },
-  { region:'vulcanica',  name:'Irmã Brasa Vulcânica',  color:'#dc2626', roof:'#7f1d1d', icon:'🌋', dialog:'Sou a Brasa! Não encosta nas varas quentes do suporte sem luva... brincadeira. Vulcânica, Solar e Dracônica moram aqui comigo.', stock:[['bait','vulcanica',5,900],['mat','cinza_vulcanica',1,320],['potion','lure_1',1,450]] },
-  { region:'glacial',    name:'Irmão Nils do Gelo',    color:'#7dd3fc', roof:'#0369a1', icon:'❄️', dialog:'Nils, Irmão Comerciante do Glacial. A Yuki costura o Traje de Frio; eu vendo o resto e guardo a Vara Glacial no suporte.', stock:[['bait','glacial',5,900],['mat','minerio_gelido',1,340],['potion','xp_1',1,450]] },
-  { region:'submersa',   name:'Irmã Flora Submersa',   color:'#15803d', roof:'#166534', icon:'🌿', dialog:'Flora, prazer! As algas daqui escondem tesouros — e as Varas das Marés e do Guardião ficam nos suportes da minha casa.', stock:[['bait','alga',5,110],['mat','coral_arcano',1,850],['mat','fibra_palmeira',1,75]] },
-  { region:'cristalina', name:'Irmão Quartzo',         color:'#818cf8', roof:'#4338ca', icon:'💎', dialog:'Quartzo, o Irmão dos cristais. Cristal, Celestial e Estrelas brilham nos meus suportes. O Altar? Só à noite, ali perto.', stock:[['bait','cristalina',5,1100],['mat','escama_cristalina',1,1400],['potion','luck_2',1,1400]] },
-  { region:'tempestades',name:'Irmã Vera da Tormenta', color:'#3b82f6', roof:'#1e3a8a', icon:'⛈️', dialog:'Vera! Adoro um trovão. As Varas Elétrica e das Tempestades ficam aqui — e eu pago bem por núcleos de tempestade... digo, vendo suprimentos!', stock:[['bait','magnetica',5,700],['mat','madeira_flutuante',1,85],['potion','lure_2',1,1400]] },
-  { region:'abismo',     name:'Irmão Silas do Abismo', color:'#312e81', roof:'#1e1b4b', icon:'🕳️', dialog:'Silas. Falo baixo porque o abismo escuta. A Vara do Abismo Eterno espera no suporte, se você tiver nível e coragem.', stock:[['bait','abissal',5,1600],['mat','ambar_abissal',1,5200],['potion','luck_2',1,1500]] },
-  { region:'fantasma',   name:'Irmã Névoa',            color:'#a855f7', roof:'#6d28d9', icon:'👻', dialog:'Névoa... sou a Irmã Comerciante da Ilha Fantasma. Fantasma, Lunar, Espectral e Marés Eternas descansam nos meus suportes.', stock:[['bait','espectral',5,1800],['bait','luminosa',5,800],['mat','fio_espectral',1,4800]] },
-  { region:'santuario',  name:'Irmão Aureliano',       color:'#d97706', roof:'#92400e', icon:'🐉', dialog:'Aureliano, guardião do comércio do Santuário. Eclipse, Leviatã, Oceano, Rei dos Mares e Primordial: todas nos suportes daqui.', stock:[['bait','lendaria',3,6000],['mat','osso_leviata',1,24000],['potion','luck_3',1,4200]] },
-  { region:'atlantida',  name:'Irmã Ondina de Atlântida',color:'#0284c7',roof:'#b45309', icon:'🏛️', dialog:'Ondina, das ruínas douradas. O Tridente de Atlântida não se compra: ele é forjado pelo Hasty. Aqui vendo relíquias menores e suprimentos.', stock:[['bait','abissal',5,1500],['mat','oricalco',1,18000],['potion','xp_3',1,4200]] },
-  { region:'celestial',  name:'Irmão Ícaro Celestial', color:'#eab308', roof:'#a16207', icon:'☁️', dialog:'Ícaro, o Irmão das nuvens! A Lira dos Ventos é forjada pelo Hasty, mas fragmentos e iscas celestiais você acha comigo.', stock:[['bait','luminosa',5,750],['mat','fragmento_est',1,6500],['potion','lure_3',1,4200]] },
-  { region:'fenda_vulc', name:'Irmã Magma da Fenda',   color:'#ea580c', roof:'#7c2d12', icon:'🔥', dialog:'Magma! O Hasty forja aqui do lado — inclusive a Forja da Fenda. Comigo você compra cinza, isca ígnea e poções.', stock:[['bait','vulcanica',5,850],['mat','cinza_vulcanica',1,300],['mat','minerio_magma',1,5200]] },
-  { region:'cemiterio',  name:'Irmão Epitáfio',        color:'#0d9488', roof:'#134e4a', icon:'⚓', dialog:'Epitáfio, o Irmão do Cemitério dos Navios. O Leme Espectral é forjado pelo Hasty; eu vendo o que os navios mortos deixaram.', stock:[['bait','espectral',5,1700],['mat','fio_espectral',1,4600],['mat','essencia_fant',1,5200]] }
+  { region:'porto',      name:'Irmão Tomás do Cais',   color:'#0ea5e9', roof:'#b45309', icon:'🧺', dialog:'Eu sou o Tomás, o Irmão Comerciante do Porto! Vendo TODAS as iscas, compro sua bolsa inteira de peixes não-favoritos de uma vez e as VARAS ficam aqui fora, nos suportes ao lado da minha casa. Poções? Só com o Merlin, na Caverna Cristalina!', stock:[['bait','minhoca',5,32],['bait','larva',5,56],['mat','madeira_flutuante',1,990],['mat','fibra_palmeira',1,880]] },
+  { region:'palmeiras',  name:'Irmã Lina das Palmeiras',color:'#16a34a', roof:'#65a30d', icon:'🌴', dialog:'Oi! Sou a Lina. Entre um coco e outro, vendo suprimentos da ilha e guardo a Vara de Bambu no suporte aqui do lado.', stock:[['bait','larva',5,60],['bait','alga',5,120],['mat','fibra_palmeira',1,770],['mat','concha_ressonante',1,2860]] },
+  { region:'recife',     name:'Irmão Caio do Recife',  color:'#2dd4bf', roof:'#0d9488', icon:'🪸', dialog:'Caio, ao seu dispor! Corais, conchas e a Vara Marinha no suporte. A Capitã Pérola cuida dos contratos; eu cuido da mercadoria.', stock:[['bait','camarao',5,180],['mat','concha_ressonante',1,2640],['mat','coral_arcano',1,9900]] },
+  { region:'naufragios', name:'Irmão Rufino dos Destroços',color:'#64748b',roof:'#475569',icon:'⚓', dialog:'Rufino. Tudo que o mar joga na baía passa pela minha barraca — inclusive a Vara Reforçada, ali no suporte.', stock:[['bait','sardinha',5,260],['mat','madeira_flutuante',1,770],['potion','luck_1',1,450]] },
+  { region:'vulcanica',  name:'Irmã Brasa Vulcânica',  color:'#dc2626', roof:'#7f1d1d', icon:'🌋', dialog:'Sou a Brasa! Não encosta nas varas quentes do suporte sem luva... brincadeira. Vulcânica, Solar e Dracônica moram aqui comigo.', stock:[['bait','vulcanica',5,900],['mat','cinza_vulcanica',1,3520],['potion','lure_1',1,450]] },
+  { region:'glacial',    name:'Irmão Nils do Gelo',    color:'#7dd3fc', roof:'#0369a1', icon:'❄️', dialog:'Nils, Irmão Comerciante do Glacial. A Yuki costura o Traje de Frio; eu vendo o resto e guardo a Vara Glacial no suporte.', stock:[['bait','glacial',5,900],['mat','minerio_gelido',1,3740],['potion','xp_1',1,450]] },
+  { region:'submersa',   name:'Irmã Flora Submersa',   color:'#15803d', roof:'#166534', icon:'🌿', dialog:'Flora, prazer! As algas daqui escondem tesouros — e as Varas das Marés e do Guardião ficam nos suportes da minha casa.', stock:[['bait','alga',5,110],['mat','coral_arcano',1,9350],['mat','fibra_palmeira',1,825]] },
+  { region:'cristalina', name:'Irmão Quartzo',         color:'#818cf8', roof:'#4338ca', icon:'💎', dialog:'Quartzo, o Irmão dos cristais. Cristal, Celestial e Estrelas brilham nos meus suportes. O Altar? Só à noite, ali perto. E o Merlin, aqui na ilha, vende todas as poções.', stock:[['bait','cristalina',5,1100],['mat','escama_cristalina',1,15400],['potion','luck_2',1,1400]] },
+  { region:'tempestades',name:'Irmã Vera da Tormenta', color:'#3b82f6', roof:'#1e3a8a', icon:'⛈️', dialog:'Vera! Adoro um trovão. As Varas Elétrica e das Tempestades ficam aqui — e eu pago bem por núcleos de tempestade... digo, vendo suprimentos!', stock:[['bait','magnetica',5,700],['mat','madeira_flutuante',1,935],['potion','lure_2',1,1400]] },
+  { region:'abismo',     name:'Irmão Silas do Abismo', color:'#312e81', roof:'#1e1b4b', icon:'🕳️', dialog:'Silas. Falo baixo porque o abismo escuta. A Vara do Abismo Eterno espera no suporte, se você tiver nível e coragem.', stock:[['bait','abissal',5,1600],['mat','ambar_abissal',1,57200],['potion','luck_2',1,1500]] },
+  { region:'fantasma',   name:'Irmã Névoa',            color:'#a855f7', roof:'#6d28d9', icon:'👻', dialog:'Névoa... sou a Irmã Comerciante da Ilha Fantasma. Fantasma, Lunar, Espectral e Marés Eternas descansam nos meus suportes.', stock:[['bait','espectral',5,1800],['bait','luminosa',5,800],['mat','fio_espectral',1,52800]] },
+  { region:'santuario',  name:'Irmão Aureliano',       color:'#d97706', roof:'#92400e', icon:'🐉', dialog:'Aureliano, guardião do comércio do Santuário. Eclipse, Leviatã, Oceano, Rei dos Mares e Primordial: todas nos suportes daqui.', stock:[['bait','lendaria',3,6000],['mat','osso_leviata',1,264000],['potion','luck_3',1,4200]] },
+  { region:'atlantida',  name:'Irmã Ondina de Atlântida',color:'#0284c7',roof:'#b45309', icon:'🏛️', dialog:'Ondina, das ruínas douradas. O Tridente de Atlântida não se compra: ele é forjado pelo Hasty. Aqui vendo relíquias menores e suprimentos.', stock:[['bait','abissal',5,1500],['mat','oricalco',1,198000],['potion','xp_3',1,4200]] },
+  { region:'celestial',  name:'Irmão Ícaro Celestial', color:'#eab308', roof:'#a16207', icon:'☁️', dialog:'Ícaro, o Irmão das nuvens! A Lira dos Ventos é forjada pelo Hasty, mas fragmentos e iscas celestiais você acha comigo.', stock:[['bait','luminosa',5,750],['mat','fragmento_est',1,71500],['potion','lure_3',1,4200]] },
+  { region:'fenda_vulc', name:'Irmã Magma da Fenda',   color:'#ea580c', roof:'#7c2d12', icon:'🔥', dialog:'Magma! O Hasty forja aqui do lado — inclusive a Forja da Fenda. Comigo você compra cinza, isca ígnea e poções.', stock:[['bait','vulcanica',5,850],['mat','cinza_vulcanica',1,3300],['mat','minerio_magma',1,57200]] },
+  { region:'cemiterio',  name:'Irmão Epitáfio',        color:'#0d9488', roof:'#134e4a', icon:'⚓', dialog:'Epitáfio, o Irmão do Cemitério dos Navios. O Leme Espectral é forjado pelo Hasty; eu vendo o que os navios mortos deixaram.', stock:[['bait','espectral',5,1700],['mat','fio_espectral',1,50600],['mat','essencia_fant',1,57200]] }
 ];
 // Missões de material dos Irmãos: entregar peixes/materiais e receber um
 // material exclusivo. Repetível com recarga (cooldown em ms).
@@ -6338,7 +6384,11 @@ class AudioManager {
     this._nextAmbienceAt = 0;
     this._nextThunderAt = 0;
     this._ambienceSeed = 1234567;
-    this._ambienceContext = { weather: 'Ensolarado', timeOfDay: 12, inVertigo: false };
+    this._ambienceContext = { weather: 'Ensolarado', globalWeather: 'Ensolarado', timeOfDay: 12, inVertigo: false };
+    this._weatherGain = null;
+    this._windGain = null;
+    this._windFilter = null;
+    this._nextFogBellAt = 0;
   }
   init() {
     if (!this.ctx) {
@@ -6388,6 +6438,36 @@ class AudioManager {
         this._noiseBuffer = null;
       }
     }
+    if (this.ctx && !this._weatherGain) {
+      try {
+        // v18.2: barramento do clima separado da música — a tempestade
+        // abaixa a trilha (ducking) sem abaixar o próprio som do clima.
+        this._weatherGain = this.ctx.createGain();
+        this._weatherGain.gain.value = Math.max(0, Math.min(1, this.musicVolume));
+        this._weatherGain.connect(this.master || this.ctx.destination);
+      } catch { this._weatherGain = null; }
+    }
+    if (this.ctx && this._noiseBuffer && !this._windGain) {
+      try {
+        // Vento: loop de ruído em bandpass, rajadas modulando o ganho.
+        const source = this.ctx.createBufferSource();
+        source.buffer = this._noiseBuffer;
+        source.loop = true;
+        source.playbackRate.value = 0.55;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 520;
+        filter.Q.value = 0.65;
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0.0001;
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(this._weatherGain || this._musicGain || this.master || this.ctx.destination);
+        source.start();
+        this._windFilter = filter;
+        this._windGain = gain;
+      } catch { this._windGain = null; }
+    }
     if (this.ctx && this._noiseBuffer && !this._oceanNoiseGain) {
       try {
         const source = this.ctx.createBufferSource();
@@ -6423,7 +6503,7 @@ class AudioManager {
         gain.gain.value = 0.0001;
         source.connect(filter);
         filter.connect(gain);
-        gain.connect(this._musicGain || this.master || this.ctx.destination);
+        gain.connect(this._weatherGain || this._musicGain || this.master || this.ctx.destination);
         source.start();
         this._rainFilter = filter;
         this._rainGain = gain;
@@ -6519,6 +6599,23 @@ class AudioManager {
     this.setTrack(nextTrackKey && REGION_SOUNDTRACKS[nextTrackKey] ? nextTrackKey : 'ocean');
   }
   setWindLevel(level) { this._windLevel = Math.max(0, Math.min(1, level || 0)); }
+  /* v18.2: som natural de cada clima GLOBAL (procedural, sem arquivos).
+     ocean = ondas, rain = chuva/neve filtrada, wind = vento/rajadas,
+     duck = quanto a música abaixa. Aurora mantém a trilha própria
+     (event_theme) e eventos oceânicos nunca a disparam. */
+  _weatherAudioProfile(weather) {
+    const profiles = {
+      Ensolarado: { ocean: 0.020, oceanFreq: 460, rain: 0.0001, rainFreq: 1900, rainType: 'bandpass', wind: 0.004, windFreq: 420, duck: 1, gust: 0.25 },
+      Nublado:    { ocean: 0.026, oceanFreq: 520, rain: 0.0001, rainFreq: 1700, rainType: 'bandpass', wind: 0.009, windFreq: 480, duck: 0.97, gust: 0.35 },
+      Chuvoso:    { ocean: 0.030, oceanFreq: 560, rain: 0.016, rainFreq: 1850, rainType: 'bandpass', wind: 0.012, windFreq: 560, duck: 0.92, gust: 0.4 },
+      Tempestade: { ocean: 0.052, oceanFreq: 760, rain: 0.026, rainFreq: 2100, rainType: 'bandpass', wind: 0.034, windFreq: 820, duck: 0.8, gust: 0.85 },
+      Neblina:    { ocean: 0.014, oceanFreq: 300, rain: 0.0001, rainFreq: 900, rainType: 'lowpass', wind: 0.003, windFreq: 300, duck: 0.95, gust: 0.15 },
+      Ventania:   { ocean: 0.038, oceanFreq: 680, rain: 0.0001, rainFreq: 1900, rainType: 'bandpass', wind: 0.040, windFreq: 950, duck: 0.9, gust: 1 },
+      Nevasca:    { ocean: 0.020, oceanFreq: 380, rain: 0.008, rainFreq: 650, rainType: 'lowpass', wind: 0.020, windFreq: 600, duck: 0.93, gust: 0.6 },
+      Cinzas:     { ocean: 0.018, oceanFreq: 340, rain: 0.004, rainFreq: 800, rainType: 'lowpass', wind: 0.010, windFreq: 440, duck: 0.95, gust: 0.35 }
+    };
+    return profiles[weather] || profiles.Ensolarado;
+  }
   setAmbienceContext(context) {
     if (context && typeof context === 'object') Object.assign(this._ambienceContext, context);
   }
@@ -6529,27 +6626,38 @@ class AudioManager {
     this._audioParamTimer = (this._audioParamTimer || 0) + dt;
     const updateParams = this._audioParamTimer >= 0.1;
     if (updateParams) this._audioParamTimer = 0;
+    // v18.2: perfil do clima GLOBAL do oceano (nunca o clima local da
+    // ilha), crossfade suave via setTargetAtTime, volume = settings.music.
+    const _gw = this._ambienceContext.inVertigo ? 'Ensolarado'
+      : (this._ambienceContext.globalWeather || this._ambienceContext.weather || 'Ensolarado');
+    const _prof = this._weatherAudioProfile(_gw);
+    this._activeWeatherProfile = _gw;
     if (updateParams && this.ctx && this._musicGain) {
+      const target = silent ? 0.0001 : Math.max(0, Math.min(1, this.musicVolume)) * _prof.duck;
+      this._musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.9);
+    }
+    if (updateParams && this.ctx && this._weatherGain) {
       const target = silent ? 0.0001 : Math.max(0, Math.min(1, this.musicVolume));
-      this._musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.12);
+      this._weatherGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.4);
     }
     if (updateParams && this.ctx && this._oceanNoiseGain) {
-      // Ruído do oceano vira vento conforme o clima (nó reaproveitado).
-      const wind = this._windLevel || 0;
-      const target = silent ? 0.0001 : (0.016 + wind * 0.05);
-      this._oceanNoiseGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.8);
-      if (this._oceanFilter) this._oceanFilter.frequency.setTargetAtTime(430 + wind * 950, this.ctx.currentTime, 0.8);
+      const target = silent ? 0.0001 : _prof.ocean * (this._ambienceContext.inVertigo ? 0.35 : 1);
+      this._oceanNoiseGain.gain.setTargetAtTime(target, this.ctx.currentTime, 1.4);
+      if (this._oceanFilter) this._oceanFilter.frequency.setTargetAtTime(_prof.oceanFreq, this.ctx.currentTime, 1.4);
+    }
+    if (updateParams && this.ctx && this._windGain) {
+      const nowS = this.ctx.currentTime;
+      const gustK = 1 - _prof.gust * 0.45 + _prof.gust * 0.45 * (0.5 + 0.5 * Math.sin(nowS * 0.45) * Math.sin(nowS * 0.13 + 1.7));
+      const target = silent || this._ambienceContext.inVertigo ? 0.0001 : Math.max(0.0001, _prof.wind * gustK);
+      this._windGain.gain.setTargetAtTime(target, nowS, 0.7);
+      if (this._windFilter) this._windFilter.frequency.setTargetAtTime(_prof.windFreq * (0.85 + gustK * 0.3), nowS, 0.7);
     }
     if (updateParams && this.ctx && this._rainGain) {
-      const weather = this._ambienceContext.inVertigo ? '' : this._ambienceContext.weather;
-      const rainTarget = silent ? 0.0001
-        : weather === 'Tempestade' ? 0.020
-        : weather === 'Chuvoso' ? 0.013
-        : weather === 'Nevasca' ? 0.006 : 0.0001;
-      this._rainGain.gain.setTargetAtTime(rainTarget, this.ctx.currentTime, 1.2);
+      const rainTarget = silent || this._ambienceContext.inVertigo ? 0.0001 : _prof.rain;
+      this._rainGain.gain.setTargetAtTime(rainTarget, this.ctx.currentTime, 1.4);
       if (this._rainFilter) {
-        this._rainFilter.type = weather === 'Nevasca' ? 'lowpass' : 'bandpass';
-        this._rainFilter.frequency.setTargetAtTime(weather === 'Nevasca' ? 700 : 1900, this.ctx.currentTime, 1.2);
+        this._rainFilter.type = _prof.rainType;
+        this._rainFilter.frequency.setTargetAtTime(_prof.rainFreq, this.ctx.currentTime, 1.4);
       }
     }
     if (silent) {
@@ -6729,14 +6837,26 @@ class AudioManager {
     const track = REGION_SOUNDTRACKS[this.currentTrackKey] || REGION_SOUNDTRACKS.ocean;
     const context = this._ambienceContext;
     const night = context.timeOfDay >= 19.5 || context.timeOfDay < 5;
-    if (!context.inVertigo && context.weather === 'Tempestade') {
-      if (!this._nextThunderAt) this._nextThunderAt = now + 5 + this._rand() * 7;
+    const globalWeather = context.globalWeather || context.weather;
+    if (!context.inVertigo && globalWeather === 'Tempestade') {
+      if (!this._nextThunderAt) this._nextThunderAt = now + 4 + this._rand() * 6;
       if (now >= this._nextThunderAt) {
-        this._noiseBurst(now, 2.8, 'lowpass', 110, 0.085, 0.35);
-        this._nextThunderAt = now + 12 + this._rand() * 10;
+        this._noiseBurst(now, 3.2, 'lowpass', 105, 0.10, 0.3);
+        this._noiseBurst(now + 0.18, 1.6, 'lowpass', 220, 0.045, 0.08);
+        this._nextThunderAt = now + 9 + this._rand() * 11;
       }
     } else {
       this._nextThunderAt = 0;
+    }
+    // Neblina global: sino distante abafado de vez em quando.
+    if (!context.inVertigo && globalWeather === 'Neblina') {
+      if (!this._nextFogBellAt) this._nextFogBellAt = now + 6 + this._rand() * 8;
+      if (now >= this._nextFogBellAt) {
+        this._playMusicNote(52, now, 2.6, 'bell', 0.02);
+        this._nextFogBellAt = now + 16 + this._rand() * 14;
+      }
+    } else {
+      this._nextFogBellAt = 0;
     }
     if (track.ambience === 'none' || now < this._nextAmbienceAt) return;
     this._playAmbience(track.ambience, now, night, context);
@@ -6749,13 +6869,13 @@ class AudioManager {
     };
     const [min, max] = baseIntervals[track.ambience] || [8, 14];
     const birdLike = ['gull', 'harbor', 'tropical', 'forest'].includes(track.ambience);
-    const weatherFactor = ['Chuvoso', 'Tempestade', 'Nevasca'].includes(context.weather) && birdLike ? 1.7 : 1;
+    const weatherFactor = ['Chuvoso', 'Tempestade', 'Nevasca'].includes(context.globalWeather || context.weather) && birdLike ? 1.7 : 1;
     const nightFactor = night && birdLike ? 1.8 : (night ? 1.15 : 1);
     this._nextAmbienceAt = now + (min + this._rand() * (max - min)) * weatherFactor * nightFactor;
   }
   _playAmbience(kind, now, night, context) {
     const roll = this._rand();
-    const rainy = ['Chuvoso', 'Tempestade'].includes(context.weather) && !context.inVertigo;
+    const rainy = ['Chuvoso', 'Tempestade'].includes(context.globalWeather || context.weather) && !context.inVertigo;
     if (kind === 'gull' || (kind === 'harbor' && roll < 0.45 && !night && !rainy)) {
       const base = 1250 + this._rand() * 350;
       this._toneSlide(base, base * 0.68, now, 0.32, 'sine', 0.016, 3200);
@@ -8271,6 +8391,8 @@ class OceanOdysseyGame {
     this.audio = new AudioManager();
     this.saver = new SaveManager();
     this.camera = new Camera2D();
+    this._shake = null; // v18.2 camera shake (só visual)
+    this._stormShakeAt = 0;
 
     this.state = this._createDefaultState();
     this.running = false;
@@ -8574,6 +8696,7 @@ class OceanOdysseyGame {
       coldSuitEquipped: false, // v15.5: legado, sincronizado com equippedSuit
       equippedSuit: '', // v15.5.1: '' | 'cold' | 'thermal' | 'omni' (UM traje por vez)
       ownedBoats: ['jangada'],
+      boatHulls: {}, // v18.2 aditivo: casco por barco (ausente = 100, cheio)
       diveGear: { mask: 1, tank: 1, fins: 1 },
       vertigoLanterns: [], // v15.1: lamparinas possuídas (aditivo)
       equippedLantern: '', // v15.1: lamparina equipada (aditivo)
@@ -8641,7 +8764,7 @@ class OceanOdysseyGame {
         dayCount: 1,
         weather: 'Ensolarado'
       },
-      settings: { quality: 'medium', fpsCap: 0, lightMode: false, tutorialSeen: false, sellRarities: { Lixo: true, Comum: true, Incomum: true }, zoom: 1.0, tips: true, sfx: 0.55, music: 0.42, joyScale: 1.0 },
+      settings: { quality: 'medium', fpsCap: 0, lightMode: false, cameraShake: true, tutorialSeen: false, sellRarities: { Lixo: true, Comum: true, Incomum: true }, zoom: 1.0, tips: true, sfx: 0.55, music: 0.42, joyScale: 1.0 },
       uiConfig: {
         preset: 'padrao',
         worldCollapsed: false,
@@ -9305,6 +9428,12 @@ class OceanOdysseyGame {
     merged.settings.music = finiteClamp(merged.settings.music, def.settings.music, 0, 1);
     merged.settings.joyScale = finiteClamp(merged.settings.joyScale, def.settings.joyScale, 0.8, 1.4);
     if (!['low', 'medium', 'high'].includes(merged.settings.quality)) merged.settings.quality = def.settings.quality;
+    merged.settings.cameraShake = merged.settings.cameraShake !== false; // v18.2 aditivo (save antigo = ligado)
+    if (!merged.boatHulls || typeof merged.boatHulls !== 'object' || Array.isArray(merged.boatHulls)) merged.boatHulls = {};
+    for (const _bk of Object.keys(merged.boatHulls)) {
+      if (!BOATS_DATA.some(b => b.id === _bk)) { delete merged.boatHulls[_bk]; continue; }
+      merged.boatHulls[_bk] = finiteClamp(merged.boatHulls[_bk], 100, 0, 100);
+    }
     // v11.4: Modo Leve legado vira qualidade Baixa fixa. A propriedade
     // lightMode continua existindo no save (compatibilidade), mas é limpa
     // após migrar para não travar a escolha futura do jogador.
@@ -10004,7 +10133,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.1.1 SEGURANÇA REFORÇADA, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.2 SEGREDOS DO OCEANO, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10267,7 +10396,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.1.1 SEGURANÇA REFORÇADA, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.2 SEGREDOS DO OCEANO, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -11462,7 +11591,7 @@ map.state = 'done';
       // clima, oxigênio, pesca ou autosave) e não aceita input; só a
       // música relaxante toca e quadros finais são pré-renderizados.
       const musicCtx = this._musicCtx || (this._musicCtx = {});
-      musicCtx.weather = 'Ensolarado'; musicCtx.timeOfDay = 12; musicCtx.inVertigo = false;
+      musicCtx.weather = 'Ensolarado'; musicCtx.globalWeather = 'Ensolarado'; musicCtx.timeOfDay = 12; musicCtx.inVertigo = false;
       this.audio.updateMusic(dt, false, musicCtx);
       this._render();
       return;
@@ -11496,7 +11625,9 @@ map.state = 'done';
     const musicCtx = this._musicCtx || (this._musicCtx = {});
     // v15.5.2: a ambiência (chuva, trovão, vento) acompanha o clima que
     // você vê — o local da ilha, senão o global do oceano.
-    musicCtx.weather = this._effectiveWeather(); musicCtx.timeOfDay = this.timeOfDay; musicCtx.inVertigo = this.inVertigo;
+    musicCtx.weather = this._effectiveWeather();
+    musicCtx.globalWeather = this.weather; // v18.2: som do clima = oceano global
+    musicCtx.timeOfDay = this.timeOfDay; musicCtx.inVertigo = this.inVertigo;
     this.audio.updateMusic(dt, modalOpen, musicCtx);
 
     // Autosave periódico a cada 30 segundos independente de FPS
@@ -11606,6 +11737,7 @@ map.state = 'done';
       }
     }
     this._updateWeatherFx(dt);
+    this._updateBoatHull(dt);
 
     // Vetor de entrada
     let ix = 0, iy = 0;
@@ -12043,6 +12175,7 @@ rec.resolved=true; rec.resolvedAt=now; rec.cooldownUntil=rec.startedAt+300000+18
     if (!b || (b.hurtCooldown || 0) > 0) return false;
     const dmg = Math.round(amount);
     b.hurtCooldown = 0.45; // graça curta: nada de derreter em quadros seguidos
+    this._cameraShake(Math.min(8, 2.5 + dmg / 6), 0.4); // v18.2: golpe de chefe
     this.state.playerHp = Math.max(0, this._playerHpInt() - dmg);
     if (b.attackState) b.attackState.anyHit = true;
     this.audio.playSnap();
@@ -14940,6 +15073,108 @@ c.claimed = true;
   // que o Interagir e o Mergulhar usam quando você está a bordo).
   // v15.6.6: subir DE VOLTA no barco atracado é pelo Interagir
   // (_boardBoat, encostando no casco), não por aqui.
+  /* ===== v18.2: casco do barco =====
+     100 = inteiro. Chuva GLOBAL -1/s, tempestade GLOBAL -5/s, só a bordo
+     na água (nunca atracado/desembarcado, em modal, em Vertigo ou pelo
+     clima local da ilha). Sem regeneração. Reparo com o mestre da doca. */
+  _boatHull(boatId) {
+    const id = boatId || this.state.equippedBoat;
+    const v = this.state.boatHulls ? this.state.boatHulls[id] : undefined;
+    return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 100;
+  }
+  _setBoatHull(value, boatId) {
+    const id = boatId || this.state.equippedBoat;
+    if (!this.state.boatHulls) this.state.boatHulls = {};
+    this.state.boatHulls[id] = Math.max(0, Math.min(100, value));
+    return this.state.boatHulls[id];
+  }
+  _boatRepairCost(points, boatId) {
+    const boat = BOATS_DATA.find(b => b.id === (boatId || this.state.equippedBoat)) || BOATS_DATA[0];
+    const perPoint = 8 + (boat.price || 0) / 25000;
+    return Math.ceil(Math.max(0, points) * perPoint);
+  }
+  _updateBoatHull(dt) {
+    if (this.inVertigo || !this.boat || !this.boat.inBoat) return;
+    const rate = this.weather === 'Tempestade' ? 5 : this.weather === 'Chuvoso' ? 1 : 0;
+    if (!rate || !(dt > 0)) return;
+    const before = this._boatHull();
+    if (before <= 0) return;
+    const after = this._setBoatHull(before - rate * dt);
+    // tremor das ondas na tempestade (leve, periódico)
+    if (this.weather === 'Tempestade' && this.elapsed >= this._stormShakeAt) {
+      this._stormShakeAt = this.elapsed + 2.6 + Math.random() * 1.4;
+      this._cameraShake(2.4, 0.55);
+    }
+    for (const mark of [50, 25, 10]) {
+      if (before > mark && after <= mark) {
+        this._cameraShake(3.5, 0.4);
+        this.notify(`🛶 Casco em ${Math.ceil(after)}%! ${rate === 5 ? 'A tempestade está destruindo o barco (-5/s).' : 'A chuva está desgastando o casco (-1/s).'} Repare com o mestre de qualquer doca.`, true);
+      }
+    }
+    if (after <= 0) this._breakBoat();
+    this._updateHullBar();
+  }
+  _breakBoat() {
+    this.boat.speed = 0;
+    this.boat.inBoat = false;
+    this.player.x = this.boat.x; this.player.y = this.boat.y;
+    this.player.angle = this.boat.angle;
+    this.player.isDiving = false; this.player.deepDive = false; this.player.isSwimming = true;
+    this._cameraShake(10, 0.8);
+    this.audio.playThunder?.(true);
+    this.notify('💥 O casco quebrou! Você caiu na água em segurança (sem perder nada), mas o barco está inutilizável. Vá nadando até uma doca e peça o reparo ao mestre — ele reboca o barco.', true);
+    this._updateHUD();
+    this.requestSave('boat_broke', true);
+  }
+  _updateHullBar() {
+    const el = document.getElementById('hud-boat-hull');
+    if (!el) return;
+    const hull = this._boatHull();
+    const show = (this.boat && this.boat.inBoat) || hull < 100;
+    el.classList.toggle('hidden', !show);
+    if (!show) return;
+    const label = document.getElementById('hud-boat-hull-label');
+    const fill = document.getElementById('hud-boat-hull-fill');
+    el.classList.toggle('critical', hull <= 25);
+    if (label) label.textContent = hull <= 0 ? '💥 QUEBRADO — repare na doca' : `${Math.ceil(hull)}%${this.boat && this.boat.inBoat && this.weather === 'Tempestade' ? ' (-5/s)' : this.boat && this.boat.inBoat && this.weather === 'Chuvoso' ? ' (-1/s)' : ''}`;
+    if (fill) {
+      fill.style.width = `${Math.max(0, hull)}%`;
+      fill.className = hull <= 25 ? 'critical' : hull <= 55 ? 'warn' : '';
+    }
+  }
+  _repairBoat(pointsWanted) {
+    const hull = this._boatHull();
+    const missing = 100 - hull;
+    if (missing <= 0) { this.notify('🛶 O casco já está inteiro (100%).'); return; }
+    const points = Math.min(missing, pointsWanted || missing);
+    const cost = this._boatRepairCost(points);
+    if (this.state.coins < cost) {
+      this.notify(`🪙 Moedas insuficientes para reparar: custa ${cost.toLocaleString('pt-BR')}, faltam ${(cost - this.state.coins).toLocaleString('pt-BR')}.`, true);
+      return;
+    }
+    const boatId = this.state.equippedBoat;
+    let applied = false;
+    const apply = () => {
+      if (applied) return; applied = true;
+      this.state.coins -= cost;
+      this._setBoatHull(hull + points, boatId);
+      this.audio.playCoin();
+      this.notify(`🔨 Casco reparado: ${Math.ceil(hull)}% → ${Math.ceil(hull + points)}% por ${cost.toLocaleString('pt-BR')} moedas.`, true);
+      this._updateHUD();
+      this.openModal('dock', 'boats');
+      this.requestSave('boat_repair', true);
+    };
+    this._econTx('repair-boat', { boatId, points }, apply,
+      (ok) => { if (ok && this._v18Synced()) {
+        // servidor já debitou; aqui só restaura o casco (sem debitar de novo)
+        this._setBoatHull(hull + points, boatId);
+        this.audio.playCoin();
+        this.notify(`🔨 Casco reparado: ${Math.ceil(hull)}% → ${Math.ceil(hull + points)}% por ${cost.toLocaleString('pt-BR')} moedas (confirmado pelo servidor).`, true);
+        this._updateHUD();
+        this.openModal('dock', 'boats');
+        this.requestSave('boat_repair', true);
+      } });
+  }
   toggleBoat() {
     if (!this.running || this.inTransition || this._isModalOpen() || this.fishing.state !== 'idle') return;
     if (this.inVertigo) {
@@ -15024,6 +15259,10 @@ c.claimed = true;
   // v15.6.6: subir de volta no barco atracado (Interagir, encostando).
   _boardBoat() {
     if (this.boat.inBoat || !this._isTouchingBoat(this.player.x, this.player.y)) return false;
+    if (this._boatHull() <= 0) {
+      this.notify('💥 O casco está quebrado: não dá para subir no barco. Repare com o mestre de qualquer doca.', true);
+      return false;
+    }
     const b = BOATS_DATA.find(bb => bb.id === this.state.equippedBoat) || BOATS_DATA[0];
     this.boat.inBoat = true;
     this.boat.speed = 0;
@@ -15042,6 +15281,10 @@ c.claimed = true;
   _spawnBoatAtDock(dockId) {
     const dock = (this.docks || []).find(d => d.region === dockId) || this._nearestDock(this.player.x, this.player.y, 1e9);
     if (!dock) { this.notify('⚓ Nenhuma doca por perto.', true); return; }
+    if (this._boatHull() <= 0) {
+      this.notify('💥 Seu barco está quebrado e não pode zarpar. Peça o reparo do casco aqui na doca.', true);
+      return;
+    }
     const b = BOATS_DATA.find(bb => bb.id === this.state.equippedBoat) || BOATS_DATA[0];
     this.boat.x = dock.berthX;
     this.boat.y = dock.berthY;
@@ -15301,7 +15544,8 @@ this.state.coins -= r.price;
 
   _npcService(n) {
     const map = {
-      shop: ['🏪 Abrir a loja', () => this.openModal('shop', 'sell', 'coralina')],
+      merlin: ['🧪 Poções do Merlin', () => this.openModal('shop', 'potions', 'merlin')],
+      secret_index: ['📖 Índice de Segredos', () => this.openModal('secretindex', 'index')],
       quests: ['📜 Missões e mapa', () => this.openModal('quests', 'list')],
       diving: ['🤿 Mergulho', () => this.openModal('shop', 'diving', 'diving')],
       crafting: ['⚒️ Oficina', () => this.openModal('crafting', 'recipes')],
@@ -15314,7 +15558,7 @@ this.state.coins -= r.price;
       vertigo_writer: ['📖 Mapa de Vertigo & histórias', () => this.openModal('escritor', 'mapa')],
       cold_suit: ['🧥 Traje de Frio', () => this.openModal('coldsuit', 'suit')],
       contracts: ['📜 Contratos diários', () => this.openModal('contracts', 'daily')],
-      merchant_brother: ['🧺 Loja, varas e missão', () => { this._activeMerchant = n; this.openModal('merchant', 'loja'); }]
+      merchant_brother: ['🧺 Loja, iscas, vender peixes e missão', () => { this._activeMerchant = n; this.openModal('merchant', 'loja'); }]
     };
     return map[n.role] || null;
   }
@@ -15329,10 +15573,16 @@ this.state.coins -= r.price;
       if (activeQ) return `Sua missão atual é "${activeQ.title}": ${activeQ.desc} (${st.quests[activeQ.id]?.prog || 0}/${activeQ.target})`;
       return 'Todas as missões concluídas... o arquipélago inteiro conhece seu nome.';
     }
-    if (n.role === 'shop') {
-      const bag = (st.fishBag || []).length;
-      return bag ? `Vejo ${bag} peixe${bag > 1 ? 's' : ''} na sua bolsa. Compro tudo fresquinho, pelo preço de sempre!`
-                 : 'Bolsa vazia? O Porto sempre tem peixe esperando uma boa vara.';
+    if (n.role === 'merlin') {
+      const pot = Object.values(st.potions || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+      return pot ? `Você carrega ${pot} poç${pot > 1 ? 'ões' : 'ão'}. Sorte, XP e Lure Speed — todas aqui, do I ao III, sem atravessar o oceano!`
+                 : 'Sem poção nenhuma? Uma de Sorte III antes da noite certa muda uma pescaria inteira, pescador.';
+    }
+    if (n.role === 'secret_index') {
+      const rb = this._v18EnsureAdditive();
+      const g = this._globalOceanConditions();
+      const active = REGIONS.filter(r => !rb.secrets.includes(r.id) && this._secretActiveNow(r.id, g));
+      return `Segredos descobertos: ${rb.secrets.length}/16. Agora o oceano está em ${g.season}, ${g.weatherLabel}, ${g.period}${g.aurora ? ', com Aurora Borealis' : ''} — ${active.length ? `desperto${active.length > 1 ? 's' : ''} agora: ${active.map(r => r.name).join(', ')}!` : 'nenhum segredo desperto neste momento.'} Abra o Índice e eu conto as condições de todos.`;
     }
     if (n.role === 'museum') return species
       ? `Seu Bestiário já registra ${species} espécie${species > 1 ? 's' : ''}. O museu agradece cada descoberta.`
@@ -15348,7 +15598,7 @@ this.state.coins -= r.price;
     if (n.role === 'dock') {
       const owned = (st.ownedBoats || []).length;
       const eq = BOATS_DATA.find(b => b.id === st.equippedBoat);
-      return `Você tem ${owned} barco${owned === 1 ? '' : 's'}${eq ? ` — o ${eq.name} está pronto para zarpar` : ''}. Compro, equipo e coloco o seu barco na água, ao lado da doca!`;
+      const _hull = Math.round(this._boatHull()); return `Você tem ${owned} barco${owned === 1 ? '' : 's'}${eq ? ` — o ${eq.name} está com o casco em ${_hull}/100` : ''}. Compro, equipo, reparo o casco e coloco o seu barco na água, ao lado da doca! Chuva gasta o casco devagar; tempestade, rápido — e ele não se regenera sozinho.`;
     }
     if (n.role === 'aurora') return `Você tem ${st.auroraTotems || 0} Totem${(st.auroraTotems || 0) === 1 ? '' : 's'} de Aurora. Só funciona à noite, um por Aurora.`;
     if (n.role === 'vertigo_shop') { const bag = (st.fishBag || []).length; return bag ? `Vejo ${bag} peixe${bag > 1 ? 's' : ''} na sua bolsa — compro pelo mesmo preço da superfície. As varas de Vertigo ficam nos suportes aqui da mini cidade — a Vertigem só se entrega a quem catalogou 100% das criaturas de Vertigo.` : 'Compro seus peixes e vendo lamparinas aqui na mini cidade. As varas ficam nos suportes ao redor da praça; a Vertigem exige 100% do Bestiário de Vertigo.'; }
@@ -15364,8 +15614,8 @@ this.state.coins -= r.price;
       const rodsHere = RODS_DATA.filter(r => ROD_WORLD[r.id] === n.region);
       const ownedHere = rodsHere.filter(r => (st.ownedRods || []).includes(r.id)).length;
       return rodsHere.length
-        ? `Nos suportes ao lado da minha casa: ${rodsHere.map(r => r.name).join(', ')}. Você já tem ${ownedHere}/${rodsHere.length} daqui. Também vendo suprimentos locais e tenho uma missão de material!`
-        : 'Aqui não há suporte de varas: a vara famosa desta ilha é forjada pelo Ferreiro Hasty. Mas vendo suprimentos locais e tenho uma missão de material!';
+        ? `Nos suportes ao lado da minha casa: ${rodsHere.map(r => r.name).join(', ')}. Você já tem ${ownedHere}/${rodsHere.length} daqui. Vendo todas as iscas, compro todos os seus peixes não-favoritos de uma vez e tenho uma missão de material!`
+        : 'Aqui não há suporte de varas: a vara famosa desta ilha é forjada pelo Ferreiro Hasty. Mas vendo todas as iscas, compro todos os seus peixes não-favoritos de uma vez e tenho uma missão de material!';
     }
     if (n.role === 'vertigo_writer') {
       if (st.vertigoMapOwned) {
@@ -16555,7 +16805,7 @@ daily.done = true;
         <span class="oo-sub">${(() => { const r18 = this._v18EnsureAdditive(); const wk = this._v18WeeklyContract();
           const seals = Object.values(r18.mastery.species).filter(m => m.seal).length + Object.values(r18.mastery.regions).filter(m => m.seal).length;
           const album = Object.values(r18.creatureAlbum).filter(a => a.second).length;
-          return `✨ Segredos de região: <b>${r18.secrets.length}/16</b> (sem marcador) • 🌀 Câmaras de Vertigo: <b>${r18.vertigoChambers.length}/3</b> • 📸 Álbum de criaturas: <b>${album}/6</b> • 🏅 Selos de maestria: <b>${seals}</b> • 📜 Contrato semanal: <b>${wk.prog}/${wk.target || 40}</b>${wk.claimed ? ' ✓' : ''} • 🌊 Marés Eternas (pós-100): <b>${r18.eternalTides}</b> • 🗝️ Mistério final: etapa <b>${r18.finalMystery.step}/3</b> • Regiões visitadas: <b>${r18.visitedRegions.length}/16</b>`; })()}</span>
+          return `✨ Segredos de região: <b>${r18.secrets.length}/16</b> (condições no Índice do Cronista das Marés, no Santuário do Leviatã) • 🌀 Câmaras de Vertigo: <b>${r18.vertigoChambers.length}/3</b> • 📸 Álbum de criaturas: <b>${album}/6</b> • 🏅 Selos de maestria: <b>${seals}</b> • 📜 Contrato semanal: <b>${wk.prog}/${wk.target || 40}</b>${wk.claimed ? ' ✓' : ''} • 🌊 Marés Eternas (pós-100): <b>${r18.eternalTides}</b> • 🗝️ Mistério final: etapa <b>${r18.finalMystery.step}/3</b> • Regiões visitadas: <b>${r18.visitedRegions.length}/16</b>`; })()}</span>
         ${pending.length ? `<span class="oo-sub"><b>Pendentes:</b> ${pending.map(escapeHtml).join(' • ')}</span>` : ''}
       </div>
       ${goalHtml('🎯 Objetivos de curto prazo', goals.short)}
@@ -16752,6 +17002,32 @@ this.state.openedChests.push(c.id);
      A qualidade é só a opção do jogador (low/medium/high) e nunca muda por
      FPS, clima, região ou tempo de partida. Cache/culling invisíveis seguem.
      ========================================================================== */
+  /* v18.2: camera shake discreto, só deslocamento visual na renderização.
+     Nunca altera coordenadas de gameplay nem posições online. Respeita a
+     opção nas Configurações e prefers-reduced-motion. */
+  _cameraShake(intensity, duration = 0.4) {
+    if (this.state && this.state.settings && this.state.settings.cameraShake === false) return;
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    } catch (e) { /* sem matchMedia: segue */ }
+    const now = performance.now() / 1000;
+    const amp = Math.max(0.5, Math.min(11, intensity));
+    if (this._shake && this._shake.until > now && this._shake.amp > amp) return;
+    this._shake = { amp, start: now, until: now + Math.max(0.12, duration), phase: Math.random() * Math.PI * 2 };
+  }
+  _shakeOffset() {
+    if (!this._shake) return { x: 0, y: 0 };
+    const now = performance.now() / 1000;
+    const total = this._shake.until - this._shake.start;
+    const k = total > 0 ? (this._shake.until - now) / total : 0;
+    if (k <= 0) { this._shake = null; return { x: 0, y: 0 }; }
+    const decay = k * k;
+    const t = now * 42 + this._shake.phase;
+    return {
+      x: Math.sin(t) * this._shake.amp * decay + Math.sin(t * 2.7) * this._shake.amp * 0.35 * decay,
+      y: Math.cos(t * 1.31) * this._shake.amp * 0.8 * decay
+    };
+  }
   _graphicsQuality() {
     const q = this.state?.settings?.quality;
     return (q === 'low' || q === 'medium' || q === 'high') ? q : 'medium';
@@ -16829,17 +17105,22 @@ this.state.openedChests.push(c.id);
       {
         title: 'Venda do seu jeito',
         visual: '🟢 🪙 🔴',
-        body: 'No Mercado, só saem as raridades marcadas em <strong>verde</strong> nas Configurações. As marcadas em <strong>vermelho</strong> ficam salvas na bolsa.'
+        body: 'Qualquer <strong>Irmão Comerciante</strong> compra <strong>todos os peixes não-favoritos</strong> de uma vez (aba Vender Peixes, com confirmação) — favoritos ⭐ ficam na bolsa. Na Loja Abissal de Vertigo, só saem as raridades marcadas em <strong>verde</strong> nas Configurações; as <strong>vermelhas</strong> ficam salvas.'
       },
       {
         title: 'Clima, estação e Aurora',
         visual: '🌙 🌌 ✨',
-        body: 'Hora, clima e estação mudam os peixes que aparecem. À noite pode surgir a <strong>Aurora Borealis</strong>, aumentando muito a chance de Lendários, Míticos, Exóticos e Secretos.'
+        body: 'Hora, clima e estação mudam os peixes que aparecem. À noite pode surgir a <strong>Aurora Borealis</strong>, aumentando muito a chance de Lendários, Míticos, Exóticos e Secretos. Cada ilha também guarda um <strong>segredo</strong> que só desperta nas condições exatas do <strong>oceano global</strong> (estação + clima global + dia/noite, alguns só na Aurora) — o clima local da ilha não conta. O <strong>Cronista das Marés</strong>, no Santuário do Leviatã, mostra o Índice de Segredos com todas as condições.'
       },
       {
         title: 'Serviços são com NPCs',
         visual: '🎒 📖 ⚙️ 🏪',
-        body: 'Sua <strong>🎒 Mochila</strong> e o <strong>📖 Bestiário</strong> ficam com você, na tela, junto do <strong>⚙️ Configurações</strong>. O resto é com os <strong>NPCs</strong> pelo mapa — Loja da Coralina (iscas, poções e mergulho), varas nos suportes ao lado da casa do Irmão Comerciante de cada ilha, barcos só nas docas de cada ilha, Oficina do Ferreiro Hasty na <strong>Fenda Vulcânica</strong>, Expedições e Missões no <strong>Porto Inicial</strong>, Aquário no Recife e Museu na Baía dos Naufrágios. Encantamentos e reparo de varas ficam no <strong>Altar dos Encantamentos</strong> da Caverna Cristalina, só à noite (19:30–04:59).'
+        body: 'Sua <strong>🎒 Mochila</strong> e o <strong>📖 Bestiário</strong> ficam com você, na tela, junto do <strong>⚙️ Configurações</strong>. O resto é com os <strong>NPCs</strong> pelo mapa — <strong>Irmãos Comerciantes</strong> de cada ilha vendem todas as iscas e compram todos os peixes não-favoritos, <strong>Merlin</strong> na Caverna Cristalina vende todas as poções, <strong>Marina</strong> no Recife vende o mergulho, varas nos suportes ao lado da casa do Irmão, barcos e reparo do casco nas docas, Oficina do Ferreiro Hasty na <strong>Fenda Vulcânica</strong>, Expedições e Missões no <strong>Porto Inicial</strong>, Aquário no Recife e Museu na Baía dos Naufrágios. Encantamentos e reparo de varas ficam no <strong>Altar dos Encantamentos</strong> da Caverna Cristalina, só à noite (19:30–04:59).'
+      },
+      {
+        title: 'Casco, tempestade e tremor',
+        visual: '🛶 🌧️ 📳',
+        body: 'A bordo, a <strong>chuva global</strong> desgasta o casco <strong>-1/s</strong> e a <strong>tempestade global -5/s</strong>, sem regeneração — a barra do casco aparece na HUD e o reparo (parcial ou completo) é com o <strong>mestre de qualquer doca</strong>. Se o casco zerar, o barco quebra e você cai na água em segurança. Cada clima global tem seu som natural (vento, chuva, trovão, neblina…) e o <strong>tremor de câmera</strong> pode ser desligado em Configurações.'
       },
       {
         title: 'Progresso protegido',
@@ -17584,6 +17865,61 @@ this.state.openedChests.push(c.id);
      Determinístico (hash de célula do mundo), em lote e com culling; a
      quantidade segue só a qualidade fixa escolhida pelo jogador.
      ========================================================================== */
+  /* v18.2: ondas de tempestade em vista de cima — cristas curvas com
+     espuma (whitecaps) viajando na direção do vento, sobre a água e
+     atrás das ilhas. Quantidade só pela qualidade fixa do jogador;
+     desenho em lote (um caminho por camada), sem colisão/coordenada. */
+  _drawStormWaves(ctx, startX, endX, startY, endY, wind) {
+    const eff = this._effectiveWeather();
+    const storm = eff === 'Tempestade';
+    const rough = storm || eff === 'Chuvoso' || eff === 'Ventania';
+    if (!rough || this.inVertigo) return;
+    const q = this._graphicsQuality();
+    const step = storm ? { low: 150, medium: 118, high: 92 }[q] : { low: 190, medium: 155, high: 125 }[q];
+    const speed = storm ? 95 : 55;
+    const drift = this.elapsed * speed;
+    const dirx = wind.x, diry = wind.y;
+    const px = -diry, py = dirx; // perpendicular à crista
+    const amp = storm ? 1 : 0.55;
+    ctx.save();
+    ctx.lineCap = 'round';
+    // camada 1: corpo escuro da onda (sombra da crista)
+    // camada 2: crista clara; camada 3: espuma quebrando (só tempestade)
+    for (let layer = 0; layer < (storm ? 3 : 2); layer++) {
+      ctx.beginPath();
+      let foam = null;
+      if (layer === 2) foam = [];
+      for (let gx = Math.floor(startX / step) * step; gx < endX; gx += step) {
+        for (let gy = Math.floor(startY / step) * step; gy < endY; gy += step) {
+          const h1 = this._wxHash(gx * 0.013, gy * 0.017);
+          const h2 = this._wxHash(gy * 0.019, gx * 0.011);
+          if (h1 < (storm ? 0.18 : 0.45)) continue;
+          // posição viajando com o vento, enrolada na célula
+          const travel = (drift * (0.7 + h2 * 0.6) + h1 * step) % step;
+          const cx = gx + dirx * travel + (h2 - 0.5) * step * 0.5;
+          const cy = gy + diry * travel + (h1 - 0.5) * step * 0.5;
+          const len = (24 + h2 * 30) * amp + 12;
+          const bow = (10 + h1 * 9) * amp;
+          const off = layer === 0 ? 7 : layer === 1 ? 0 : -3;
+          const mx = cx + dirx * off, my = cy + diry * off;
+          ctx.moveTo(mx - px * len * 0.5, my - py * len * 0.5);
+          ctx.quadraticCurveTo(mx + dirx * bow, my + diry * bow, mx + px * len * 0.5, my + py * len * 0.5);
+          if (foam && h2 > 0.45) foam.push([mx + dirx * bow * 0.8, my + diry * bow * 0.8, 2.2 + h1 * 3.4]);
+        }
+      }
+      if (layer === 0) { ctx.strokeStyle = `rgba(3,20,38,${0.26 * amp})`; ctx.lineWidth = 6 * amp + 2; }
+      else if (layer === 1) { ctx.strokeStyle = `rgba(186,230,253,${storm ? 0.34 : 0.22})`; ctx.lineWidth = storm ? 2.6 : 2; }
+      else { ctx.strokeStyle = 'rgba(248,250,252,0.75)'; ctx.lineWidth = 1.8; }
+      ctx.stroke();
+      if (foam && foam.length) {
+        ctx.fillStyle = 'rgba(248,250,252,0.8)';
+        ctx.beginPath();
+        for (const [fx, fy, r] of foam) { ctx.moveTo(fx + r, fy); ctx.arc(fx, fy, r, 0, Math.PI * 2); }
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
   _drawOceanSurface(ctx, startX, endX, startY, endY, wind) {
     const quality = this._graphicsQuality();
     // Manchas de tonalidade: água mais clara/escura em grandes áreas suaves.
@@ -18267,7 +18603,8 @@ this.state.openedChests.push(c.id);
     const geom = this._vertigoGeom;
     ctx.fillStyle = '#01060d';
     ctx.fillRect(0, 0, w, h);
-    ctx.translate(w * 0.5, h * 0.5);
+    const _so = this._shakeOffset();
+    ctx.translate(w * 0.5 + _so.x, h * 0.5 + _so.y);
     ctx.scale(this.camera.zoom, this.camera.zoom);
     ctx.translate(-this.camera.x, -this.camera.y);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -18606,7 +18943,8 @@ this.state.openedChests.push(c.id);
     ctx.fillStyle = '#072542';
     ctx.fillRect(0, 0, w, h);
 
-    ctx.translate(w * 0.5, h * 0.5);
+    const _so = this._shakeOffset();
+    ctx.translate(w * 0.5 + _so.x, h * 0.5 + _so.y);
     ctx.scale(this.camera.zoom, this.camera.zoom);
     ctx.translate(-this.camera.x, -this.camera.y);
 
@@ -18621,6 +18959,7 @@ this.state.openedChests.push(c.id);
     const endY = this.camera.y + halfH + step;
 
     this._drawOceanSurface(ctx, startX, endX, startY, endY, wind);
+    this._drawStormWaves(ctx, startX, endX, startY, endY, wind);
 
     this._drawWaterSparkles(ctx, startX, endX, startY, endY);
 
@@ -19459,12 +19798,64 @@ this.state.openedChests.push(c.id);
       ctx.fillRect(-9, -14 + breath * 0.3, 18, 3.5);
       ctx.fillStyle = '#facc15';
       ctx.beginPath(); ctx.arc(12, 2, 3.2, 0, Math.PI * 2); ctx.fill();
-    } else if (n.role === 'shop' || n.role === 'baits') {
-      // Mercador: faixa na cabeça + moeda
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(-8, -13 + breath * 0.3, 16, 3.5);
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath(); ctx.arc(12, 2, 3.2, 0, Math.PI * 2); ctx.fill();
+    } else if (n.role === 'merlin') {
+      // Merlin: chapéu pontudo roxo com estrela, barba branca longa,
+      // manto com cinto dourado e cajado com cristal brilhante.
+      ctx.fillStyle = '#4c1d95';
+      ctx.beginPath(); ctx.ellipse(0, 4 + breath * 0.4, 12.5, 10.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-9, 7 + breath * 0.4); ctx.quadraticCurveTo(0, 10 + breath * 0.4, 9, 7 + breath * 0.4); ctx.stroke();
+      ctx.fillStyle = '#e5e7eb';
+      ctx.beginPath(); ctx.moveTo(-5.5, -4 + breath * 0.3); ctx.quadraticCurveTo(0, 12 + breath * 0.4, 5.5, -4 + breath * 0.3); ctx.quadraticCurveTo(0, -1 + breath * 0.3, -5.5, -4 + breath * 0.3); ctx.fill();
+      ctx.fillStyle = '#5b21b6';
+      ctx.beginPath(); ctx.ellipse(0, -11 + breath * 0.3, 11, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-6, -12 + breath * 0.3); ctx.quadraticCurveTo(1, -27 + breath * 0.3, 7, -25 + breath * 0.3); ctx.quadraticCurveTo(4, -18 + breath * 0.3, 6.5, -12 + breath * 0.3); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#2e1065'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(1.5, -19 + breath * 0.3, 1.8, 0, Math.PI * 2); ctx.fill();
+      const staffBob = Math.sin(this.elapsed * 2.2 + n.x) * 1.2;
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(13, 9); ctx.lineTo(16, -12 + staffBob); ctx.stroke();
+      ctx.fillStyle = '#67e8f9'; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = this._shadowBlur(9);
+      ctx.beginPath(); ctx.moveTo(16, -19 + staffBob); ctx.lineTo(19.5, -13 + staffBob); ctx.lineTo(16, -8 + staffBob); ctx.lineTo(12.5, -13 + staffBob); ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0;
+      // frascos de poção no cinto
+      [['#4ade80', -8], ['#facc15', 0], ['#38bdf8', 8]].forEach(([c, fx]) => {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(fx, 10.5 + breath * 0.4, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(fx - 0.8, 7.2 + breath * 0.4, 1.6, 2);
+      });
+    } else if (n.role === 'secret_index') {
+      // Cronista: manto âmbar, capuz, livro-índice aberto com três arcos
+      // e pena; um brilho dourado marca os segredos despertos agora.
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath(); ctx.ellipse(0, 4 + breath * 0.4, 12.5, 10.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.arc(0, -7 + breath * 0.3, 9.8, Math.PI * 0.92, Math.PI * 2.08); ctx.stroke();
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath(); ctx.arc(0, -11.5 + breath * 0.3, 5.4, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e5e7eb';
+      ctx.beginPath(); ctx.arc(0, -2.8 + breath * 0.3, 5.4, 0, Math.PI); ctx.fill();
+      const bookY = 6 + breath * 0.4;
+      ctx.fillStyle = '#451a03';
+      ctx.beginPath(); ctx.roundRect(-11, bookY - 2, 22, 12, 2); ctx.fill();
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath(); ctx.moveTo(0, bookY); ctx.quadraticCurveTo(-5, bookY - 2.6, -9.4, bookY - 0.6);
+      ctx.lineTo(-9.4, bookY + 7); ctx.quadraticCurveTo(-4.6, bookY + 5.4, 0, bookY + 7.6);
+      ctx.quadraticCurveTo(4.6, bookY + 5.4, 9.4, bookY + 7); ctx.lineTo(9.4, bookY - 0.6);
+      ctx.quadraticCurveTo(5, bookY - 2.6, 0, bookY); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.3;
+      [-4.6, 4.6].forEach(cx => { ctx.beginPath(); ctx.arc(cx, bookY + 4.6, 2.6, Math.PI, Math.PI * 2); ctx.stroke(); });
+      ctx.save(); ctx.translate(12.5, 3 - _gesture * 0.5); ctx.rotate(-0.7 + Math.sin(this.elapsed * 3) * 0.12);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(3.6, -6, 1.2, -11.5); ctx.quadraticCurveTo(-1.8, -6, 0, 0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      const _rbS = this._v18EnsureAdditive();
+      const _anyActive = REGIONS.some(r => !_rbS.secrets.includes(r.id) && this._secretActiveNow(r.id));
+      if (_anyActive) {
+        const pulse = 0.55 + Math.sin(this.elapsed * 4) * 0.35;
+        ctx.fillStyle = `rgba(253,230,138,${pulse})`; ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = this._shadowBlur(10);
+        ctx.beginPath(); ctx.arc(0, -24 + Math.sin(this.elapsed * 3) * 1.6, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+      }
     } else if (n.role === 'inventory') {
       // Mochila nas costas
       ctx.fillStyle = '#92400e';
@@ -19793,19 +20184,48 @@ this.state.openedChests.push(c.id);
     });
     ctx.restore();
 
+    // v18.2: pose de leme — dirigindo sem vara na mão, as DUAS mãos vão
+    // ao timão (nunca uma terceira mão; pescando, as duas ficam no cabo).
+    const _boatSpeed = playerOpts && playerOpts.boatLike
+      ? Math.abs(playerOpts.boatSpeed || 0) : Math.abs(this.boat.speed || 0);
+    const _fishingIdle = playerOpts && playerOpts.fishingIdle !== undefined
+      ? playerOpts.fishingIdle : this.fishing.state === 'idle';
+    const steering = _boatSpeed > 25 && _fishingIdle;
+    if (steering) {
+      ctx.save();
+      ctx.translate(anchor.x, anchor.y);
+      ctx.rotate(B.angle);
+      ctx.translate(17 * anchor.scale, 0);
+      ctx.rotate(Math.sin(this.elapsed * 1.6) * 0.16);
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 8.5 * anchor.scale, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + 0.4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * -11 * anchor.scale, Math.sin(a) * -11 * anchor.scale);
+        ctx.lineTo(Math.cos(a) * 11 * anchor.scale, Math.sin(a) * 11 * anchor.scale);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(0, 0, 2.6 * anchor.scale, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     ctx.save();
     ctx.translate(anchor.x, anchor.y);
     ctx.rotate(anchor.tilt);
     ctx.scale(anchor.scale, anchor.scale);
-    this._drawPlayer(ctx, 0, 0, anchor.dir, false, Object.assign({}, playerOpts, { onBoat: true, heading: B.angle, tilt: anchor.tilt, deckScale: anchor.scale }));
+    this._drawPlayer(ctx, 0, 0, anchor.dir, false, Object.assign({}, playerOpts, { onBoat: true, heading: B.angle, tilt: anchor.tilt, deckScale: anchor.scale, steering }));
     ctx.restore();
   }
 
   _drawBoat(ctx, x, y, angle, bData, speedOverride) {
     ctx.save();
     const _bw = this._windState();
-    const bob = Math.sin(this.elapsed * 1.85 + x * 0.008 + y * 0.006) * (1.2 + _bw.strength * 1.8);
-    const roll = Math.sin(this.elapsed * 1.45 + y * 0.01) * (0.012 + _bw.strength * 0.03);
+    const _stormy = this.weather === 'Tempestade' && !this.inVertigo;
+    const _roughK = _stormy ? 2.1 : this.weather === 'Chuvoso' || this.weather === 'Ventania' ? 1.45 : 1;
+    const bob = Math.sin(this.elapsed * (1.85 * _roughK) + x * 0.008 + y * 0.006) * (1.2 + _bw.strength * 1.8) * _roughK;
+    const roll = Math.sin(this.elapsed * (1.45 * _roughK) + y * 0.01) * (0.012 + _bw.strength * 0.03) * _roughK;
     ctx.translate(x, y + bob);
     ctx.rotate(angle + roll);
     const visualScale = this._boatVisualScale(bData);
@@ -19858,6 +20278,39 @@ this.state.openedChests.push(c.id);
     // convés
     ctx.fillStyle = 'rgba(255,255,255,0.20)';
     ctx.beginPath(); ctx.ellipse(-L * 0.05, 0, L * 0.34, W * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+    // v18.2: borda do casco (gunwale) + bancos + lanterna de proa à noite
+    ctx.strokeStyle = 'rgba(254,215,170,0.55)'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(L * 0.50, 0);
+    ctx.quadraticCurveTo(L * 0.13, W * 0.47, -L * 0.44, W * 0.36);
+    ctx.lineTo(-L * 0.44, -W * 0.36);
+    ctx.quadraticCurveTo(L * 0.13, -W * 0.47, L * 0.50, 0);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(69,26,3,0.5)'; ctx.lineWidth = 3;
+    [-0.30, -0.02].forEach(fx => { ctx.beginPath(); ctx.moveTo(L * fx, -W * 0.30); ctx.lineTo(L * fx, W * 0.30); ctx.stroke(); });
+    if (this._isNight && this._isNight()) {
+      ctx.fillStyle = '#fde68a'; ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = this._shadowBlur(10);
+      ctx.beginPath(); ctx.arc(L * 0.46, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    // v18.2: dano visível no casco do barco LOCAL (rachaduras/água dentro)
+    if (speedOverride === undefined && this._boatHull) {
+      const hull = this._boatHull(bData.id);
+      if (hull < 65) {
+        ctx.strokeStyle = 'rgba(15,23,42,0.85)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(L * 0.34, -W * 0.28); ctx.lineTo(L * 0.16, -W * 0.05); ctx.lineTo(L * 0.26, W * 0.18);
+        if (hull < 40) { ctx.moveTo(-L * 0.10, W * 0.34); ctx.lineTo(-L * 0.26, W * 0.08); ctx.lineTo(-L * 0.14, -W * 0.16); }
+        if (hull < 20) { ctx.moveTo(L * 0.05, -W * 0.38); ctx.lineTo(-L * 0.02, 0); ctx.lineTo(L * 0.10, W * 0.34); }
+        ctx.stroke();
+      }
+      if (hull <= 0) {
+        ctx.fillStyle = 'rgba(8,47,73,0.65)';
+        ctx.beginPath(); ctx.ellipse(-L * 0.05, 0, L * 0.30, W * 0.27, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(248,250,252,0.8)'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(0, 0, L * 0.58, W * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
     const sail = (color, big = 1, torn = false) => {
       ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(0, -W * 0.30 * big); ctx.lineTo(0, W * 0.30 * big); ctx.stroke();
@@ -20130,6 +20583,18 @@ this.state.openedChests.push(c.id);
     if (rodHands && lampHeld) handTargets = [Object.assign({}, rodHands[0], { shoulder: -lampSide }), lampHand];
     else if (rodHands) handTargets = rodHands;
     else if (lampHeld) handTargets = [lampHand, freeHands[lampSide < 0 ? 1 : 0]];
+    else if (opts.steering) {
+      // v18.2: as duas mãos no timão, à frente do corpo (luvas incluídas
+      // pelo mesmo desenho de mãos de sempre — exatamente duas).
+      const fwd = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] }[dir] || [0, 1];
+      const side = [-fwd[1], fwd[0]];
+      const grip = Math.sin(this.elapsed * 1.6) * 1.6;
+      handTargets = [-1, 1].map(sgn => ({
+        x: fwd[0] * 14 + side[0] * sgn * 7.5 + side[0] * grip,
+        y: 2 + fwd[1] * 12 + side[1] * sgn * 7.5 + side[1] * grip + bob * 0.3,
+        role: 'steer', shoulder: sgn
+      }));
+    }
     else handTargets = freeHands;
     if (!isDiving) {
       this._drawSoftShadow(ctx, 0, 12, onBoat ? 13.5 : 11, onBoat ? 5 : 4.2, inWater ? 0.16 : (onBoat ? 0.38 : 0.30));
@@ -22305,6 +22770,7 @@ this.state.openedChests.push(c.id);
   }
 
   _updateHUD() {
+    this._updateHullBar();
     this._renderPotionHudPills();
     this._setCachedText(this._el('hud-coins'), this.state.coins.toLocaleString('pt-BR'));
 
@@ -22569,7 +23035,7 @@ this.state.equippedLantern = id;
   _shopInfo() {
     if (this._shopContext === 'vertigo') return { title: '🔮 Loja Abissal de Vertigo', balance: '🔮 Loja Abissal de Vertigo' };
     if (this._shopContext === 'diving') return { title: '🤿 Loja de Equipamentos de Mergulho', balance: '🤿 Equipamentos de Mergulho da Marina' };
-    return { title: '🏪 Loja da Mercadora Coralina', balance: '🏪 Loja da Coralina' };
+    return { title: '🧙 Poções do Merlin — Caverna Cristalina', balance: '🧙 Merlin (todas as poções)' };
   }
 
   // v13.0.3: moeda da loja redonda/proporcional, sem elipse de fundo
@@ -23040,6 +23506,86 @@ if (q.kind === 'material') {
       body.appendChild(card);
       return;
     }
+    if (tab === 'iscas') {
+      // v18.2: TODAS as iscas em qualquer Irmão Comerciante (buy-bait).
+      const note = document.createElement('p');
+      note.style.cssText = 'font-size:12.5px; color:#bae6fd; margin-bottom:8px;';
+      note.textContent = 'Todas as iscas do arquipélago, pelo preço de sempre. Comprar já equipa a isca.';
+      body.appendChild(note);
+      const scroll = document.createElement('div'); scroll.className = 'oo-scroll oo-shop-scroll';
+      const grid = document.createElement('div'); grid.className = 'oo-grid';
+      BAITS_DATA.forEach(b => {
+        const card = document.createElement('div');
+        card.className = 'oo-card'; card.style.cursor = 'default';
+        card.innerHTML = `
+          <span class="oo-qty">x${this.state.baits[b.id] || 0}</span>
+          <span style="font-size:34px; line-height:1.2;">🪱</span>
+          <span class="oo-name">${escapeHtml(b.name)}</span>
+          <span class="oo-sub">${escapeHtml(b.desc)}</span>
+          <span class="oo-sub">Sorte +${b.luck} • Lure +${b.lure}% • Resiliência +${b.res} • Mutação +${b.mut}%</span>
+          <span class="oo-buy-actions">
+            <button class="btn btn-gold btn-sm" data-qty="5" ${this.state.coins < b.price * 5 ? 'disabled' : ''}>+5 (${this._coinIcon()}${(b.price * 5).toLocaleString('pt-BR')})</button>
+            <button class="btn btn-primary btn-sm" data-qty="20" ${this.state.coins < b.price * 20 ? 'disabled' : ''}>+20 (${this._coinIcon()}${(b.price * 20).toLocaleString('pt-BR')})</button>
+          </span>`;
+        card.querySelectorAll('button').forEach(btn => {
+          btn.onclick = () => {
+            const q = Number(btn.dataset.qty); const cost = q * b.price;
+            if (this.state.coins < cost) { this.notify(`🪙 Moedas insuficientes: faltam ${(cost - this.state.coins).toLocaleString('pt-BR')} moedas.`, true); return; }
+            this._econTx('buy-bait', { baitId: b.id, qty: q }, () => {
+              this.state.coins -= cost;
+              this.state.baits[b.id] = (this.state.baits[b.id] || 0) + q;
+              this.state.equippedBait = b.id;
+              this.audio.playCoin(); this._updateHUD();
+              this.openModal('merchant', 'iscas');
+              this.requestSave('buy_bait', false);
+            });
+          };
+        });
+        grid.appendChild(card);
+      });
+      scroll.appendChild(grid); body.appendChild(scroll);
+      return;
+    }
+    if (tab === 'vender') {
+      // v18.2: vender TUDO (não-favoritos) em qualquer Irmão Comerciante.
+      // Favoritos ⭐ e peixes ofertados em troca nunca saem. Relíquias
+      // não-favoritas saem, como na venda em massa de sempre.
+      const _tradeLocked = this._tradeLockedUids();
+      const sellFish = this.state.fishBag.filter(f => !f.fav && !_tradeLocked.has(f.uid));
+      const favN = this.state.fishBag.filter(f => f.fav).length;
+      const tradeN = this.state.fishBag.filter(f => _tradeLocked.has(f.uid)).length;
+      const total = sellFish.reduce((a, f) => a + f.value, 0);
+      const card = document.createElement('div'); card.className = 'item-card';
+      card.innerHTML = `<h4>🐟 Vender todos os peixes</h4>
+        <p>Eu compro <strong>todos</strong> os peixes não-favoritos da sua bolsa de uma vez: <strong>${sellFish.length} peixe${sellFish.length === 1 ? '' : 's'}</strong> por <strong style="color:#facc15;">${this._coinIcon()}${total.toLocaleString('pt-BR')}</strong>.</p>
+        ${favN ? `<p style="color:#facc15;">★ ${favN} favorito${favN > 1 ? 's' : ''} fica${favN > 1 ? 'm' : ''} na bolsa, protegido${favN > 1 ? 's' : ''}.</p>` : ''}
+        ${tradeN ? `<p style="color:#7dd3fc;">🔄 ${tradeN} peixe${tradeN > 1 ? 's' : ''} ofertado${tradeN > 1 ? 's' : ''} em troca fica${tradeN > 1 ? 'm' : ''} travado${tradeN > 1 ? 's' : ''}.</p>` : ''}
+        <p style="font-size:11.5px; color:#94a3b8;">Relíquias Encantadas não-favoritas também são vendidas. Para guardar uma, favorite ⭐ no inventário antes.</p>
+        <button class="btn btn-gold" data-sell-all="1" ${!sellFish.length ? 'disabled' : ''}>${this._coinIcon()}Vender tudo (${sellFish.length} peixes, +${total.toLocaleString('pt-BR')})</button>`;
+      const btn = card.querySelector('[data-sell-all]');
+      if (btn) btn.onclick = () => {
+        if (!window.confirm(`Vender TODOS os ${sellFish.length} peixes não-favoritos por ${total.toLocaleString('pt-BR')} moedas? Favoritos ⭐ ficam na bolsa.`)) return;
+        const rarities = [...new Set(sellFish.map(f => f.rarity))];
+        this._econTx('sell-bulk', { uids: sellFish.map(f => f.uid), rarities }, () => {
+          this.state.coins += total;
+          const soldUids = new Set(sellFish.map(f => f.uid));
+          this.state.fishBag = this.state.fishBag.filter(f => !soldUids.has(f.uid));
+          this._onSellContractsAch(total, sellFish.length);
+          this.audio.playSell(total, sellFish.length);
+          this.notify(`🪙 Vendeu ${sellFish.length} peixes por ${total.toLocaleString('pt-BR')} moedas para ${bro.name}! Favoritos ficaram na bolsa.`, true);
+          this._updateHUD();
+          this.openModal('merchant', 'vender');
+          this.requestSave('sell_all_merchant', true);
+        }, (ok) => {
+          if (ok && this._v18Synced()) {
+            this.notify(`🪙 Servidor confirmou a venda de todos os peixes não-favoritos para ${bro.name}.`, true);
+            this.openModal('merchant', 'vender');
+          }
+        });
+      };
+      body.appendChild(card);
+      return;
+    }
     // loja local
     const grid = document.createElement('div'); grid.className = 'grid-cards';
     bro.stock.forEach(([kind, id, qty, price]) => {
@@ -23084,14 +23630,18 @@ this.state.coins -= price;
     // (Se o altar já estava aberto e amanheceu, a re-renderização é permitida
     // para mostrar o bloqueio; as ações continuam barradas pelo horário.)
     if (section === 'shop') {
-      // v13.0.1: contexto do estabelecimento; reaberturas internas (comprar,
-      // vender, trocar de aba) preservam o contexto atual.
+      // v18.2: estabelecimentos — Merlin (poções, Cristalina), Marina
+      // (mergulho, Recife) e Loja Abissal (Vertigo). Iscas e venda de
+      // peixes ficam com os Irmãos Comerciantes (modal 'merchant').
+      if (shopContext === 'coralina') shopContext = 'merlin'; // caminho antigo nunca quebra
       if (shopContext) this._shopContext = shopContext;
-      if (!this._shopContext) this._shopContext = this.inVertigo ? 'vertigo' : 'coralina';
-      if (subTab === 'rods') { subTab = 'sell'; this.notify('🎣 Varas não são mais vendidas em lojas: procure os suportes ao lado da casa do Irmão Comerciante de cada ilha (guia no inventário, aba Equipamentos).', true); }
+      if (!['vertigo', 'diving', 'merlin'].includes(this._shopContext)) {
+        this._shopContext = this.inVertigo ? 'vertigo' : 'merlin';
+      }
+      if (subTab === 'rods') { subTab = this._shopContext === 'vertigo' ? 'sell' : 'potions'; this.notify('🎣 Varas não são mais vendidas em lojas: procure os suportes ao lado da casa do Irmão Comerciante de cada ilha (guia no inventário, aba Equipamentos).', true); }
       if (this._shopContext === 'vertigo') subTab = ['sell', 'lanterns'].includes(subTab) ? subTab : 'sell';
-      else if (this._shopContext === 'diving') subTab = 'diving'; // v15.0.1: Marina só vende mergulho
-      else if (subTab === 'enchant' || subTab === 'lanterns' || subTab === 'boats' || !['sell','baits','potions','diving'].includes(subTab)) subTab = subTab && ['sell','baits','potions','diving'].includes(subTab) ? subTab : 'sell'; // lamparinas só em Vertigo; barcos saíram p/ as docas (v15.6.4)
+      else if (this._shopContext === 'diving') subTab = 'diving'; // Marina só vende mergulho
+      else subTab = 'potions'; // Merlin só vende poções (todas)
     }
     if (section === 'altar' && !this._altarAwake() &&
         !(this._isModalOpen() && this.currentModalSection === 'altar')) {
@@ -23103,7 +23653,7 @@ this.state.coins -= price;
     const backdrop = document.getElementById('modal-backdrop');
     const title = document.getElementById('modal-title');
     const tabs = document.getElementById('modal-tabs');
-    backdrop.querySelector('.modal-window')?.classList.toggle('oo-wide', ['inventory', 'bestiary', 'shop', 'dock', 'merchant', 'rodstand'].includes(section));
+    backdrop.querySelector('.modal-window')?.classList.toggle('oo-wide', ['inventory', 'bestiary', 'shop', 'dock', 'merchant', 'rodstand', 'secretindex'].includes(section));
     tabs.style.display = section === 'bestiary' ? 'none' : '';
     backdrop.classList.remove('hidden');
     tabs.innerHTML = '';
@@ -23126,10 +23676,16 @@ this.state.coins -= price;
         title: this._activeMerchant ? `🧺 ${this._activeMerchant.name}` : '🧺 Irmão Comerciante',
         tabs: [
           { id: 'loja', label: '🧺 Loja Local' },
+          { id: 'iscas', label: '🪱 Todas as Iscas' },
+          { id: 'vender', label: '🐟 Vender Peixes' },
           { id: 'varas', label: '🎣 Varas da Ilha' },
           { id: 'missao', label: '🧺 Missão de Material' },
           { id: 'guia', label: '📍 Onde encontrar varas' }
         ]
+      },
+      secretindex: {
+        title: '📖 Cronista das Marés — Índice de Segredos',
+        tabs: [{ id: 'index', label: '✨ Segredos das 16 Ilhas' }]
       },
       rodstand: {
         title: '🎣 Suporte de Vara',
@@ -23163,13 +23719,8 @@ this.state.coins -= price;
         tabs: this._shopContext === 'vertigo'
           ? [{ id: 'sell', label: 'Vender Peixes' }, { id: 'lanterns', label: `🏮 Lamparinas (${VERTIGO_LANTERNS.filter(l => !l.craftOnly).length})` }]
           : this._shopContext === 'diving'
-          ? [{ id: 'diving', label: 'Mergulho' }]
-          : [
-            { id: 'sell', label: 'Vender Peixes' },
-            { id: 'baits', label: 'Comprar Iscas' },
-            { id: 'potions', label: '🧪 Poções' },
-            { id: 'diving', label: 'Mergulho' }
-          ]
+          ? [{ id: 'diving', label: '🤿 Mergulho' }]
+          : [{ id: 'potions', label: '🧪 Todas as Poções' }]
       },
       bestiary: {
         title: `📖 Bestiário (${Object.keys(this.state.bestiary).length}/${FISH_DATABASE.length})`,
@@ -23280,16 +23831,16 @@ this.state.coins -= price;
     // v13.0: saldo sempre visível na loja (apresentação; preços intactos)
     // v13.0.1: nome do estabelecimento acompanha a loja aberta.
     if (section === 'merchant') { this._renderMerchantModal(body, tab); return; }
+    if (section === 'secretindex') { this._renderSecretIndex(body); return; }
     if (section === 'escritor') { this._renderEscritorModal(body, tab); return; }
     if (section === 'quests' && tab === 'vmap') { this._renderVertigoMapModal(body); return; }
     if (section === 'quests' && tab === 'rebirth') { this._renderRebirthJournal(body); return; }
     if (section === 'rodstand') { this._renderRodStandModal(body); return; }
     if (section === 'inventory' && tab === 'materials') { this._renderMaterialsInv(body); return; }
     if (section === 'inventory' && tab === 'maps') { this._renderMapsInv(body); return; }
-    if (section === 'shop' && tab === 'rods') tab = 'sell';
     if (section === 'shop' && this._shopContext === 'vertigo' && !['sell', 'lanterns'].includes(tab)) tab = 'sell';
-    if (section === 'shop' && tab === 'lanterns' && this._shopContext !== 'vertigo') tab = 'sell';
-    if (section === 'shop' && tab === 'boats') tab = 'sell'; // v15.6.4: barcos só nas docas
+    if (section === 'shop' && this._shopContext === 'diving') tab = 'diving';
+    if (section === 'shop' && this._shopContext === 'merlin') tab = 'potions';
     if (section === 'shop') {
       const bal = document.createElement('div');
       bal.className = 'oo-shop-balance';
@@ -23441,7 +23992,7 @@ const f = this.state.fishBag.splice(i, 1)[0];
       const sellAllBtn = document.getElementById('btn-sell-all');
       if (sellAllBtn) {
         sellAllBtn.onclick = () => {
-          this._econTx('sell-bulk', { uids: sellFish.map(b => b.uid), rarities: sellSet }, () => {
+          this._econTx('sell-bulk', { uids: sellFish.map(b => b.uid), rarities: Object.keys(sellSet).filter(r => sellSet[r]) }, () => {
 this.state.coins += sellTotal;
           this.state.fishBag = this.state.fishBag.filter(b => !sellSet[b.rarity] || b.fav || _tradeLocked.has(b.uid)); // favoritos e ofertados em troca ficam
           this._onSellContractsAch(sellTotal, sellFish.length);
@@ -23475,47 +24026,6 @@ this.state.coins += sellTotal;
         if (buy) buy.onclick = () => this.buyVertigoLantern(lamp.id);
         const eq = card.querySelector('[data-lamp-equip]');
         if (eq) eq.onclick = () => this.equipVertigoLantern(lamp.id, 'shop');
-        grid.appendChild(card);
-      });
-      scroll.appendChild(grid);
-      body.appendChild(scroll);
-    }
-
-    else if (section === 'shop' && tab === 'baits') {
-      const scroll = document.createElement('div');
-      scroll.className = 'oo-scroll oo-shop-scroll';
-      const grid = document.createElement('div');
-      grid.className = 'oo-grid';
-      BAITS_DATA.forEach(b => {
-        const card = document.createElement('div');
-        card.className = 'oo-card';
-        card.style.cursor = 'default';
-        card.innerHTML = `
-          <span class="oo-qty">x${this.state.baits[b.id] || 0}</span>
-          <span style="font-size:34px; line-height:1.2;">🪱</span>
-          <span class="oo-name">${escapeHtml(b.name)}</span>
-          <span class="oo-sub">${escapeHtml(b.desc)}</span>
-          <span class="oo-sub">Sorte +${b.luck} • Lure +${b.lure}% • Resiliência +${b.res} • Mutação +${b.mut}%</span>
-          <span class="oo-buy-actions">
-            <button class="btn btn-gold btn-sm" data-qty="5" ${this.state.coins < b.price * 5 ? 'disabled' : ''}>+5 (${this._coinIcon()}${(b.price * 5).toLocaleString('pt-BR')})</button>
-            <button class="btn btn-primary btn-sm" data-qty="20" ${this.state.coins < b.price * 20 ? 'disabled' : ''}>+20 (${this._coinIcon()}${(b.price * 20).toLocaleString('pt-BR')})</button>
-          </span>`;
-        card.querySelectorAll('button').forEach(btn => {
-          btn.onclick = () => {
-            const q = Number(btn.dataset.qty);
-            const cost = q * b.price;
-            if (this.state.coins < cost) { this.notify(`🪙 Moedas insuficientes: faltam ${(cost - this.state.coins).toLocaleString('pt-BR')} moedas.`, true); return; }
-            this._econTx('buy-bait', { baitId: b.id, qty: q }, () => {
-this.state.coins -= cost;
-            this.state.baits[b.id] = (this.state.baits[b.id] || 0) + q;
-            this.state.equippedBait = b.id;
-            this.audio.playCoin();
-            this._updateHUD();
-            this.openModal('shop', 'baits');
-            this.requestSave('buy_bait', false);
-});
-          };
-        });
         grid.appendChild(card);
       });
       scroll.appendChild(grid);
@@ -24239,6 +24749,22 @@ const now = this._equipSuit(this._equippedSuit() === 'cold' ? '' : 'cold');
       note.className = 'oo-empty';
       note.innerHTML = `⚓ Doca ${reg ? `de ${escapeHtml(reg.name)}` : ''} — o barco é colocado na água ao lado da doca e você já embarca nele. Barcos comprados aqui valem em qualquer doca.`;
       body.appendChild(note);
+      // v18.2: reparo do casco (parcial ou completo), mesmo com o barco
+      // quebrado longe daqui — o mestre reboca. Sem regeneração natural.
+      const hullNow = this._boatHull();
+      const repairCard = document.createElement('div');
+      repairCard.className = 'item-card'; repairCard.style.marginBottom = '12px';
+      const _repBtn = (pts, label) => {
+        const real = Math.min(100 - hullNow, pts);
+        if (real <= 0) return '';
+        const cost = this._boatRepairCost(real);
+        return `<button class="btn btn-gold btn-sm" data-repair="${pts}" ${this.state.coins < cost ? 'disabled' : ''}>${label} (+${Math.ceil(real)}% • ${this._coinIcon()}${cost.toLocaleString('pt-BR')})</button>`;
+      };
+      repairCard.innerHTML = `<h4>🔨 Reparo do casco — ${hullNow <= 0 ? '💥 QUEBRADO' : Math.ceil(hullNow) + '%'}</h4>
+        <p>${hullNow >= 100 ? 'Casco inteiro. Lembre: chuva global desgasta -1/s e tempestade -5/s a bordo, sem regeneração.' : 'Chuva global desgasta o casco -1/s e tempestade -5/s a bordo; ele nunca se regenera sozinho. Eu reboco e reparo aqui.'}</p>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">${_repBtn(25, 'Reparo leve')}${_repBtn(50, 'Reparo médio')}${_repBtn(100, 'Reparo completo')}</div>`;
+      repairCard.querySelectorAll('[data-repair]').forEach(b => { b.onclick = () => this._repairBoat(Number(b.dataset.repair)); });
+      body.appendChild(repairCard);
       const scroll = document.createElement('div');
       scroll.className = 'oo-scroll oo-shop-scroll';
       const grid = document.createElement('div');
@@ -24256,6 +24782,7 @@ const now = this._equipSuit(this._equippedSuit() === 'cold' ? '' : 'cold');
             <div class="stat-chips" style="margin-top:6px;">
               <span class="chip">Vel.: ${b.speed} nós</span>
               <span class="chip">Tripulação: ${b.cap}</span>
+              ${owned ? `<span class="chip">🛶 Casco: ${Math.ceil(this._boatHull(b.id))}%</span>` : ''}
             </div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
@@ -24700,6 +25227,11 @@ st.done = true;
             </select>
           </div>
           <div class="item-card">
+            <h5>📳 Tremor de Câmera</h5>
+            <p>Ondas de tempestade, dano/quebra do casco, golpes de chefe, capturas raras e descoberta de segredo. Só visual — não muda posição nem o online. Respeita o "reduzir movimento" do aparelho.</p>
+            <button class="btn btn-sm ${s.cameraShake !== false ? 'btn-success' : 'btn-danger'}" id="toggle-shake-btn">${s.cameraShake !== false ? '✅ Ativado' : '❌ Desativado'}</button>
+          </div>
+          <div class="item-card">
             <h5>${this._coinIcon()}O que vender no Mercado</h5>
             <p>Toque para alternar: 🟢 verde = vende, 🔴 vermelho = salva (fica na bolsa).</p>
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
@@ -24812,6 +25344,13 @@ st.done = true;
         this._gradientCache.clear();
         this._handleResize();
         this.requestSave('settings_change', false);
+      };
+      const shakeBtn = document.getElementById('toggle-shake-btn');
+      if (shakeBtn) shakeBtn.onclick = () => {
+        s.cameraShake = !(s.cameraShake !== false);
+        if (!s.cameraShake) this._shake = null;
+        this.requestSave('camera_shake', true);
+        this.openModal('settings', 'prefs');
       };
       const replayTutorialBtn = document.getElementById('btn-replay-tutorial');
       if (replayTutorialBtn) replayTutorialBtn.onclick = () => {
@@ -25892,7 +26431,7 @@ if (!owned) {
       case 'claim-creature': return claim('creature', p.creatureId);
       case 'claim-treasure': return claim('treasure', p.mapUid);
       case 'claim-treasure-open': return claim('treasure-open', p.mapUid, { x: p.x, y: p.y, regionId: p.regionId });
-      case 'claim-secret': return claim('secret', p.regionId);
+      case 'claim-secret': return claim('secret', p.regionId, { x: p.x, y: p.y });
       case 'claim-weekly': return claim('weekly', p.week);
       default: return { kind, payload: p }; // sell-fish/sell-bulk/craft/death-penalty já são o contrato
     }
@@ -26941,6 +27480,9 @@ if (!owned) {
   }
   /* Cerimônia de captura rara: não bloqueia movimento nem input. */
   _v18CatchCeremony(fish, mut, weight, value, xp, isNew, isRecord) {
+    // v18.2: tremor leve proporcional à raridade (só visual).
+    const _rank = { 'Lendário': 3, 'Mítico': 4.5, 'Exótico': 6, 'Secreto': 8, 'Reliquia': 5 }[fish && fish.rarity];
+    if (_rank) this._cameraShake(_rank, 0.5);
     const rare = ['Lendario','Mitico','Exotico','Secreto','Reliquia'].includes(fish.rarity);
     if (!rare) return;
     let el = document.getElementById('oo-ceremony');
@@ -27578,7 +28120,7 @@ if (!owned) {
       : style === 1 ? 'M22 70 Q18 16 50 14 Q82 16 78 70 L68 70 Q72 34 50 30 Q28 34 32 70Z'
       : style === 2 ? 'M28 36 Q50 8 72 36 L64 30 Q50 20 36 30Z'
       : 'M24 40 Q50 18 76 40 L76 30 Q50 12 24 30Z';
-    const job = { shop: '🛒', crafting: '⚒️', dock: '⚓', quests: '📜', aurora: '🌌',
+    const job = { merlin: '🧪', secret_index: '📖', crafting: '⚒️', dock: '⚓', quests: '📜', aurora: '🌌',
       vertigo_shop: '🔮', vertigo_writer: '📖', contracts: '🧾', merchant_brother: '🧺',
       aquarium: '🐠', museum: '🏛️', expeditions: '🧭', diving: '🤿', cold_suit: '🧥' }[n.role] || n.icon || '💬';
     return `<svg viewBox="0 0 100 100" role="img" aria-label="${escapeHtml(n.name || 'NPC')}">`
@@ -27586,6 +28128,12 @@ if (!owned) {
       + `<path d="M18 100 Q24 76 50 76 Q76 76 82 100Z" fill="${escapeHtml(n.color || '#0284c7')}"/>`
       + `<circle cx="50" cy="48" r="27" fill="${skin}"/>`
       + `<path d="${hairPath}" fill="${hair}"/>`
+      + (n.role === 'merlin' ? `<path d="M50 2 L66 34 Q50 26 34 34Z" fill="#4c1d95"/><ellipse cx="50" cy="34" rx="24" ry="6" fill="#5b21b6"/><circle cx="50" cy="14" r="3" fill="#fde68a"/><path d="M36 62 Q50 92 64 62 Q56 70 50 68 Q44 70 36 62Z" fill="#e5e7eb"/><path d="M78 78 L90 44" stroke="#92400e" stroke-width="4" stroke-linecap="round"/><circle cx="91" cy="40" r="6" fill="#67e8f9"/>`
+        : n.role === 'secret_index' ? `<path d="M28 34 Q50 18 72 34 L68 26 Q50 14 32 26Z" fill="#92400e"/><rect x="34" y="78" width="32" height="18" rx="3" fill="#78350f"/><path d="M50 80 L50 94 M38 84 L46 84 M54 84 L62 84" stroke="#fde68a" stroke-width="2"/>`
+        : n.role === 'merchant_brother' ? `<ellipse cx="50" cy="30" rx="25" ry="7" fill="#fef3c7"/><path d="M34 30 Q50 14 66 30Z" fill="${escapeHtml(n.color || '#0ea5e9')}"/>`
+        : n.role === 'crafting' ? `<rect x="30" y="74" width="40" height="24" rx="4" fill="#451a03"/><path d="M76 84 L90 58" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><rect x="82" y="48" width="16" height="9" rx="2" fill="#94a3b8"/>`
+        : n.role === 'diving' ? `<rect x="30" y="40" width="40" height="14" rx="7" fill="#164e63"/><rect x="35" y="43" width="30" height="8" rx="4" fill="#a5f3fc"/>`
+        : n.role === 'dock' ? `<path d="M28 34 Q50 20 72 34 L72 40 L28 40Z" fill="#0c4a6e"/><circle cx="50" cy="31" r="4" fill="#facc15"/>` : '')
       + `<circle cx="40" cy="50" r="3" fill="#1f2937"/><circle cx="60" cy="50" r="3" fill="#1f2937"/>`
       + `<path d="${mouth}" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>`
       + `<text x="78" y="88" font-size="20" text-anchor="middle">${job}</text></svg>`;
@@ -27595,7 +28143,7 @@ if (!owned) {
     const mem = rb.npcMemory[n.id] || { talks: 0 };
     const region = REGIONS.find(r => r.id === n.region);
     const lore = [
-      `Dizem que ${region ? region.name : 'estas águas'} guarda um segredo que só brilha de perto. Nunca vi no mapa — e olha que eu procuro.`,
+      `Dizem que ${region ? region.name : 'estas águas'} guarda um segredo que só desperta nas condições certas do oceano inteiro. O Cronista das Marés, no Santuário do Leviatã, conta as condições de todos.`,
       'Os três arcos de onda aparecem em ruínas de ilhas que nem se conhecem. Coincidência? No oceano, quase nunca.',
       'Quem observa uma criatura gigante com calma, duas vezes e em condições diferentes, aprende o que nenhum livro ensina.',
       'Fragmento de local antigo não é só história: o lugar muda para sempre depois que você entende o que aconteceu ali.'
@@ -27679,48 +28227,131 @@ if (!owned) {
     }
     return { x: region.x + region.radius * 0.6, y: region.y };
   }
+  /* v18.2: condições do OCEANO GLOBAL (nunca o clima local da ilha). */
+  _globalOceanConditions() {
+    const weather = this.weather || 'Ensolarado';
+    return {
+      season: this._getCurrentSeason(),
+      weather,
+      weatherLabel: weather === 'Ensolarado' ? 'Limpo' : weather,
+      period: this._isNight() ? 'noite' : 'dia',
+      aurora: Boolean(this.auroraActive)
+    };
+  }
+  _secretActiveNow(regionId, g) {
+    const c = SECRET_CONDITIONS[regionId];
+    if (!c) return false;
+    const cond = g || this._globalOceanConditions();
+    return cond.season === c.season && cond.weather === c.weather
+      && cond.period === c.period && (!c.aurora || cond.aurora);
+  }
+  _secretConditionText(regionId) {
+    const c = SECRET_CONDITIONS[regionId];
+    if (!c) return '';
+    const w = c.weather === 'Ensolarado' ? 'Limpo' : c.weather;
+    return `${c.season} • ${w} • ${c.period === 'dia' ? 'Dia' : 'Noite'}${c.aurora ? ' • Aurora Borealis' : ''}`;
+  }
+  _secretRewardText(regionId) {
+    const c = SECRET_CONDITIONS[regionId];
+    if (!c) return '';
+    const mat = MATERIALS_DATA[c.mat[0]];
+    return `🪙 ${c.coins.toLocaleString('pt-BR')} • +${c.knowledge} Conhecimento • +${c.mat[1]} ${mat ? mat.icon + ' ' + mat.name : c.mat[0]}${c.relic ? ` • +${c.relic} 🔮 Relíquia Encantada` : ''}`;
+  }
   _v18DrawSecrets(ctx) {
     if (this.inVertigo || !this.player) return;
     const rb = this._v18EnsureAdditive();
+    const g = this._globalOceanConditions();
     const p = this.boat && this.boat.inBoat ? this.boat : this.player;
     for (const reg of REGIONS) {
       if (rb.secrets.includes(reg.id)) continue;
+      if (!this._secretActiveNow(reg.id, g)) continue; // dormindo: nem brilha
       const pos = this._v18SecretPos(reg);
       const d = Math.hypot(p.x - pos.x, p.y - pos.y);
-      if (d >= 180) continue;
-      const pulse = 0.55 + Math.sin(this.elapsed * 4) * 0.35;
+      if (d >= 220) continue;
+      const pulse = 0.6 + Math.sin(this.elapsed * 4) * 0.35;
       ctx.save();
-      ctx.globalAlpha = pulse * (1 - d / 220);
+      ctx.globalAlpha = Math.max(0, pulse * (1 - d / 260));
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, 13 + Math.sin(this.elapsed * 3) * 3, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#fde68a';
-      ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 18;
-      ctx.beginPath(); ctx.arc(pos.x, pos.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = this._shadowBlur(18);
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('✨', pos.x, pos.y - 14 + Math.sin(this.elapsed * 3) * 2);
       ctx.restore();
     }
   }
   _v18TrySecretInteract() {
     if (this.inVertigo || !this.player) return false;
     const rb = this._v18EnsureAdditive();
+    const g = this._globalOceanConditions();
     const p = this.boat && this.boat.inBoat ? this.boat : this.player;
     for (const reg of REGIONS) {
       if (rb.secrets.includes(reg.id)) continue;
+      if (!this._secretActiveNow(reg.id, g)) continue; // fora da condição: não existe
       const pos = this._v18SecretPos(reg);
       if (Math.hypot(p.x - pos.x, p.y - pos.y) > 64) continue;
+      const c = SECRET_CONDITIONS[reg.id];
       const grant = () => {
-        rb.secrets.push(reg.id);
-        rb.knowledge = (rb.knowledge || 0) + 20;
-        this.state.coins += 2500;
+        if (!rb.secrets.includes(reg.id)) rb.secrets.push(reg.id);
+        rb.knowledge = (rb.knowledge || 0) + c.knowledge;
+        this.state.coins += c.coins;
+        if (!this.state.materials) this.state.materials = {};
+        this.state.materials[c.mat[0]] = (this.state.materials[c.mat[0]] || 0) + c.mat[1];
+        if (c.relic) this._addRelicItems(c.relic);
         this.audio.playUnlock?.();
-        this.notify(`✨ SEGREDO DE ${reg.name.toUpperCase()} descoberto! (${rb.secrets.length}/${REGIONS.length}) +20 de Conhecimento, +🪙 2.500. O Diário só mostra a contagem — os outros continuam escondidos.`, true);
+        this._cameraShake(5, 0.45);
+        this.notify(`✨ SEGREDO DE ${reg.name.toUpperCase()} — «${c.name}» descoberto! (${rb.secrets.length}/${REGIONS.length}) Recompensa: ${this._secretRewardText(reg.id)}.`, true);
         this._v18CheckFinalMystery();
         this._updateHUD();
-        this.requestSave('v18_secret', true);
+        this.requestSave('v182_secret', true);
       };
-      return this._econTx('claim-secret', { regionId: reg.id }, grant,
-        (ok) => { if (ok && this._v18Synced()) { rb.secrets.push(reg.id); this.requestSave('v18_secret', true); } });
+      return this._econTx('claim-secret', { regionId: reg.id, x: Math.round(p.x), y: Math.round(p.y) }, grant,
+        (ok) => { if (ok && this._v18Synced()) {
+          if (!rb.secrets.includes(reg.id)) rb.secrets.push(reg.id);
+          this.audio.playUnlock?.();
+          this._cameraShake(5, 0.45);
+          this.notify(`✨ SEGREDO DE ${reg.name.toUpperCase()} — «${c.name}» descoberto! Recompensa confirmada pelo servidor: ${this._secretRewardText(reg.id)}.`, true);
+          this._v18CheckFinalMystery();
+          this.requestSave('v182_secret', true);
+        } });
     }
-    // Câmaras de Vertigo: 3 lore escondidas (interagir perto do centro de
-    // câmaras específicas registra a história, uma vez cada).
     return false;
+  }
+  /* v18.2: Índice de Segredos (Cronista das Marés, Santuário do Leviatã).
+     Não descoberto = ??? + condições exatas; descoberto = nome + recompensa. */
+  _renderSecretIndex(body) {
+    const rb = this._v18EnsureAdditive();
+    const g = this._globalOceanConditions();
+    const activeNow = REGIONS.filter(r => !rb.secrets.includes(r.id) && this._secretActiveNow(r.id, g));
+    const head = document.createElement('div');
+    head.className = 'item-card'; head.style.marginBottom = '12px';
+    head.innerHTML = `<h4>📖 Índice de Segredos — ${rb.secrets.length}/16 descobertos</h4>
+      <p>Cada ilha guarda <strong>um segredo</strong> que só desperta nas condições exatas do <strong>oceano global</strong>: estação, clima global, dia/noite e, para os mais raros, Aurora Borealis. O clima local da ilha <strong>não</strong> conta.</p>
+      <p style="margin-top:6px;">🌊 <strong>Oceano agora:</strong> ${escapeHtml(g.season)} • ${escapeHtml(g.weatherLabel)} • ${g.period === 'dia' ? '☀️ Dia' : '🌙 Noite'}${g.aurora ? ' • 🌌 Aurora Borealis ativa' : ''}</p>
+      <p style="margin-top:4px; color:${activeNow.length ? '#fde68a' : '#94a3b8'};">${activeNow.length
+        ? `✨ <strong>Desperto${activeNow.length > 1 ? 's' : ''} AGORA:</strong> ${activeNow.map(r => escapeHtml(r.name)).join(', ')} — procure o brilho dourado na ilha e use Interagir.`
+        : '💤 Nenhum segredo desperto neste momento. Volte quando o oceano mudar.'}</p>`;
+    body.appendChild(head);
+    const grid = document.createElement('div'); grid.className = 'grid-cards';
+    REGIONS.forEach(reg => {
+      const c = SECRET_CONDITIONS[reg.id];
+      const found = rb.secrets.includes(reg.id);
+      const active = !found && this._secretActiveNow(reg.id, g);
+      const card = document.createElement('div'); card.className = 'item-card';
+      if (active) card.style.borderColor = '#facc15';
+      if (found) card.style.borderColor = '#4ade80';
+      card.innerHTML = `<div>
+          <span class="rarity-tag" style="background:${found ? '#4ade80' : active ? '#facc15' : '#334155'}; color:${found || active ? '#041324' : '#e2e8f0'};">${reg.icon} ${escapeHtml(reg.name)}${found ? ' • ✓ Descoberto' : active ? ' • ✨ DESPERTO AGORA' : ' • 💤 Dormindo'}</span>
+          <h5 style="margin-top:6px;">${found ? '✨ ' + escapeHtml(c.name) : '❔❔❔'}</h5>
+          <p>🌊 <strong>Condições do oceano:</strong> ${escapeHtml(this._secretConditionText(reg.id))}</p>
+          <p style="margin-top:3px; color:#bae6fd;">🎁 ${found ? 'Recompensa recebida' : 'Recompensa'}: <strong>${escapeHtml(this._secretRewardText(reg.id))}</strong></p>
+          ${found ? '' : '<p style="margin-top:3px; font-size:11px; color:#94a3b8;">Nas condições certas, um brilho dourado aparece na ilha — chegue perto e use Interagir. Fora delas, o segredo nem brilha.</p>'}
+        </div>`;
+      grid.appendChild(card);
+    });
+    body.appendChild(grid);
   }
   _v18TryVertigoChamber() {
     if (!this.inVertigo || typeof VERTIGO_MAP === 'undefined') return false;
