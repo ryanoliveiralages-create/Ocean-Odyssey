@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v18.2 SEGREDOS DO OCEANO</title>
+<title>Ocean Odyssey v18.2.1 CORREÇÕES</title>
 <style>
   :root {
     color-scheme: dark;
@@ -4788,7 +4788,7 @@ const OCEAN_FISH_LIST = FISH_DATABASE.filter(f => OCEAN_FISH_IDS.has(f.id));
 const QUESTS_DATA = [
   { id: 'q1', title: 'Primeiros Arremessos',     category: 'main', npc: 'Mestre Barnabé',     desc: 'Pesque 3 peixes em qualquer região.',              type: 'catch_any',   target: 3,  rewardCoins: 200,   rewardXp: 150,   rewardBait: ['camarao', 5], dialog: 'Lance sua linha nas águas calmas do Porto!' },
   { id: 'q2', title: 'Explorador do Arquipélago', category: 'main', npc: 'Mestre Barnabé',     desc: 'Descubra 3 regiões diferentes.',                  type: 'regions',     target: 3,  rewardCoins: 500,   rewardXp: 350,   rewardBait: ['sardinha', 6], dialog: 'Use seu barco para navegar rumo a novas ilhas.' },
-  { id: 'q3', title: 'Caçador de Raridades',     category: 'main', npc: 'Irmão Tomás do Cais', desc: 'Capture 2 peixes Raros ou superiores.',           type: 'catch_rare',  target: 2,  rewardCoins: 1400,  rewardXp: 800,   rewardRelics: 1, dialog: 'Iscas especiais atraem espécies muito mais valiosas — vendo todas aqui no Porto, e compro sua bolsa inteira de uma vez!' },
+  { id: 'q3', title: 'Caçador de Raridades',     category: 'main', npc: 'Irmão Tomás do Cais', desc: 'Capture 2 peixes Raros ou superiores.',           type: 'catch_rare',  target: 2,  rewardCoins: 1400,  rewardXp: 800,   rewardRelics: 1, dialog: 'Iscas especiais atraem espécies muito mais valiosas — vendo todas aqui no Porto, e compro de uma vez os peixes das raridades verdes!' },
   { id: 'q4', title: 'Colecionador do Bestiário', category: 'main', npc: 'Mestre Barnabé',     desc: 'Registre 15 espécies no Bestiário.',              type: 'species',     target: 15, rewardCoins: 3200,  rewardXp: 1600,  rewardRelics: 2, dialog: 'Seu catálogo marinho já começa a impressionar!' },
   { id: 'q5', title: 'Anomalia Genética',        category: 'main', npc: 'Merlin', desc: 'Capture 1 peixe com Mutação.',                    type: 'mutation',    target: 1,  rewardCoins: 4000,  rewardXp: 2100,  rewardBait: ['cristalina', 5], dialog: 'As correntes místicas alteram a forma dos peixes. Minhas poções, na Caverna Cristalina, ajudam a encontrá-los.' },
   { id: 'q6', title: 'Mestre dos Mares',         category: 'main', npc: 'Mestre Barnabé',     desc: 'Capture 1 criatura Lendária, Mítica, Exótica, Secreta ou Relíquia.', type: 'legendary',   target: 1,  rewardCoins: 14000, rewardXp: 6000,  rewardRelics: 5, dialog: 'Prepare-se para os grandes desafios do oceano!' },
@@ -5202,6 +5202,13 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v18.2.1', title: 'Correções: Desvendar, Merlin e Venda Segura', items: [
+    'LOCAIS DE DESVENDAR SÓ NAS CONDIÇÕES ✨: os lugares antigos exploráveis (estrutura, pontos 🔎 investigar, mecanismo 🤝 e segredo do local) agora só aparecem nas condições exatas do oceano global da ilha — mesma estação, clima global, dia/noite e Aurora do Índice de Segredos. Fora da condição ficam completamente ocultos: sem estrutura, sem pontos, sem rótulo e sem interação. Nas condições certas, aparecem normalmente.',
+    'ÍNDICE RECONHECE O PASSADO 📖: segredos e lugares já desvendados em versões anteriores agora contam no Índice de Segredos, com nome, recompensa e porcentagem (X/16 • Y%) e barra de progresso — sem resetar nada e sem pagar recompensa de novo.',
+    'POÇÕES SÓ COM O MERLIN 🧙: os Irmãos Comerciantes não vendem mais poções no estoque local. Todas as poções são exclusivas do Merlin, na Caverna Cristalina (o servidor também recusa compra de poção fora dele). Iscas, materiais e venda de peixes continuam com os Irmãos.',
+    'VENDA SEGURA 🔴: corrigido o bug em que o «Vender tudo» dos Irmãos vendia Relíquias e outras raridades marcadas em VERMELHO (guardar) nas Configurações. Agora vender tudo e a venda em massa respeitam sempre: vermelho guarda, verde vende, favorito ⭐ fica e peixe ofertado em troca fica — no solo e no servidor.',
+    'PRESERVADO 🛡️: save local e os 3 slots intactos, Aurora igual, broker e servidor próprio separados, 2D vista de cima e qualidade manual. Servidor atualizado para 18.2.1 junto.'
+  ] },
   { version: 'v18.2', title: 'Segredos do Oceano, Casco e Merlin', items: [
     'SEGREDOS SÓ NAS CONDIÇÕES DO OCEANO ✨: cada uma das 16 ilhas guarda um segredo que só aparece (brilho dourado + Interagir) nas condições exatas do OCEANO GLOBAL — estação, clima global, dia ou noite e, para dois deles, Aurora Borealis. O clima local da ilha NÃO conta: o segredo da Ilha Vulcânica, por exemplo, só desperta no Verão, com o oceano Limpo, de dia. Fora da condição, o segredo nem brilha.',
     'ÍNDICE DE SEGREDOS 📖: o Cronista das Marés, novo NPC no Santuário do Leviatã, mostra o índice completo — ilha por ilha, as condições exatas de cada segredo (não descoberto aparece como ???), as condições do oceano agora e quais segredos estão DESPERTOS neste momento.',
@@ -6123,21 +6130,21 @@ const ROD_WORLD = {
 // Um Irmão Comerciante por ilha: nome, personalidade, cor da casa e
 // estoque local (iscas/poções/materiais com preço próprio).
 const MERCHANT_BROTHERS = [
-  { region:'porto',      name:'Irmão Tomás do Cais',   color:'#0ea5e9', roof:'#b45309', icon:'🧺', dialog:'Eu sou o Tomás, o Irmão Comerciante do Porto! Vendo TODAS as iscas, compro sua bolsa inteira de peixes não-favoritos de uma vez e as VARAS ficam aqui fora, nos suportes ao lado da minha casa. Poções? Só com o Merlin, na Caverna Cristalina!', stock:[['bait','minhoca',5,32],['bait','larva',5,56],['mat','madeira_flutuante',1,990],['mat','fibra_palmeira',1,880]] },
+  { region:'porto',      name:'Irmão Tomás do Cais',   color:'#0ea5e9', roof:'#b45309', icon:'🧺', dialog:'Eu sou o Tomás, o Irmão Comerciante do Porto! Vendo TODAS as iscas, compro de uma vez os peixes das raridades verdes das suas Configurações (vermelhos e favoritos ficam) e as VARAS ficam aqui fora, nos suportes ao lado da minha casa. Poções? Só com o Merlin, na Caverna Cristalina!', stock:[['bait','minhoca',5,32],['bait','larva',5,56],['mat','madeira_flutuante',1,990],['mat','fibra_palmeira',1,880]] },
   { region:'palmeiras',  name:'Irmã Lina das Palmeiras',color:'#16a34a', roof:'#65a30d', icon:'🌴', dialog:'Oi! Sou a Lina. Entre um coco e outro, vendo suprimentos da ilha e guardo a Vara de Bambu no suporte aqui do lado.', stock:[['bait','larva',5,60],['bait','alga',5,120],['mat','fibra_palmeira',1,770],['mat','concha_ressonante',1,2860]] },
   { region:'recife',     name:'Irmão Caio do Recife',  color:'#2dd4bf', roof:'#0d9488', icon:'🪸', dialog:'Caio, ao seu dispor! Corais, conchas e a Vara Marinha no suporte. A Capitã Pérola cuida dos contratos; eu cuido da mercadoria.', stock:[['bait','camarao',5,180],['mat','concha_ressonante',1,2640],['mat','coral_arcano',1,9900]] },
-  { region:'naufragios', name:'Irmão Rufino dos Destroços',color:'#64748b',roof:'#475569',icon:'⚓', dialog:'Rufino. Tudo que o mar joga na baía passa pela minha barraca — inclusive a Vara Reforçada, ali no suporte.', stock:[['bait','sardinha',5,260],['mat','madeira_flutuante',1,770],['potion','luck_1',1,450]] },
-  { region:'vulcanica',  name:'Irmã Brasa Vulcânica',  color:'#dc2626', roof:'#7f1d1d', icon:'🌋', dialog:'Sou a Brasa! Não encosta nas varas quentes do suporte sem luva... brincadeira. Vulcânica, Solar e Dracônica moram aqui comigo.', stock:[['bait','vulcanica',5,900],['mat','cinza_vulcanica',1,3520],['potion','lure_1',1,450]] },
-  { region:'glacial',    name:'Irmão Nils do Gelo',    color:'#7dd3fc', roof:'#0369a1', icon:'❄️', dialog:'Nils, Irmão Comerciante do Glacial. A Yuki costura o Traje de Frio; eu vendo o resto e guardo a Vara Glacial no suporte.', stock:[['bait','glacial',5,900],['mat','minerio_gelido',1,3740],['potion','xp_1',1,450]] },
+  { region:'naufragios', name:'Irmão Rufino dos Destroços',color:'#64748b',roof:'#475569',icon:'⚓', dialog:'Rufino. Tudo que o mar joga na baía passa pela minha barraca — inclusive a Vara Reforçada, ali no suporte.', stock:[['bait','sardinha',5,260],['mat','madeira_flutuante',1,770]] },
+  { region:'vulcanica',  name:'Irmã Brasa Vulcânica',  color:'#dc2626', roof:'#7f1d1d', icon:'🌋', dialog:'Sou a Brasa! Não encosta nas varas quentes do suporte sem luva... brincadeira. Vulcânica, Solar e Dracônica moram aqui comigo.', stock:[['bait','vulcanica',5,900],['mat','cinza_vulcanica',1,3520]] },
+  { region:'glacial',    name:'Irmão Nils do Gelo',    color:'#7dd3fc', roof:'#0369a1', icon:'❄️', dialog:'Nils, Irmão Comerciante do Glacial. A Yuki costura o Traje de Frio; eu vendo o resto e guardo a Vara Glacial no suporte.', stock:[['bait','glacial',5,900],['mat','minerio_gelido',1,3740]] },
   { region:'submersa',   name:'Irmã Flora Submersa',   color:'#15803d', roof:'#166534', icon:'🌿', dialog:'Flora, prazer! As algas daqui escondem tesouros — e as Varas das Marés e do Guardião ficam nos suportes da minha casa.', stock:[['bait','alga',5,110],['mat','coral_arcano',1,9350],['mat','fibra_palmeira',1,825]] },
-  { region:'cristalina', name:'Irmão Quartzo',         color:'#818cf8', roof:'#4338ca', icon:'💎', dialog:'Quartzo, o Irmão dos cristais. Cristal, Celestial e Estrelas brilham nos meus suportes. O Altar? Só à noite, ali perto. E o Merlin, aqui na ilha, vende todas as poções.', stock:[['bait','cristalina',5,1100],['mat','escama_cristalina',1,15400],['potion','luck_2',1,1400]] },
-  { region:'tempestades',name:'Irmã Vera da Tormenta', color:'#3b82f6', roof:'#1e3a8a', icon:'⛈️', dialog:'Vera! Adoro um trovão. As Varas Elétrica e das Tempestades ficam aqui — e eu pago bem por núcleos de tempestade... digo, vendo suprimentos!', stock:[['bait','magnetica',5,700],['mat','madeira_flutuante',1,935],['potion','lure_2',1,1400]] },
-  { region:'abismo',     name:'Irmão Silas do Abismo', color:'#312e81', roof:'#1e1b4b', icon:'🕳️', dialog:'Silas. Falo baixo porque o abismo escuta. A Vara do Abismo Eterno espera no suporte, se você tiver nível e coragem.', stock:[['bait','abissal',5,1600],['mat','ambar_abissal',1,57200],['potion','luck_2',1,1500]] },
+  { region:'cristalina', name:'Irmão Quartzo',         color:'#818cf8', roof:'#4338ca', icon:'💎', dialog:'Quartzo, o Irmão dos cristais. Cristal, Celestial e Estrelas brilham nos meus suportes. O Altar? Só à noite, ali perto. E o Merlin, aqui na ilha, vende todas as poções.', stock:[['bait','cristalina',5,1100],['mat','escama_cristalina',1,15400]] },
+  { region:'tempestades',name:'Irmã Vera da Tormenta', color:'#3b82f6', roof:'#1e3a8a', icon:'⛈️', dialog:'Vera! Adoro um trovão. As Varas Elétrica e das Tempestades ficam aqui — e eu pago bem por núcleos de tempestade... digo, vendo suprimentos!', stock:[['bait','magnetica',5,700],['mat','madeira_flutuante',1,935]] },
+  { region:'abismo',     name:'Irmão Silas do Abismo', color:'#312e81', roof:'#1e1b4b', icon:'🕳️', dialog:'Silas. Falo baixo porque o abismo escuta. A Vara do Abismo Eterno espera no suporte, se você tiver nível e coragem.', stock:[['bait','abissal',5,1600],['mat','ambar_abissal',1,57200]] },
   { region:'fantasma',   name:'Irmã Névoa',            color:'#a855f7', roof:'#6d28d9', icon:'👻', dialog:'Névoa... sou a Irmã Comerciante da Ilha Fantasma. Fantasma, Lunar, Espectral e Marés Eternas descansam nos meus suportes.', stock:[['bait','espectral',5,1800],['bait','luminosa',5,800],['mat','fio_espectral',1,52800]] },
-  { region:'santuario',  name:'Irmão Aureliano',       color:'#d97706', roof:'#92400e', icon:'🐉', dialog:'Aureliano, guardião do comércio do Santuário. Eclipse, Leviatã, Oceano, Rei dos Mares e Primordial: todas nos suportes daqui.', stock:[['bait','lendaria',3,6000],['mat','osso_leviata',1,264000],['potion','luck_3',1,4200]] },
-  { region:'atlantida',  name:'Irmã Ondina de Atlântida',color:'#0284c7',roof:'#b45309', icon:'🏛️', dialog:'Ondina, das ruínas douradas. O Tridente de Atlântida não se compra: ele é forjado pelo Hasty. Aqui vendo relíquias menores e suprimentos.', stock:[['bait','abissal',5,1500],['mat','oricalco',1,198000],['potion','xp_3',1,4200]] },
-  { region:'celestial',  name:'Irmão Ícaro Celestial', color:'#eab308', roof:'#a16207', icon:'☁️', dialog:'Ícaro, o Irmão das nuvens! A Lira dos Ventos é forjada pelo Hasty, mas fragmentos e iscas celestiais você acha comigo.', stock:[['bait','luminosa',5,750],['mat','fragmento_est',1,71500],['potion','lure_3',1,4200]] },
-  { region:'fenda_vulc', name:'Irmã Magma da Fenda',   color:'#ea580c', roof:'#7c2d12', icon:'🔥', dialog:'Magma! O Hasty forja aqui do lado — inclusive a Forja da Fenda. Comigo você compra cinza, isca ígnea e poções.', stock:[['bait','vulcanica',5,850],['mat','cinza_vulcanica',1,3300],['mat','minerio_magma',1,57200]] },
+  { region:'santuario',  name:'Irmão Aureliano',       color:'#d97706', roof:'#92400e', icon:'🐉', dialog:'Aureliano, guardião do comércio do Santuário. Eclipse, Leviatã, Oceano, Rei dos Mares e Primordial: todas nos suportes daqui.', stock:[['bait','lendaria',3,6000],['mat','osso_leviata',1,264000]] },
+  { region:'atlantida',  name:'Irmã Ondina de Atlântida',color:'#0284c7',roof:'#b45309', icon:'🏛️', dialog:'Ondina, das ruínas douradas. O Tridente de Atlântida não se compra: ele é forjado pelo Hasty. Aqui vendo relíquias menores e suprimentos.', stock:[['bait','abissal',5,1500],['mat','oricalco',1,198000]] },
+  { region:'celestial',  name:'Irmão Ícaro Celestial', color:'#eab308', roof:'#a16207', icon:'☁️', dialog:'Ícaro, o Irmão das nuvens! A Lira dos Ventos é forjada pelo Hasty, mas fragmentos e iscas celestiais você acha comigo.', stock:[['bait','luminosa',5,750],['mat','fragmento_est',1,71500]] },
+  { region:'fenda_vulc', name:'Irmã Magma da Fenda',   color:'#ea580c', roof:'#7c2d12', icon:'🔥', dialog:'Magma! O Hasty forja aqui do lado — inclusive a Forja da Fenda. Comigo você compra cinza e isca ígnea. Poções? Só com o Merlin, na Caverna Cristalina.', stock:[['bait','vulcanica',5,850],['mat','cinza_vulcanica',1,3300],['mat','minerio_magma',1,57200]] },
   { region:'cemiterio',  name:'Irmão Epitáfio',        color:'#0d9488', roof:'#134e4a', icon:'⚓', dialog:'Epitáfio, o Irmão do Cemitério dos Navios. O Leme Espectral é forjado pelo Hasty; eu vendo o que os navios mortos deixaram.', stock:[['bait','espectral',5,1700],['mat','fio_espectral',1,50600],['mat','essencia_fant',1,57200]] }
 ];
 // Missões de material dos Irmãos: entregar peixes/materiais e receber um
@@ -15582,7 +15589,7 @@ this.state.coins -= r.price;
       const rb = this._v18EnsureAdditive();
       const g = this._globalOceanConditions();
       const active = REGIONS.filter(r => !rb.secrets.includes(r.id) && this._secretActiveNow(r.id, g));
-      return `Segredos descobertos: ${rb.secrets.length}/16. Agora o oceano está em ${g.season}, ${g.weatherLabel}, ${g.period}${g.aurora ? ', com Aurora Borealis' : ''} — ${active.length ? `desperto${active.length > 1 ? 's' : ''} agora: ${active.map(r => r.name).join(', ')}!` : 'nenhum segredo desperto neste momento.'} Abra o Índice e eu conto as condições de todos.`;
+      return `Segredos descobertos: ${rb.secrets.length}/16 (${Math.round(rb.secrets.length / 16 * 100)}%). Agora o oceano está em ${g.season}, ${g.weatherLabel}, ${g.period}${g.aurora ? ', com Aurora Borealis' : ''} — ${active.length ? `desperto${active.length > 1 ? 's' : ''} agora: ${active.map(r => r.name).join(', ')}!` : 'nenhum segredo desperto neste momento.'} Abra o Índice e eu conto as condições de todos.`;
     }
     if (n.role === 'museum') return species
       ? `Seu Bestiário já registra ${species} espécie${species > 1 ? 's' : ''}. O museu agradece cada descoberta.`
@@ -15614,8 +15621,8 @@ this.state.coins -= r.price;
       const rodsHere = RODS_DATA.filter(r => ROD_WORLD[r.id] === n.region);
       const ownedHere = rodsHere.filter(r => (st.ownedRods || []).includes(r.id)).length;
       return rodsHere.length
-        ? `Nos suportes ao lado da minha casa: ${rodsHere.map(r => r.name).join(', ')}. Você já tem ${ownedHere}/${rodsHere.length} daqui. Vendo todas as iscas, compro todos os seus peixes não-favoritos de uma vez e tenho uma missão de material!`
-        : 'Aqui não há suporte de varas: a vara famosa desta ilha é forjada pelo Ferreiro Hasty. Mas vendo todas as iscas, compro todos os seus peixes não-favoritos de uma vez e tenho uma missão de material!';
+        ? `Nos suportes ao lado da minha casa: ${rodsHere.map(r => r.name).join(', ')}. Você já tem ${ownedHere}/${rodsHere.length} daqui. Vendo todas as iscas, compro de uma vez os peixes das raridades verdes (vermelhos e favoritos ficam) e tenho uma missão de material!`
+        : 'Aqui não há suporte de varas: a vara famosa desta ilha é forjada pelo Ferreiro Hasty. Mas vendo todas as iscas, compro de uma vez os peixes das raridades verdes (vermelhos e favoritos ficam) e tenho uma missão de material!';
     }
     if (n.role === 'vertigo_writer') {
       if (st.vertigoMapOwned) {
@@ -15789,12 +15796,17 @@ this.state.coins -= r.price;
       name: tpl[3].name, frag: tpl[3].frag, secret: true });
     return { pos, pts };
   }
+  /* v18.2.1: local de desvendar só existe nas condições do oceano
+     global da ilha (mesmas do segredo/Índice). Fora: oculto total. */
+  _siteVisibleNow(d, g) { return this._secretActiveNow(d.region, g); }
   _nearestSitePoint(maxDist = 110) {
     if (this.inVertigo) return null;
     const p = this.boat.inBoat ? this.boat : this.player;
     const rb = this._rebirthState();
     let best = null;
+    const _gSite = this._globalOceanConditions();
     for (const d of REBIRTH_DISCOVERIES) {
+      if (!this._siteVisibleNow(d, _gSite)) continue; // fora da condição: não existe
       const { pos, pts } = this._sitePoints(d);
       if (Math.hypot(p.x - pos.x, p.y - pos.y) > 320) continue;
       const s = this._siteState(d);
@@ -15821,7 +15833,7 @@ this.state.coins -= r.price;
       let h = 0; for (const ch of today) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
       const pool = REBIRTH_DISCOVERIES.filter(d => {
         const reg = REGIONS.find(r => r.id === d.region);
-        return reg && this.isRegionUnlocked(reg) && !rb.discoveries.includes(d.id);
+        return reg && this.isRegionUnlocked(reg) && !rb.discoveries.includes(d.id) && this._siteVisibleNow(d);
       });
       const pick = pool.length ? pool[h % pool.length] : null;
       rb.dailyInv = { date: today, siteId: pick ? pick.id : '', done: false };
@@ -16308,6 +16320,7 @@ daily.done = true;
   }
   /* Estrutura do local explorável + pontos de investigação. */
   _drawSite(ctx, d, pos) {
+    if (!this._siteVisibleNow(d)) return; // v18.2.1: oculto fora das condições
     const rb = this._rebirthState();
     const s = this._siteState(d);
     const _changed18 = this._v18EnsureAdditive().siteChanges[d.id];
@@ -16643,7 +16656,9 @@ daily.done = true;
     }
     this._drawSeabedDecor(ctx); // v17.1: fundo do mar próprio por região
     // Locais exploráveis: estrutura + pontos de investigação
+    const _gSites = this._globalOceanConditions();
     for (const d of REBIRTH_DISCOVERIES) {
+      if (!this._siteVisibleNow(d, _gSites)) continue; // v18.2.1: oculto fora das condições
       const pos = this._discoveryPos(d);
       if (!this._isWorldPointVisible(pos.x, pos.y, 260)) continue;
       this._drawSite(ctx, d, pos);
@@ -16760,7 +16775,8 @@ daily.done = true;
       return `<div class="oo-card" style="margin-bottom:6px;${found || started ? '' : 'opacity:.75;'}">
         <span class="oo-name">${found ? '🧭' : started ? '🔎' : '❔'} ${found || started ? escapeHtml(d.name) : 'Lugar não descoberto'}${d.coop ? ' 🤝' : ''}${daily.siteId === d.id && !daily.done ? ' ⭐ hoje' : ''}</span>
         <span class="oo-sub">${reg ? escapeHtml(reg.name) : ''} • ${stage}${d.coop ? ' • dois mecanismos, dois jogadores' : ''}</span>
-        <span class="oo-sub">${found ? escapeHtml(d.lore) : started ? 'Continue investigando os pontos marcados ao redor do local.' : 'Algo antigo repousa na baía desta ilha. Navegue ao redor dela e procure os pontos de investigação.'}</span>
+        <span class="oo-sub">🌊 Só aparece: ${escapeHtml(this._secretConditionText(d.region))} — ${this._siteVisibleNow(d) ? '✨ visível agora' : '💤 oculto agora'}</span>
+        <span class="oo-sub">${found ? escapeHtml(d.lore) : started ? 'Continue investigando os pontos marcados ao redor do local.' : 'Algo antigo repousa na baía desta ilha, mas só aparece nas condições do oceano acima. Fora delas fica completamente oculto.'}</span>
         ${found ? `<span class="oo-sub">Pista: <i>${escapeHtml(d.clue)}</i></span>` : ''}</div>`;
     }).join('');
     const mistHtml = REBIRTH_MYSTERIES.map(m => {
@@ -16805,7 +16821,7 @@ daily.done = true;
         <span class="oo-sub">${(() => { const r18 = this._v18EnsureAdditive(); const wk = this._v18WeeklyContract();
           const seals = Object.values(r18.mastery.species).filter(m => m.seal).length + Object.values(r18.mastery.regions).filter(m => m.seal).length;
           const album = Object.values(r18.creatureAlbum).filter(a => a.second).length;
-          return `✨ Segredos de região: <b>${r18.secrets.length}/16</b> (condições no Índice do Cronista das Marés, no Santuário do Leviatã) • 🌀 Câmaras de Vertigo: <b>${r18.vertigoChambers.length}/3</b> • 📸 Álbum de criaturas: <b>${album}/6</b> • 🏅 Selos de maestria: <b>${seals}</b> • 📜 Contrato semanal: <b>${wk.prog}/${wk.target || 40}</b>${wk.claimed ? ' ✓' : ''} • 🌊 Marés Eternas (pós-100): <b>${r18.eternalTides}</b> • 🗝️ Mistério final: etapa <b>${r18.finalMystery.step}/3</b> • Regiões visitadas: <b>${r18.visitedRegions.length}/16</b>`; })()}</span>
+          return `✨ Segredos de região: <b>${r18.secrets.length}/16 (${Math.round(r18.secrets.length / 16 * 100)}%)</b> (condições no Índice do Cronista das Marés, no Santuário do Leviatã) • 🌀 Câmaras de Vertigo: <b>${r18.vertigoChambers.length}/3</b> • 📸 Álbum de criaturas: <b>${album}/6</b> • 🏅 Selos de maestria: <b>${seals}</b> • 📜 Contrato semanal: <b>${wk.prog}/${wk.target || 40}</b>${wk.claimed ? ' ✓' : ''} • 🌊 Marés Eternas (pós-100): <b>${r18.eternalTides}</b> • 🗝️ Mistério final: etapa <b>${r18.finalMystery.step}/3</b> • Regiões visitadas: <b>${r18.visitedRegions.length}/16</b>`; })()}</span>
         ${pending.length ? `<span class="oo-sub"><b>Pendentes:</b> ${pending.map(escapeHtml).join(' • ')}</span>` : ''}
       </div>
       ${goalHtml('🎯 Objetivos de curto prazo', goals.short)}
@@ -23547,38 +23563,42 @@ if (q.kind === 'material') {
       return;
     }
     if (tab === 'vender') {
-      // v18.2: vender TUDO (não-favoritos) em qualquer Irmão Comerciante.
-      // Favoritos ⭐ e peixes ofertados em troca nunca saem. Relíquias
-      // não-favoritas saem, como na venda em massa de sempre.
+      // v18.2.1: vender tudo respeita as cores das Configurações:
+      // VERDE vende, VERMELHO guarda. Favoritos ⭐ e peixes ofertados
+      // em troca nunca saem. Relíquia vermelha fica (bug corrigido).
+      const sellSet = this.state.settings.sellRarities || {};
       const _tradeLocked = this._tradeLockedUids();
-      const sellFish = this.state.fishBag.filter(f => !f.fav && !_tradeLocked.has(f.uid));
+      const sellFish = this.state.fishBag.filter(f => sellSet[f.rarity] && !f.fav && !_tradeLocked.has(f.uid));
       const favN = this.state.fishBag.filter(f => f.fav).length;
       const tradeN = this.state.fishBag.filter(f => _tradeLocked.has(f.uid)).length;
+      const redN = this.state.fishBag.filter(f => !sellSet[f.rarity] && !f.fav && !_tradeLocked.has(f.uid)).length;
       const total = sellFish.reduce((a, f) => a + f.value, 0);
       const card = document.createElement('div'); card.className = 'item-card';
       card.innerHTML = `<h4>🐟 Vender todos os peixes</h4>
-        <p>Eu compro <strong>todos</strong> os peixes não-favoritos da sua bolsa de uma vez: <strong>${sellFish.length} peixe${sellFish.length === 1 ? '' : 's'}</strong> por <strong style="color:#facc15;">${this._coinIcon()}${total.toLocaleString('pt-BR')}</strong>.</p>
+        <p>Eu compro de uma vez os peixes das raridades <strong style="color:#4ade80;">VERDES</strong> das suas Configurações: <strong>${sellFish.length} peixe${sellFish.length === 1 ? '' : 's'}</strong> por <strong style="color:#facc15;">${this._coinIcon()}${total.toLocaleString('pt-BR')}</strong>.</p>
+        ${redN ? `<p style="color:#f87171;">🔴 ${redN} peixe${redN > 1 ? 's' : ''} de raridade vermelha (guardar) fica${redN > 1 ? 'm' : ''} na bolsa — Relíquias vermelhas incluídas.</p>` : ''}
         ${favN ? `<p style="color:#facc15;">★ ${favN} favorito${favN > 1 ? 's' : ''} fica${favN > 1 ? 'm' : ''} na bolsa, protegido${favN > 1 ? 's' : ''}.</p>` : ''}
         ${tradeN ? `<p style="color:#7dd3fc;">🔄 ${tradeN} peixe${tradeN > 1 ? 's' : ''} ofertado${tradeN > 1 ? 's' : ''} em troca fica${tradeN > 1 ? 'm' : ''} travado${tradeN > 1 ? 's' : ''}.</p>` : ''}
-        <p style="font-size:11.5px; color:#94a3b8;">Relíquias Encantadas não-favoritas também são vendidas. Para guardar uma, favorite ⭐ no inventário antes.</p>
+        <p style="font-size:11.5px; color:#94a3b8;">Para mudar o que vende, ajuste as cores por raridade em Configurações (verde vende, vermelho guarda).</p>
         <button class="btn btn-gold" data-sell-all="1" ${!sellFish.length ? 'disabled' : ''}>${this._coinIcon()}Vender tudo (${sellFish.length} peixes, +${total.toLocaleString('pt-BR')})</button>`;
       const btn = card.querySelector('[data-sell-all]');
       if (btn) btn.onclick = () => {
-        if (!window.confirm(`Vender TODOS os ${sellFish.length} peixes não-favoritos por ${total.toLocaleString('pt-BR')} moedas? Favoritos ⭐ ficam na bolsa.`)) return;
-        const rarities = [...new Set(sellFish.map(f => f.rarity))];
-        this._econTx('sell-bulk', { uids: sellFish.map(f => f.uid), rarities }, () => {
+        if (!window.confirm(`Vender ${sellFish.length} peixes das raridades VERDES por ${total.toLocaleString('pt-BR')} moedas? Vermelhos 🔴, favoritos ⭐ e ofertados em troca ficam na bolsa.`)) return;
+        const rarities = Object.keys(sellSet).filter(r => sellSet[r]);
+        const keepRarities = Object.keys(RARITIES).filter(r => !sellSet[r]);
+        this._econTx('sell-bulk', { uids: sellFish.map(f => f.uid), rarities, keepRarities }, () => {
           this.state.coins += total;
           const soldUids = new Set(sellFish.map(f => f.uid));
           this.state.fishBag = this.state.fishBag.filter(f => !soldUids.has(f.uid));
           this._onSellContractsAch(total, sellFish.length);
           this.audio.playSell(total, sellFish.length);
-          this.notify(`🪙 Vendeu ${sellFish.length} peixes por ${total.toLocaleString('pt-BR')} moedas para ${bro.name}! Favoritos ficaram na bolsa.`, true);
+          this.notify(`🪙 Vendeu ${sellFish.length} peixes por ${total.toLocaleString('pt-BR')} moedas para ${bro.name}! Vermelhos e favoritos ficaram na bolsa.`, true);
           this._updateHUD();
           this.openModal('merchant', 'vender');
           this.requestSave('sell_all_merchant', true);
         }, (ok) => {
           if (ok && this._v18Synced()) {
-            this.notify(`🪙 Servidor confirmou a venda de todos os peixes não-favoritos para ${bro.name}.`, true);
+            this.notify(`🪙 Servidor confirmou a venda para ${bro.name} (vermelhos e favoritos ficaram).`, true);
             this.openModal('merchant', 'vender');
           }
         });
@@ -23992,7 +24012,7 @@ const f = this.state.fishBag.splice(i, 1)[0];
       const sellAllBtn = document.getElementById('btn-sell-all');
       if (sellAllBtn) {
         sellAllBtn.onclick = () => {
-          this._econTx('sell-bulk', { uids: sellFish.map(b => b.uid), rarities: Object.keys(sellSet).filter(r => sellSet[r]) }, () => {
+          this._econTx('sell-bulk', { uids: sellFish.map(b => b.uid), rarities: Object.keys(sellSet).filter(r => sellSet[r]), keepRarities: Object.keys(RARITIES).filter(r => !sellSet[r]) }, () => {
 this.state.coins += sellTotal;
           this.state.fishBag = this.state.fishBag.filter(b => !sellSet[b.rarity] || b.fav || _tradeLocked.has(b.uid)); // favoritos e ofertados em troca ficam
           this._onSellContractsAch(sellTotal, sellFish.length);
@@ -26254,6 +26274,26 @@ if (!owned) {
     if (!rb.weeklyContract || typeof rb.weeklyContract !== 'object') rb.weeklyContract = { week: '', prog: 0, claimed: false };
     if (!rb.npcMemory || typeof rb.npcMemory !== 'object') rb.npcMemory = {};
     if (!rb.finalMystery || typeof rb.finalMystery !== 'object') rb.finalMystery = { step: 0 };
+    /* v18.2.1: segredos/lugares desvendados em versões anteriores contam
+       no Índice. Reconhece discoveries (disc_*) e etapas do local
+       (sites[].secret/done) e marca a região em rb.secrets SEM pagar
+       recompensa de novo e sem resetar nada. */
+    if (!rb._secretsMigrated1821) {
+      const discs = Array.isArray(rb.discoveries) ? rb.discoveries : [];
+      const sites = (rb.sites && typeof rb.sites === 'object') ? rb.sites : {};
+      for (const d of REBIRTH_DISCOVERIES) {
+        const st = sites[d.id];
+        const foundOld = discs.includes(d.id) || discs.includes(d.region)
+          || (st && (st.secret || st.done));
+        if (foundOld && !rb.secrets.includes(d.region)) rb.secrets.push(d.region);
+      }
+      // ids antigos de descoberta guardados direto em secrets (disc_*)
+      rb.secrets = [...new Set(rb.secrets.map(id => {
+        const d = REBIRTH_DISCOVERIES.find(x => x.id === id);
+        return d ? d.region : id;
+      }).filter(id => REGIONS.some(r => r.id === id)))];
+      rb._secretsMigrated1821 = true;
+    }
     return rb;
   }
   // Servidor: guild = snapshot|null (+invites à parte); cliente usa {mine,invites,ranking}.
@@ -27721,6 +27761,7 @@ if (!owned) {
     const py = this.boat && this.boat.inBoat ? this.boat.y : this.player.y;
     let near = null, nearD = Infinity;
     for (const d of REBIRTH_DISCOVERIES) {
+      if (!this._siteVisibleNow(d)) continue; // v18.2.1: oculto fora das condições
       const reg = REGIONS.find(r => r.id === d.region);
       if (!reg) continue;
       const pos = this._discoveryPos ? this._discoveryPos(d) : null;
@@ -28327,7 +28368,9 @@ if (!owned) {
     const activeNow = REGIONS.filter(r => !rb.secrets.includes(r.id) && this._secretActiveNow(r.id, g));
     const head = document.createElement('div');
     head.className = 'item-card'; head.style.marginBottom = '12px';
-    head.innerHTML = `<h4>📖 Índice de Segredos — ${rb.secrets.length}/16 descobertos</h4>
+    const _pct = Math.round(rb.secrets.length / 16 * 100);
+    head.innerHTML = `<h4>📖 Índice de Segredos — ${rb.secrets.length}/16 desvendados (${_pct}%)</h4>
+      <div class="oo-progress-bar" style="margin:6px 0;"><i style="width:${_pct}%;"></i></div>
       <p>Cada ilha guarda <strong>um segredo</strong> que só desperta nas condições exatas do <strong>oceano global</strong>: estação, clima global, dia/noite e, para os mais raros, Aurora Borealis. O clima local da ilha <strong>não</strong> conta.</p>
       <p style="margin-top:6px;">🌊 <strong>Oceano agora:</strong> ${escapeHtml(g.season)} • ${escapeHtml(g.weatherLabel)} • ${g.period === 'dia' ? '☀️ Dia' : '🌙 Noite'}${g.aurora ? ' • 🌌 Aurora Borealis ativa' : ''}</p>
       <p style="margin-top:4px; color:${activeNow.length ? '#fde68a' : '#94a3b8'};">${activeNow.length
