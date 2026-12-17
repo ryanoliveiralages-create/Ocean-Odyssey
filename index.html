@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v18.2.1 CORREÇÕES</title>
+<title>Ocean Odyssey v18.3 SEM CONTA — ONLINE DIRETO</title>
 <style>
   :root {
     color-scheme: dark;
@@ -3629,7 +3629,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v18.2 SEGREDOS DO OCEANO</div>
+  <div class="title-badge">OCEAN ODYSSEY v18.3 SEM CONTA — ONLINE DIRETO</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -5202,6 +5202,13 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v18.3', title: 'Sem Conta: Online Direto', items: [
+    'SEM CONTA, SEM CÓDIGOS, SEM IMPORTAÇÃO MANUAL 🌐: acabou o registro de conta, o código secreto, o código de recuperação e o botão de importar slot. Ao conectar no servidor próprio, sua identidade é automática neste aparelho e seu perfil sincroniza sozinho — é só entrar e pescar online direto.',
+    'PESCA ONLINE DIRETO 🎣: nada de «sem perfil sincronizado» travando a pescaria por falta de cadastro. Se o perfil ainda estiver sincronizando, o jogo avisa para tentar de novo em instantes e conclui a sincronização automaticamente, sem você tocar em nada.',
+    'PAINEL ONLINE SIMPLES 👥: a aba Jogadores agora mostra só o estado — identidade automática neste aparelho, perfil sincronizado ou sincronizando — junto da classe de migração e da quarentena, quando existirem. Guildas, atividades, trocas e recompensas pendentes continuam iguais.',
+    'SAVE LOCAL INTACTO 🛡️: seus 3 slots, peixes, moedas e progresso locais não mudam; o perfil do servidor continua validado por ele e o progresso local volta ao desconectar, como antes. Aurora, broker e servidor próprio seguem separados, 2D vista de cima e qualidade manual.',
+    'VERTIGO VERIFICADO ONLINE 🌀: presença em Vertigo, pesca valendo no servidor com a região de Vertigo no contexto, Bolsa Fantasma e Serpente Anciã, morte instantânea na água neon e Bolsas de Ar conferidos e corrigidos onde precisava (a boia fora da poça neon não fura mais a regra da Bolsa de Ar). Servidor atualizado para 18.3 junto.'
+  ] },
   { version: 'v18.2.1', title: 'Correções: Desvendar, Merlin e Venda Segura', items: [
     'LOCAIS DE DESVENDAR SÓ NAS CONDIÇÕES ✨: os lugares antigos exploráveis (estrutura, pontos 🔎 investigar, mecanismo 🤝 e segredo do local) agora só aparecem nas condições exatas do oceano global da ilha — mesma estação, clima global, dia/noite e Aurora do Índice de Segredos. Fora da condição ficam completamente ocultos: sem estrutura, sem pontos, sem rótulo e sem interação. Nas condições certas, aparecem normalmente.',
     'ÍNDICE RECONHECE O PASSADO 📖: segredos e lugares já desvendados em versões anteriores agora contam no Índice de Segredos, com nome, recompensa e porcentagem (X/16 • Y%) e barra de progresso — sem resetar nada e sem pagar recompensa de novo.',
@@ -10140,7 +10147,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.2 SEGREDOS DO OCEANO, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.3 SEM CONTA — ONLINE DIRETO, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10403,7 +10410,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.2 SEGREDOS DO OCEANO, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.3 SEM CONTA — ONLINE DIRETO, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -12147,7 +12154,10 @@ this.state.coins-=ex.cost;
 
   _processExpeditionTimers() {
     if(!this.state || !this.state.expeditionRuns) return;
-    if (this._v18ServerMode() && !this._v18Synced()) return; // recompensa não bifurca offline
+    if (this._v18ServerMode() && !this._v18Synced()) {
+      if (this._mp && this._mp.status === 'on') this._v18AutoSync();
+      return; // recompensa não bifurca offline
+    }
     const now=Date.now(); let changed=false;
     for(const ex of this._expeditionDefinitions()) {
       const rec=this.state.expeditionRuns[ex.id]; if(!rec || rec.resolved || !rec.startedAt) continue;
@@ -13837,6 +13847,12 @@ c.claimed = true;
         return;
       }
     }
+    // v18.3: no modo servidor sem perfil sincronizado, barra já no
+    // arremesso (disparando o auto-sync) em vez de só na fisgada.
+    if (this._v18ServerMode() && !this._v18Synced()) {
+      this._v18SyncGate('Pesca online');
+      return;
+    }
     if (!this.state.equippedRod) {
       this.notify('🎣 Vara guardada nas costas! Toque em 🎣 Pegar Vara para pescar.', true);
       return;
@@ -13892,7 +13908,10 @@ c.claimed = true;
     // Validações existentes sobre o ponto real onde a boia cai (sem consumir isca)
     if (this.inVertigo) {
       const pool = this._ghostBagPool();
+      // v18.3: o atalho da Bolsa só vale com a boia DENTRO da poça neon;
+      // boia fora dela segue a regra normal (pescar de uma Bolsa de Ar).
       const ghostCast = Boolean(pool) && this._nearGhostPool(origin.x, origin.y, 340)
+        && this._pointInGhostPool(bx, by, pool)
         && this._isInsideVertigoNavigable(bx, by) && !this._getVertigoAirPocketAt(bx, by);
       if (!ghostCast) {
         const check = this._isAuthorizedVertigoFishingSpot(origin.x, origin.y, bx, by);
@@ -22155,7 +22174,7 @@ this.state.openedChests.push(c.id);
       return false;
     }
     if (this._v18ServerMode() && !this._v18Synced()) {
-      this.notify('🌌 Totem bloqueado: perfil da conta não sincronizado no servidor. O totem não foi consumido.', true);
+      this._v18SyncGate('Totem de Aurora', 'O totem não foi consumido.');
       return false;
     }
     if (this._mpOnline() && this._mp.mode === 'server') {
@@ -25956,10 +25975,12 @@ if (!owned) {
     this._v18 = {
       synced: false, localSubset: null, account: null, caps: null,
       pending: new Map(), act: null, guild: null, guildChat: [],
-      secretOnce: null, catchTicket: null, catchClaimPending: null,
+      catchTicket: null, catchClaimPending: null,
       catchCancelPending: null, catchStatusHadLocal: false,
       revalidatePending: false,
-      importArmed: false, nativePending: false, profileMeta: null,
+      // v18.3: identidade automática — sem conta/códigos/importação manual.
+      autoSyncing: false, autoRegisterTried: false,
+      autoImportFallbackTried: false, profileMeta: null,
       lastRegionId: '', regionCardAt: 0,
       gradCache: new Map(), npcRoutineAt: 0, secretCheckAt: 0,
       actHudKey: '', companionPos: null, weeklyChecked: ''
@@ -26195,8 +26216,11 @@ if (!owned) {
     return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
   }
   _v18MigrationSummary(profile) {
-    const meta = profile && (profile.origin || profile.migration)
-      ? { origin: profile.origin || 'migrated', migration: profile.migration || null }
+    const meta = profile && (profile.origin || profile.migration
+        || profile.migrationClass || profile.profileClass || profile.class)
+      ? { origin: profile.origin || 'migrated', migration: profile.migration || null,
+          migrationClass: profile.migrationClass || profile.profileClass
+            || profile.class || null }
       : this._v18ProfileMeta();
     const cls = this._v18MigrationClass(meta);
     const label = this._v18ClassLabel(cls) || this._v18OriginLabel(meta && meta.origin);
@@ -26219,7 +26243,9 @@ if (!owned) {
     return txt;
   }
   _v18TradeRequiresProfile() {
-    const txt = '🔄 Trocas só entre perfis autoritativos sincronizados: os dois jogadores precisam estar com a conta e o perfil do servidor sincronizados. O caminho legado de trocas foi desativado por segurança — nenhum item foi movido.';
+    // v18.3: sincronização é automática — dispara e pede só aguardar.
+    if (this._mp && this._mp.mode === 'server' && this._mp.status === 'on') this._v18AutoSync();
+    const txt = '🔄 Trocas só entre perfis sincronizados automaticamente: aguarde os dois perfis sincronizarem (é automático, sem conta nem códigos) e tente de novo. O caminho legado de trocas foi desativado por segurança — nenhum item foi movido.';
     if (this._mp) {
       this._mp.trade = null; this._mp.tradeReq = null; this._mp.tradeResult = txt;
     }
@@ -26230,7 +26256,7 @@ if (!owned) {
   _v18RestoreLocal(reason) {
     const v = this._v18;
     this._v18StopCatchProgressStream();
-    if (v) { v.nativePending = false; v.importArmed = false; v.revalidatePending = false; }
+    if (v) { v.autoSyncing = false; v.revalidatePending = false; }
     // v18.1.1: o ticket NÃO é apagado ao cair a conexão — ele fica guardado
     // (com a foto do minigame) p/ consultar o estado e retomar ao reconectar.
     // O reset aqui é só da interface e não pode virar cancelamento.
@@ -26303,6 +26329,138 @@ if (!owned) {
       invites: Array.isArray(invites) ? invites : (prev.invites || []),
       ranking: (this._v18.act && this._v18.act.guildRanking) || prev.ranking || [] };
   }
+  /* ===== v18.3: identidade automática, sem conta/códigos/importação =====
+     Servidor 18.3: o welcome já traz account.exists (identidade criada no
+     hello por pid+chave de sessão) e profile null até o profile-auto-sync.
+     Servidor antigo (18.2.1): welcome sem account -> auth-register silencioso
+     (segredo guardado neste aparelho, nunca exibido) e, se o auto-sync for
+     recusado (unknown-message/not-authenticated/...), profile-import
+     silencioso uma vez. Nenhum passo manual em nenhum dos dois. */
+  _v18TrimSubsetForWire(subset) {
+    // Teto de mensagem do servidor (256KB): se o save for gigante, envia
+    // os peixes mais valiosos (o save local continua intacto com todos).
+    let trimmed = 0;
+    if (Array.isArray(subset.fishBag)) {
+      subset.fishBag = [...subset.fishBag].sort((a, b) => (b.value || 0) - (a.value || 0)).slice(0, 600);
+      while (JSON.stringify(subset).length > 235000 && subset.fishBag.length > 20) {
+        subset.fishBag = subset.fishBag.slice(0, Math.floor(subset.fishBag.length * 0.7));
+        trimmed++;
+      }
+    }
+    return trimmed > 0;
+  }
+  _v18ProfileForCurrentSlot() {
+    const prof = this._v18 && this._v18.account && this._v18.account.profile;
+    return (prof && typeof prof === 'object'
+      && (!prof.slotId || prof.slotId === this.saver.activeSlot)) ? prof : null;
+  }
+  _v18SyncPending() {
+    return [...this._v18.pending.values()]
+      .some(tx => tx.kind === 'profile-auto-sync' || tx.kind === 'profile-import');
+  }
+  _v18SendProfileSync(kind) {
+    const v = this._v18;
+    const subset = this._v18Subset(this.state);
+    if (this._v18TrimSubsetForWire(subset)) {
+      this._mpSysMsg('⚠️ Save muito grande p/ uma mensagem: a sincronização automática levou os peixes mais valiosos; seu save local continua com todos.');
+    }
+    const opId = this._v18OpId(kind === 'profile-auto-sync' ? 'autosync' : 'import');
+    const wire = { t: kind, opId, slotId: this.saver.activeSlot,
+      profile: subset, fingerprint: this._v18Fingerprint(subset) };
+    v.pending.set(opId, { kind, payload: {}, applyLocal: null, wire,
+      onAck: null, sentAt: Date.now() });
+    const sent = this._mpWsSend(wire);
+    if (!sent) { v.pending.delete(opId); v.autoSyncing = false; return false; }
+    v.autoSyncing = true;
+    try { this._mpRenderPanel(); } catch {}
+    return true;
+  }
+  _v18AutoSync() {
+    const v = this._v18;
+    if (!v || !this._v18ServerMode() || !this._mp || this._mp.status !== 'on'
+        || !this._mp.ws || this._mp.ws.readyState !== 1) return false;
+    if (v.synced) return false;
+    const prof = this._v18ProfileForCurrentSlot();
+    if (prof) { this._v18AdoptProfile(prof, v.account && v.account.rev); return false; }
+    if (this._v18SyncPending()) return false;
+    const acc = v.account;
+    if (acc && acc.exists) return this._v18SendProfileSync('profile-auto-sync');
+    // Servidor antigo sem identidade automática: registro silencioso, uma
+    // vez por conexão; o segredo fica guardado neste aparelho e nunca é
+    // exibido. O auth-ok dispara o auto-sync/import em seguida.
+    if (v.autoRegisterTried) return false;
+    v.autoRegisterTried = true;
+    v.autoSyncing = true;
+    const sent = this._mpWsSend({ t: 'auth-register',
+      opId: this._v18OpId('auth'), slotId: this.saver.activeSlot });
+    if (!sent) { v.autoRegisterTried = false; v.autoSyncing = false; return false; }
+    try { this._mpRenderPanel(); } catch {}
+    return true;
+  }
+  _v18SilentImportFallback() {
+    const v = this._v18;
+    if (v.synced || this._v18ProfileForCurrentSlot() || this._v18SyncPending()) return false;
+    if (v.autoImportFallbackTried) return false;
+    v.autoImportFallbackTried = true;
+    const sent = this._v18SendProfileSync('profile-import');
+    if (!sent) v.autoImportFallbackTried = false;
+    return sent;
+  }
+  _v18OnAutoSyncResult(msg) {
+    const v = this._v18;
+    const opId = String(msg.opId || '');
+    if (opId && v.pending.has(opId)) v.pending.delete(opId);
+    else {
+      for (const [id, tx] of [...v.pending]) {
+        if (tx.kind === 'profile-auto-sync') { v.pending.delete(id); break; }
+      }
+    }
+    v.autoSyncing = false;
+    if (msg.account && typeof msg.account === 'object') v.account = msg.account;
+    let profile = msg.profile || (msg.account && msg.account.profile) || null;
+    const ok = msg.ok !== false && !msg.error;
+    if (ok && profile && typeof profile === 'object') {
+      // classe/migração podem vir no topo do resultado (contrato 18.3)
+      profile = Object.assign({}, profile);
+      if (msg.class && !profile.class && !profile.migrationClass) profile.class = msg.class;
+      if (msg.migration && !profile.migration) profile.migration = msg.migration;
+      if (v.account && typeof v.account === 'object') {
+        v.account.exists = true; v.account.profile = profile;
+      }
+      this._v18AdoptProfile(profile, msg.rev || (msg.account && msg.account.rev));
+      const txt = '🌐 Perfil sincronizado automaticamente — pesca e economia online liberadas, sem conta nem códigos. Seu save local continua intacto.';
+      this.notify(txt, true);
+      this._mpSysMsg(`${txt} ${this._v18MigrationSummary(profile)}`);
+    } else if (!this._v18SilentImportFallback() && !v.synced) {
+      // servidor antigo recusou o auto-sync e o import silencioso também
+      // não saiu/concluiu: estado honesto, sem instrução de conta.
+      const txt = '🌐 A sincronização automática do perfil não concluiu agora. Tente de novo em instantes — se persistir, reconecte o online. Seu save local está intacto.';
+      this.notify(txt, true);
+      this._mpSysMsg(txt);
+    }
+    try { this._updateHUD(); } catch {}
+    this._mpRenderPanel(); this._mpSyncUi(true);
+  }
+  // Gate único de pesca/economia no modo servidor sem perfil sincronizado:
+  // conectado, dispara o auto-sync e pede só aguardar; desconectado,
+  // mensagem honesta de offline. Nunca instrui registrar/importar conta.
+  _v18SyncGate(what, extra) {
+    if (this._v18Synced()) return false;
+    const connected = Boolean(this._mp && this._mp.mode === 'server'
+      && this._mp.status === 'on' && this._mp.ws && this._mp.ws.readyState === 1);
+    let txt;
+    if (connected) {
+      this._v18AutoSync();
+      txt = `🖥️ ${what}: sincronizando seu perfil automaticamente, tente de novo em instantes.${extra ? ' ' + extra : ''} Nada foi alterado.`;
+    } else if (!this._mpCfg().enabled) {
+      txt = `🖥️ ${what} bloqueado(a): você está offline (online desligado). Ligue o online em Configurações para a identidade automática sincronizar seu perfil.${extra ? ' ' + extra : ''} Nada foi alterado e seu save local está intacto.`;
+    } else {
+      txt = `🖥️ ${what} bloqueado(a): sem conexão com o servidor agora (offline/reconectando). Seu perfil sincroniza automaticamente ao reconectar.${extra ? ' ' + extra : ''} Nada foi alterado e seu save local está intacto.`;
+    }
+    this.notify(txt, true);
+    this._mpSysMsg(txt);
+    return true;
+  }
   _v18OnWelcome(msg) {
     const v = this._v18;
     v.caps = Array.isArray(msg.caps) ? msg.caps : ((msg.caps && typeof msg.caps === 'object') ? msg.caps : null);
@@ -26311,22 +26469,28 @@ if (!owned) {
     v.guild = this._v18NormalizeGuild(msg.guild || null, msg.guildInvites);
     const acc = (msg.account && typeof msg.account === 'object') ? msg.account : null;
     v.account = acc;
-    if (acc && acc.profile && typeof acc.profile === 'object') {
-      this._v18AdoptProfile(acc.profile, acc.rev);
-      this._mpSysMsg(`👤 Conta do servidor sincronizada: inventário, moedas e progresso autoritativos ativos neste slot. ${this._v18MigrationSummary(acc.profile)}`);
-    } else if (acc && acc.exists) {
-      this._mpSysMsg('👤 Conta encontrada neste servidor, mas ainda sem perfil. Abra o painel online (aba Jogadores) para importar este slot uma única vez (backup antes; valores validados e limitados pelo servidor) ou começar um perfil nativo do servidor do zero.');
+    // nova conexão: guardas do auto-sync recomeçam e pedidos de
+    // sincronização da conexão anterior não ficam pendurados na fila.
+    v.autoRegisterTried = false;
+    v.autoImportFallbackTried = false;
+    v.autoSyncing = false;
+    for (const [opId, tx] of [...v.pending]) {
+      if (tx.kind === 'profile-auto-sync' || tx.kind === 'profile-import') v.pending.delete(opId);
+    }
+    const prof = this._v18ProfileForCurrentSlot();
+    if (prof) {
+      this._v18AdoptProfile(prof, acc && acc.rev);
+      const quarantine = this._v18QuarantineLines(this._v18ProfileMeta());
+      this._mpSysMsg('🌐 Online pronto: identidade automática neste aparelho — perfil sincronizado, pesca e economia valem no servidor, sem conta nem códigos. Save local intacto.'
+        + (quarantine.length ? ` ⚖️ Em quarentena: ${quarantine.join(', ')} (veja a aba Jogadores).` : ''));
     } else if (this._v18ServerMode()) {
-      this._mpSysMsg('👤 Sem conta neste servidor ainda: abra o painel online (aba Jogadores) para registrar uma conta ou recuperar a sua. Até sincronizar, ações de economia ficam bloqueadas neste modo (movimento e chat funcionam).');
+      this._mpSysMsg('🌐 Online pronto: identidade automática neste aparelho — sincronizando seu perfil automaticamente, sem conta, códigos ou importação manual. A pesca online libera em instantes.');
+      this._v18AutoSync();
     }
     // Reenvia transações pendentes (opId idempotente no servidor), no
     // formato de fio já traduzido; sem perfil sincronizado, espera.
     if (v.synced) {
-      for (const [opId, tx] of [...v.pending]) {
-        if (tx.kind === 'profile-import' || tx.kind === 'profile-create-native') {
-          v.pending.delete(opId); v.nativePending = false; v.importArmed = false;
-          continue; // perfil já existe: não reenvia importação/criação
-        }
+      for (const tx of [...v.pending.values()]) {
         if (tx.wire) this._mpWsSend(tx.wire);
       }
     }
@@ -26340,92 +26504,33 @@ if (!owned) {
   }
   _v18OnAuthOk(msg) {
     const v = this._v18;
+    const wasSynced = v.synced;
     const accountId = String(msg.accountId || (msg.account && msg.account.id) || '').slice(0, 64);
     const secret = typeof msg.secret === 'string' ? msg.secret : '';
-    const recovery = typeof msg.recoveryCode === 'string' ? msg.recoveryCode : '';
+    // v18.3: segredo guardado em silêncio neste aparelho, nunca exibido.
     if (accountId && secret) this._v18StoreAccount(accountId, secret);
-    if (secret || recovery) {
-      v.secretOnce = { accountId, secret, recoveryCode: recovery, at: Date.now() };
-      this._mpSysMsg('🔐 Conta pronta! O código secreto e o código de recuperação aparecem UMA VEZ na aba Jogadores — copie e guarde fora do jogo. Quem tiver esses códigos entra na sua conta.');
-      this.notify('🔐 Conta criada/rotacionada: copie o segredo e o código de recuperação na aba Jogadores (mostrados uma vez).', true);
-    } else {
-      this._mpSysMsg('👤 Conta reconhecida pelo servidor.');
-    }
     if (msg.account && typeof msg.account === 'object') {
       v.account = msg.account;
-      if (msg.account.profile) this._v18AdoptProfile(msg.account.profile, msg.account.rev);
+      if (!v.account.exists) v.account.exists = true;
+    } else if (accountId) {
+      v.account = { exists: true, id: accountId,
+        profile: (v.account && v.account.profile) || null,
+        rev: (v.account && v.account.rev) || 0 };
     }
     if (msg.guild !== undefined) v.guild = this._v18NormalizeGuild(msg.guild || null, msg.guildInvites);
     if (msg.sessionToken && typeof msg.sessionToken === 'string') this._mpStoreSessionToken(msg.sessionToken);
-    this._mpRenderPanel(); this._mpSyncUi(true);
-  }
-  async _v18ImportSlot() {
-    const v = this._v18;
-    if (!this._v18ServerMode() || this._mp.status !== 'on') {
-      this.notify('👤 Importação só conectado ao servidor próprio.', true); return;
-    }
-    if (v.synced) { this.notify('👤 Este slot já está sincronizado com o perfil do servidor.', true); return; }
-    if (!v.importArmed) {
-      v.importArmed = true;
-      this._mpSysMsg('⚠️ Importar este slot para a conta do servidor é uma vez só: o perfil do servidor passa a valer neste modo. Os valores enviados serão validados e limitados pelo servidor — o que passar do limite não entra no perfil (moedas excedentes ficam em quarentena) e cada ajuste aparece no relatório de migração. Um backup completo do slot é feito antes, e seu save local continua intacto (ele volta ao desconectar). Toque de novo para confirmar.');
-      this._mpRenderPanel();
-      return;
-    }
-    v.importArmed = false;
-    try {
-      const snapshot = JSON.parse(JSON.stringify(this._captureFullSnapshot()));
-      await this.saver.createManualBackup(snapshot, 'pre-v18-import', this.saver.activeSlot);
-      this._mpSysMsg('💾 Backup pré-importação criado neste slot.');
-    } catch {
-      this.notify('⚠️ Não consegui criar o backup pré-importação; importação cancelada para proteger seu save.', true);
-      return;
-    }
-    const subset = this._v18Subset(this.state);
-    // Teto de mensagem do servidor (256KB): se o save for gigante, importa
-    // os peixes mais valiosos (o save local continua intacto com todos).
-    let trimmed = 0;
-    if (Array.isArray(subset.fishBag)) {
-      subset.fishBag = [...subset.fishBag].sort((a, b) => (b.value || 0) - (a.value || 0)).slice(0, 600);
-      while (JSON.stringify(subset).length > 235000 && subset.fishBag.length > 20) {
-        subset.fishBag = subset.fishBag.slice(0, Math.floor(subset.fishBag.length * 0.7));
-        trimmed++;
+    const prof = this._v18ProfileForCurrentSlot();
+    if (prof) {
+      this._v18AdoptProfile(prof, v.account && v.account.rev);
+      v.autoSyncing = false;
+      if (!wasSynced) {
+        this._mpSysMsg('🌐 Online pronto: identidade automática neste aparelho — perfil sincronizado, pesca e economia valem no servidor, sem conta nem códigos. Save local intacto.');
       }
-      if (trimmed) this._mpSysMsg('⚠️ Save muito grande p/ uma mensagem: a importação levou os peixes mais valiosos; seu save local continua com todos.');
+    } else if (this._v18ServerMode()) {
+      this._mpSysMsg('🌐 Identidade automática neste aparelho — sincronizando seu perfil automaticamente, sem conta, códigos ou importação manual.');
+      this._v18AutoSync();
     }
-    const opId = this._v18OpId('import');
-    const wire = { t: 'profile-import', opId, slotId: this.saver.activeSlot,
-      profile: subset, fingerprint: this._v18Fingerprint(subset) };
-    v.pending.set(opId, { kind: 'profile-import', payload: {}, applyLocal: null, wire,
-      onAck: null });
-    this._mpWsSend(wire);
-    this._mpSysMsg('👤 Importando este slot para a conta do servidor… aguardando confirmação.');
-  }
-  // v18.1: perfil nativo — começa do zero no servidor, sem importar o slot.
-  // O save local não é tocado; ao desconectar ele volta intacto, como na importação.
-  _v18CreateNativeProfile() {
-    const v = this._v18;
-    if (!this._v18ServerMode() || this._mp.status !== 'on') {
-      this.notify('👤 Perfil nativo só conectado ao servidor próprio.', true); return;
-    }
-    const existingProfile = v.account && v.account.profile;
-    if (v.synced || (existingProfile
-        && (!existingProfile.slotId || existingProfile.slotId === this.saver.activeSlot))) {
-      this.notify('👤 Esta conta já tem perfil no servidor neste slot.', true); return;
-    }
-    if (v.nativePending) { this.notify('👤 Criando o perfil nativo… aguardando o servidor.', true); return; }
-    const opId = this._v18OpId('native');
-    const wire = { t: 'profile-create-native', opId, slotId: this.saver.activeSlot };
-    v.nativePending = true;
-    v.pending.set(opId, { kind: 'profile-create-native', payload: {}, applyLocal: null, wire,
-      onAck: () => { v.nativePending = false; } });
-    const sent = this._mpWsSend(wire);
-    if (!sent) {
-      v.pending.delete(opId); v.nativePending = false;
-      this.notify('👤 Sem conexão com o servidor agora: perfil nativo não foi criado. Tente de novo conectado.', true);
-      return;
-    }
-    this._mpSysMsg('🛡️ Criando perfil nativo do servidor (começa do zero no servidor; seu save local continua intacto)… aguardando confirmação.');
-    this._mpRenderPanel();
+    this._mpRenderPanel(); this._mpSyncUi(true);
   }
   // Traduz os kinds internos da UI p/ o contrato do servidor (README §8.2):
   // buy{cat,id,qty}, equip{cat,id}, fav, aquarium{dir}, claim{source,id}...
@@ -26487,9 +26592,7 @@ if (!owned) {
       return r === undefined ? true : r;
     }
     if (!this._v18Synced()) {
-      const txt = '🖥️ Ação de economia bloqueada: você está no modo servidor próprio, mas o perfil da conta não está sincronizado (offline, sem conta ou sem importar o slot). Movimento e chat continuam; moedas/inventário só mudam com o servidor confirmando, para não bifurcar seu progresso.';
-      this.notify(txt, true);
-      this._mpSysMsg(txt);
+      this._v18SyncGate('Ação de economia');
       if (onAck) onAck(false, { reason: 'not-synced' });
       return false;
     }
@@ -26506,7 +26609,7 @@ if (!owned) {
   _econGate(kind) {
     if (!this._v18ServerMode()) return true;
     if (this._v18Synced()) return true;
-    this.notify('🖥️ Ação bloqueada no modo servidor próprio sem perfil sincronizado — conecte, entre na conta e importe/sincronize o slot. Nada foi alterado localmente.', true);
+    this._v18SyncGate('Ação de economia');
     return false;
   }
   _v18OnEconResult(msg) {
@@ -26520,11 +26623,11 @@ if (!owned) {
     if (ok) {
       if (profile) this._v18AdoptProfile(profile, msg.rev || (msg.account && msg.account.rev));
       else if (tx && tx.applyLocal) tx.applyLocal();
-      if ((tx && (tx.kind === 'profile-import' || tx.kind === 'profile-create-native'))
-          || msg.t === 'profile-import-result' || msg.t === 'profile-create-native-result'
-          || msg.t === 'profile-native-result') {
-        v.importArmed = false; v.nativePending = false;
-        const summary = this._v18MigrationSummary(profile);
+      if ((tx && tx.kind === 'profile-import')
+          || msg.t === 'profile-import-result') {
+        v.autoSyncing = false;
+        const summary = '🌐 Perfil sincronizado automaticamente — pesca e economia online liberadas, sem conta nem códigos. '
+          + this._v18MigrationSummary(profile);
         this.notify(summary, true);
         this._mpSysMsg(summary);
       } else if (msg.message) this.notify(String(msg.message).slice(0, 240), true);
@@ -26552,9 +26655,12 @@ if (!owned) {
       } catch {}
     } else if (String(msg.error || msg.code || msg.reason || '') === 'trade-requires-profile') {
       this._v18TradeRequiresProfile();
+    } else if (tx && (tx.kind === 'profile-import' || tx.kind === 'profile-auto-sync')) {
+      v.autoSyncing = false;
+      const txt = '🌐 A sincronização automática do perfil não concluiu agora. Tente de novo em instantes — se persistir, reconecte o online. Seu save local está intacto.';
+      this.notify(txt, true);
+      this._mpSysMsg(txt);
     } else {
-      if (tx && tx.kind === 'profile-import') v.importArmed = false;
-      if (tx && tx.kind === 'profile-create-native') v.nativePending = false;
       const why = String(msg.message || msg.reason || msg.error || 'recusada pelo servidor').slice(0, 200);
       this.notify(`🖥️ O servidor recusou a ação (${why}). Nada foi alterado.`, true);
       this._mpSysMsg(`🖥️ Transação recusada pelo servidor: ${why}. Seu inventário continua como estava.`);
@@ -26573,11 +26679,22 @@ if (!owned) {
       const m = id.match(/_(\d)$/);
       return m ? Number(m[1]) : (Number(p.tier) || 0);
     };
+    // v18.3: região explícita no contexto — em Vertigo as coordenadas da
+    // boia são locais da caverna e NÃO podem ser lidas como região da
+    // superfície; ghostPool marca boia dentro da poça neon (Serpente).
+    const _pool = this.inVertigo ? this._ghostBagPool() : null;
+    const _zone = this.inVertigo ? null
+      : this._getRegionAtCoords(this.fishing.bobberX, this.fishing.bobberY);
     return {
       rodId: st.equippedRod || '', baitId: this.fishing.pendingBait || st.equippedBait || '',
       enchantId: (st.rodEnchants && st.rodEnchants[st.equippedRod]) || '',
       bobber: [Math.round(this.fishing.bobberX), Math.round(this.fishing.bobberY)],
+      player: [Math.round(this.player.x), Math.round(this.player.y)],
       vertigo: Boolean(this.inVertigo),
+      region: this.inVertigo ? 'vertigo'
+        : ((_zone && _zone.inZone && _zone.region) ? _zone.region.id : 'ocean'),
+      ghostPool: Boolean(_pool && this._pointInGhostPool(
+        this.fishing.bobberX, this.fishing.bobberY, _pool)),
       luckPotionTier: tier(ap.luck), xpPotionTier: tier(ap.xp),
       hunt: Boolean(this.huntUntil && this.elapsed < this.huntUntil),
       playerHp: Math.round(st.playerHp ?? 100),
@@ -26818,7 +26935,7 @@ if (!owned) {
     if (this._v18.catchTicket) this._v18ClearCatchTicket();
     if (!this._v18Synced()) {
       this.resetFishing();
-      this.notify('🖥️ Pesca bloqueada no modo servidor próprio sem perfil sincronizado: o peixe escapou sem recompensa local. Conecte e sincronize a conta para pescar valendo no servidor.', true);
+      this._v18SyncGate('Pesca online', 'O peixe escapou sem recompensa local.');
       this._updateHUD();
       return;
     }
@@ -27421,7 +27538,7 @@ if (!owned) {
   _v18RevalidateProfile() {
     const v = this._v18;
     if (!this._v18Synced()) {
-      this.notify('⚖️ Revalidação só com o perfil sincronizado no servidor próprio.', true);
+      this._v18SyncGate('Revalidação');
       return;
     }
     if (v.revalidatePending) {
@@ -27549,23 +27666,26 @@ if (!owned) {
       el.classList.add('oo-ceremony-hide');
     }, 4200);
   }
-  /* ===== Conta: UI no painel online (aba Jogadores) ===== */
+  /* ===== v18.3: identidade automática — UI simples (aba Jogadores) =====
+     Sem registrar/entrar/recuperar/rotacionar/revogar/importar/perfil
+     nativo, sem segredo ou código de recuperação exibidos. Só o estado:
+     identidade automática neste aparelho + perfil sincronizado/sincronizando
+     (+ classe/quarentena pequenos, quando existirem). */
   _v18RenderAccount(box) {
     const v = this._v18;
     const serverMode = this._v18ServerMode();
-    box.appendChild(this._mpEl('div', 'oo-mp-sec', '👤 Conta do servidor (v18.1.1)'));
+    box.appendChild(this._mpEl('div', 'oo-mp-sec', '🌐 Online neste aparelho (v18.3)'));
     if (!serverMode) {
       box.appendChild(this._mpEl('div', 'oo-mp-note',
-        'Modo público (broker): sem conta e sem autoridade — seu progresso é só local, como sempre. Conta, perfil autoritativo, atividades e guildas só existem no servidor próprio (cole o endereço wss:// em Configurações).'));
+        'Modo público (broker): sem autoridade — seu progresso é só local, como sempre. Identidade automática, perfil sincronizado, atividades e guildas só existem no servidor próprio (cole o endereço wss:// em Configurações).'));
       return;
     }
-    const stored = this._v18StoredAccount();
     const acc = v.account;
     const status = this._v18Synced()
-      ? `🟢 Perfil sincronizado${acc && acc.rev ? ` (rev ${acc.rev})` : ''} — economia e pesca valem no servidor. Save local preservado.`
+      ? `🟢 Identidade automática neste aparelho — perfil sincronizado${acc && acc.rev ? ` (rev ${acc.rev})` : ''}. Pesca e economia valem no servidor, direto, sem conta nem códigos. Save local preservado.`
       : this._mp.status === 'on'
-        ? (acc && acc.exists ? '🟡 Conta existe, perfil ainda não sincronizado/importado.' : '🟡 Conectado, sem conta sincronizada neste servidor.')
-        : '🔴 Offline do servidor: movimento/chat local seguem, economia e pesca autoritativa bloqueadas até reconectar.';
+        ? '🟡 Identidade automática neste aparelho — sincronizando seu perfil automaticamente… pesca e economia liberam em instantes, sem você fazer nada.'
+        : '🔴 Offline do servidor agora: a identidade automática fica neste aparelho e o perfil sincroniza sozinho ao reconectar. Save e jogo solo intactos; pesca e economia do servidor aguardam a conexão.';
     box.appendChild(this._mpEl('div', 'oo-mp-note', status));
     const meta = this._v18ProfileMeta();
     if (meta && (meta.origin || meta.migrationClass)
@@ -27576,8 +27696,8 @@ if (!owned) {
         + (cls === 'native-verified'
           ? ' — este perfil nasceu no servidor e só progride com ações confirmadas por ele.'
           : cls === 'migrated-evidence'
-            ? ' — este perfil veio da importação do seu slot, com evidências aceitas pelo servidor.'
-            : ' — este perfil veio da importação do seu slot, ainda sem evidências suficientes p/ o servidor. Limites e quarentena podem ser mais rígidos até revalidar.')));
+            ? ' — este perfil veio da sincronização automática do seu slot, com evidências aceitas pelo servidor.'
+            : ' — este perfil veio da sincronização automática do seu slot, ainda sem evidências suficientes p/ o servidor. Limites e quarentena podem ser mais rígidos até revalidar.')));
       const quarantine = this._v18QuarantineLines(meta);
       if (quarantine.length) {
         box.appendChild(this._mpEl('div', 'oo-mp-note',
@@ -27608,7 +27728,7 @@ if (!owned) {
           ? ` em ${new Date(Number(mig.importedAt)).toLocaleString('pt-BR')}` : '';
         if (!report.length) {
           box.appendChild(this._mpEl('div', 'oo-mp-sub',
-            `🧾 Relatório de migração${when}: nenhum ajuste foi necessário — todos os valores importados estavam dentro dos limites.`));
+            `🧾 Relatório de migração${when}: nenhum ajuste foi necessário — todos os valores sincronizados estavam dentro dos limites.`));
         } else {
           const det = this._mpEl('details', 'oo-mp-note');
           const sum = this._mpEl('summary', '',
@@ -27630,60 +27750,18 @@ if (!owned) {
         }
       }
     }
-    if (stored) box.appendChild(this._mpEl('div', 'oo-mp-sub', `Conta guardada neste aparelho: ${stored.accountId} (segredo nunca é exibido).`));
-    if (v.secretOnce) {
-      const s = v.secretOnce;
-      const warn = this._mpEl('div', 'oo-mp-note oo-secret-once',
-        `🔐 MOSTRADO UMA VEZ — copie agora e guarde fora do jogo!\nConta: ${s.accountId || '(ver acima)'}\nSegredo: ${s.secret || '(não enviado)'}\nCódigo de recuperação: ${s.recoveryCode || '(não enviado)'}\nQuem tiver esses códigos entra na sua conta. Não compartilhe.`);
-      warn.style.whiteSpace = 'pre-line';
-      box.appendChild(warn);
-      const row = this._mpEl('div', 'oo-mp-row');
-      row.appendChild(this._mpBtn('📋 Copiar segredo + recuperação', 'v18-copy-secret'));
-      row.appendChild(this._mpBtn('Já guardei, esconder', 'v18-hide-secret', '', 'oo-ghost'));
-      box.appendChild(row);
-    }
-    const btns = this._mpEl('div', 'oo-mp-row');
-    if (!stored) btns.appendChild(this._mpBtn('📝 Registrar conta', 'v18-register', '', '', this._mp.status !== 'on'));
-    if (stored && !this._v18Synced()) btns.appendChild(this._mpBtn('🔑 Entrar com conta guardada', 'v18-login-stored'));
-    if (stored) {
-      btns.appendChild(this._mpBtn('🔄 Rotacionar segredo', 'v18-rotate', '', 'oo-ghost', this._mp.status !== 'on'));
-      btns.appendChild(this._mpBtn('🚫 Revogar sessões', 'v18-revoke', '', 'oo-danger', this._mp.status !== 'on'));
-    }
-    box.appendChild(btns);
-    // recuperação
-    const recRow = this._mpEl('div', 'oo-mp-row');
-    const recId = this._mpEl('input', 'oo-mp-input'); recId.id = 'oo-v18-rec-id';
-    recId.placeholder = 'ID da conta'; recId.maxLength = 64;
-    const recCode = this._mpEl('input', 'oo-mp-input'); recCode.id = 'oo-v18-rec-code';
-    recCode.placeholder = 'código de recuperação'; recCode.maxLength = 128;
-    recRow.appendChild(recId); recRow.appendChild(recCode);
-    recRow.appendChild(this._mpBtn('Recuperar', 'v18-recover', '', 'oo-ghost', this._mp.status !== 'on'));
-    box.appendChild(recRow);
-    // importação / pendências
-    const profileForSlot = acc && acc.profile
-      && (!acc.profile.slotId || acc.profile.slotId === this.saver.activeSlot);
-    if (acc && acc.exists && !profileForSlot && !v.synced) {
-      const row = this._mpEl('div', 'oo-mp-row');
-      row.appendChild(this._mpBtn(v.importArmed ? '⚠️ Confirmar importação deste slot' : '⬆️ Importar este slot (uma vez, com backup)',
-        'v18-import', '', v.importArmed ? 'oo-danger' : '', this._mp.status !== 'on'));
-      row.appendChild(this._mpBtn(v.nativePending ? '🛡️ Criando perfil nativo…' : '🛡️ Começar perfil nativo do servidor',
-        'v18-create-native', '', 'oo-ghost', this._mp.status !== 'on' || v.nativePending));
-      box.appendChild(row);
-      box.appendChild(this._mpEl('div', 'oo-mp-sub',
-        'A conta ainda não tem perfil neste slot. Importar envia moedas, inventário e progresso deste slot para o servidor (backup forçado antes) — os valores serão validados e limitados pelo servidor, o excedente fica em quarentena e cada ajuste aparece no relatório de migração. Ou comece um perfil nativo do servidor, do zero, sem importar nada. Nos dois casos, depois o perfil do servidor vale neste modo e seu save local continua intacto, voltando ao desconectar.'));
-    }
     const claims = (acc && Array.isArray(acc.pendingClaims)) ? acc.pendingClaims : [];
     if (claims.length) {
       box.appendChild(this._mpEl('div', 'oo-mp-sec', `🎁 Recompensas pendentes (${claims.length})`));
       claims.slice(0, 10).forEach((c) => {
         box.appendChild(this._mpRow(this._v18ClaimLabel(c),
-          c.credited ? 'já creditada no perfil — confirme o recebimento' : 'aguardando importar o slot p/ creditar',
+          c.credited ? 'já creditada no perfil — confirme o recebimento' : 'aguardando a sincronização automática do perfil p/ creditar',
           c.credited ? [ this._mpBtn('Confirmar', 'v18-claim-pending', String(c.claimId || '')) ] : []));
       });
     }
     if (v.pending.size) {
       box.appendChild(this._mpEl('div', 'oo-mp-sub',
-        `⏳ ${v.pending.size} transação(ões) aguardando confirmação do servidor (reenviadas ao reconectar).`));
+        `⏳ ${v.pending.size} sincronização/transação(ões) aguardando confirmação do servidor (reenviadas ao reconectar).`));
     }
   }
   /* ===== Atividades (Fase 2) ===== */
@@ -27817,13 +27895,13 @@ if (!owned) {
     fill.style.width = `${pct}%`;
     meterEl.appendChild(fill);
     box.appendChild(meterEl);
-    // Resgates pendentes da conta
+    // Resgates pendentes do perfil
     const claims = (this._v18.account && Array.isArray(this._v18.account.pendingClaims))
       ? this._v18.account.pendingClaims : [];
     if (claims.length) {
       sec('🎁 Recompensas pendentes');
       claims.slice(0, 10).forEach(c => {
-        row(this._v18ClaimLabel(c), c.credited ? 'já creditada no perfil — toque p/ confirmar' : 'aguardando perfil importado',
+        row(this._v18ClaimLabel(c), c.credited ? 'já creditada no perfil — toque p/ confirmar' : 'aguardando a sincronização automática do perfil',
           c.credited ? [ this._mpBtn('Confirmar', 'v18-claim-pending', String(c.claimId || '')) ] : []);
       });
     }
@@ -27951,8 +28029,20 @@ if (!owned) {
   _v18OnServerExtra(msg) {
     const v = this._v18;
     if (msg.t === 'auth-ok') { this._v18OnAuthOk(msg); return true; }
-    if (msg.t === 'econ-result' || msg.t === 'profile-import-result'
-        || msg.t === 'profile-create-native-result' || msg.t === 'profile-native-result') {
+    if (msg.t === 'profile-auto-sync-result') { this._v18OnAutoSyncResult(msg); return true; }
+    if (msg.t === 'error' && this._v18SyncPending()) {
+      // Servidor antigo pode recusar o profile-auto-sync com erro genérico
+      // (unknown-message/not-authenticated/...): cai p/ o import silencioso.
+      const code = String(msg.code || msg.error || msg.reason || '');
+      const opId = String(msg.opId || '');
+      const tx = opId ? v.pending.get(opId) : null;
+      if ((tx && tx.kind === 'profile-auto-sync')
+          || (!opId && /unknown|not-authenticated|unauthorized|unsupported/i.test(code))) {
+        this._v18OnAutoSyncResult(Object.assign({}, msg, { ok: false }));
+        return true;
+      }
+    }
+    if (msg.t === 'econ-result' || msg.t === 'profile-import-result') {
       this._v18OnEconResult(msg); return true;
     }
     if (typeof msg.t === 'string' && msg.t.startsWith('trade-')
@@ -28057,47 +28147,7 @@ if (!owned) {
     const v = this._v18;
     const val = (id) => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
     switch (act) {
-      case 'v18-register':
-        if (this._mp.status !== 'on') { this._mpSysMsg('👤 Conecte ao servidor próprio para registrar a conta.'); break; }
-        this._mpWsSend({ t: 'auth-register', opId: this._v18OpId('auth'), slotId: this.saver.activeSlot });
-        this._mpSysMsg('👤 Registrando conta no servidor…');
-        break;
-      case 'v18-login-stored':
-        this._mpSysMsg('🔑 Reconectando com a conta guardada neste aparelho…');
-        this._mpDisconnect(false);
-        if (this._mpCfg().enabled) { this._mp.retryAt = 0; this._mpConnect(); }
-        break;
-      case 'v18-recover': {
-        const accountId = val('oo-v18-rec-id'), recoveryCode = val('oo-v18-rec-code');
-        if (!accountId || !recoveryCode) { this._mpSysMsg('🔐 Informe o ID da conta e o código de recuperação.'); break; }
-        this._mpWsSend({ t: 'auth-recover', opId: this._v18OpId('auth'), accountId, recoveryCode });
-        this._mpSysMsg('🔐 Pedindo recuperação da conta ao servidor…');
-        break;
-      }
-      case 'v18-rotate':
-        this._mpWsSend({ t: 'auth-revoke', opId: this._v18OpId('auth'), rotate: true });
-        this._mpSysMsg('🔄 Rotacionando o segredo da conta… o novo aparece uma vez.');
-        break;
-      case 'v18-revoke':
-        this._mpWsSend({ t: 'auth-revoke', opId: this._v18OpId('auth'), rotate: false });
-        this._mpSysMsg('🚫 Revogando outras sessões da conta…');
-        break;
-      case 'v18-copy-secret': {
-        const s = v.secretOnce;
-        if (s) {
-          const text = `Ocean Odyssey — conta ${s.accountId}\nSegredo: ${s.secret}\nRecuperação: ${s.recoveryCode}`;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(
-              () => this.notify('📋 Copiado! Guarde fora do jogo, em lugar seguro.', true),
-              () => this.notify('⚠️ Não consegui copiar automaticamente — copie manualmente do painel.', true));
-          } else this.notify('⚠️ Cópia automática indisponível neste navegador — copie manualmente do painel.', true);
-        }
-        break;
-      }
-      case 'v18-hide-secret': v.secretOnce = null; break;
-      case 'v18-import': this._v18ImportSlot(); break;
       case 'v18-revalidate': this._v18RevalidateProfile(); break;
-      case 'v18-create-native': this._v18CreateNativeProfile(); break;
       case 'v18-claim-pending':
         this._mpWsSend({ t: 'claim-ack', opId: this._v18OpId('ack'), claimId: arg });
         break;
@@ -28968,7 +29018,8 @@ if (!owned) {
         x: p.x, y: p.y, vx: p.vx, vy: p.vy, dir: p.d, state: p.s,
         vertigo: p.v, inBoat: p.ib, angle: p.ang, boatSpeed: p.bs,
         lastRod: p.lrod, rodState: p.rs, bobber: p.bob, moving: p.mv,
-        diving: p.dv, teleport: p.tp, suit: p.suit, mask: p.mask, tank: p.tank });
+        diving: p.dv, teleport: p.tp, suit: p.suit, mask: p.mask, tank: p.tank,
+        lantern: p.lt, guildTag: p.gt, companion: p.comp });
     };
     ws.onmessage = (e) => {
       if (mp.ws !== ws || mp.connGen !== gen) return;
@@ -29358,6 +29409,7 @@ if (!owned) {
       payload.ib, payload.bt, payload.rod, payload.lrod, payload.rs,
       payload.bob ? payload.bob.join(',') : '', payload.mv, payload.dv,
       payload.tp, payload.suit, payload.lt, payload.mask, payload.tank,
+      payload.gt, payload.comp,
       payload.ap.o, payload.ap.sk, payload.ap.ha, payload.ap.ht, payload.ap.hs,
       payload.ap.g, payload.ap.fc, payload.ap.om, payload.ap.pm, payload.ap.pc, payload.ap.bm, payload.ap.ac].join('|');
     const posKey = [payload.x, payload.y, payload.ang, payload.bs].join('|');
@@ -30819,11 +30871,11 @@ if (!owned) {
     const serverCfg = this._mpServerMode();
     const serverOn = mp.mode === 'server' && mp.status === 'on';
     box.appendChild(this._mpEl('div', 'oo-mp-note', serverOn
-      ? '🔄 Trocas reais pelo servidor próprio, só entre perfis autoritativos sincronizados: ele guarda as ofertas, as confirmações e só transfere quando os dois confirmam a mesma oferta. O caminho legado foi desativado por segurança. ⚠️ VARAS NUNCA podem ser trocadas. Peixes favoritos ⭐ também não entram.'
+      ? '🔄 Trocas reais pelo servidor próprio, só entre perfis sincronizados automaticamente: ele guarda as ofertas, as confirmações e só transfere quando os dois confirmam a mesma oferta. O caminho legado foi desativado por segurança. ⚠️ VARAS NUNCA podem ser trocadas. Peixes favoritos ⭐ também não entram.'
       : serverCfg
         ? '🔄 Trocas reais só funcionam conectado ao servidor próprio (agora você está sem conexão com ele). Conecte e tente de novo — nenhum item é movido sem o servidor confirmar.'
         : cfg.enabled
-          ? '🔄 Trocas reais só no servidor próprio, entre perfis autoritativos sincronizados. No modo público (broker) não há autoridade para validar a troca nem impedir duplicação, então trocas ficam desativadas aqui e o caminho legado foi desativado por segurança. Hospede o servidor do Ocean Odyssey e cole o endereço wss:// em Configurações.'
+          ? '🔄 Trocas reais só no servidor próprio, entre perfis sincronizados automaticamente. No modo público (broker) não há autoridade para validar a troca nem impedir duplicação, então trocas ficam desativadas aqui e o caminho legado foi desativado por segurança. Hospede o servidor do Ocean Odyssey e cole o endereço wss:// em Configurações.'
           : '🔄 Trocas reais só no servidor próprio, com o online ligado. Ligue o online em Configurações e use o endereço do seu servidor.'));
     if (mp.tradeResult) {
       box.appendChild(this._mpEl('div', 'oo-mp-note', mp.tradeResult));
@@ -31157,7 +31209,7 @@ if (!owned) {
       }
     } else if (act === 'trade-confirm') {
       if (this._v18ServerMode() && !this._v18Synced()) {
-        this._mpSysMsg('🔄 Troca bloqueada: perfil da conta não sincronizado no servidor. Sincronize na aba Jogadores — nenhum item foi movido.');
+        this._v18SyncGate('Troca', 'Nenhum item foi movido.');
         this._mpRenderPanel(); return;
       }
       const tr = mp.trade;
@@ -31207,7 +31259,7 @@ if (!owned) {
           'canceled': 'a troca foi cancelada',
           'declined': 'a troca foi recusada',
           'invalid-offer': 'uma oferta era inválida',
-          'trade-requires-profile': 'trocas só entre perfis autoritativos sincronizados (caminho legado desativado por segurança)',
+          'trade-requires-profile': 'trocas só entre perfis sincronizados automaticamente — aguarde a sincronização dos dois e tente de novo (caminho legado desativado por segurança)',
           'item-missing': 'um item ofertado não estava mais no inventário'
         };
         const reason = reasons[String(msg.reason || '')] || 'o servidor encerrou a negociação';
