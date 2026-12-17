@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v18.3 SEM CONTA — ONLINE DIRETO</title>
+<title>Ocean Odyssey v18.3.1 PESCA ONLINE CORRIGIDA</title>
 <style>
   :root {
     color-scheme: dark;
@@ -3629,7 +3629,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v18.3 SEM CONTA — ONLINE DIRETO</div>
+  <div class="title-badge">OCEAN ODYSSEY v18.3.1 PESCA ONLINE CORRIGIDA</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -5202,6 +5202,10 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v18.3.1', title: 'Pesca Online Corrigida', items: [
+    'PESCA ONLINE NO RITMO CERTO 🎣: corrigido o minigame online que disparava para 99% e ficava pescando sozinho em loop com avisos repetidos. A causa era o relógio da sessão começar antes da intro da fisgada: a primeira amostra chegava «atrasada» ao servidor, toda captura voltava incompleta e o jogo retomava em 99% infinitamente. Agora o relógio começa quando o minigame começa, a velocidade do progresso online é a mesma do solo e uma fisgada gera no máximo uma captura.',
+    'SEM LOOP E SEM AVISO REPETIDO 🛡️: se o servidor pedir mais amostras, o jogo tenta poucas vezes e, se não resolver, encerra a pesca com um único aviso e libera a vara — nunca mais retoma sozinho para sempre. Solo, Vertigo e a decisão do servidor sobre captura/fuga continuam iguais. Servidor atualizado para 18.3.1 junto.'
+  ] },
   { version: 'v18.3', title: 'Sem Conta: Online Direto', items: [
     'SEM CONTA, SEM CÓDIGOS, SEM IMPORTAÇÃO MANUAL 🌐: acabou o registro de conta, o código secreto, o código de recuperação e o botão de importar slot. Ao conectar no servidor próprio, sua identidade é automática neste aparelho e seu perfil sincroniza sozinho — é só entrar e pescar online direto.',
     'PESCA ONLINE DIRETO 🎣: nada de «sem perfil sincronizado» travando a pescaria por falta de cadastro. Se o perfil ainda estiver sincronizando, o jogo avisa para tentar de novo em instantes e conclui a sincronização automaticamente, sem você tocar em nada.',
@@ -10147,7 +10151,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.3 SEM CONTA — ONLINE DIRETO, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.3.1 PESCA ONLINE CORRIGIDA, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10410,7 +10414,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.3 SEM CONTA — ONLINE DIRETO, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.3.1 PESCA ONLINE CORRIGIDA, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -14205,6 +14209,16 @@ c.claimed = true;
         f.state = 'reeling';
         this.reelingInput = this._isFishHeld();
         this._el('mg-fish-hint').textContent = '';
+        // v18.3.1: o relógio da sessão do servidor começa AGORA (minigame),
+        // não no ticket: a intro de 1s fazia a 1ª amostra chegar «atrasada»
+        // (stream-late-start) e toda captura online voltava incompleta,
+        // retomando em 99% em loop infinito com avisos repetidos.
+        const _sess = this._v18 && this._v18.catchTicket
+          && this._v18.catchTicket.session;
+        if (_sess && !_sess.pseudo && (_sess.samples || 0) === 0) {
+          _sess.receivedAtPerf = performance.now();
+          _sess.schedIdx = 0;
+        }
         this._v18StartCatchProgressStream();
       }
     } else if (f.state === 'reeling') {
@@ -14297,11 +14311,20 @@ c.claimed = true;
       if (f._boltCd > 0) f._boltCd -= dt;
       if (f.freezeTimer > 0) f.freezeTimer -= dt;
       if (f.slashGrace > 0) f.slashGrace -= dt;
-      const springK = _isSerpente ? (f._serpSpringK || 6) : (2.2 + motion * 1.6) * this._fishBehavior(f.targetFish).spring;
-      const damping = _isSerpente ? (f._serpDamping || 2.2) : 3.8;
+      // v18.3.1: com sessão do servidor, a física visual usa EXATAMENTE os
+      // parâmetros da sessão (antes ignorava e o peixe da tela divergia do
+      // replay do servidor, gerando incompleto mesmo jogando certo).
+      const springK = (_srvSession && _srvSession.springK)
+        ? _srvSession.springK
+        : (_isSerpente ? (f._serpSpringK || 6) : (2.2 + motion * 1.6) * this._fishBehavior(f.targetFish).spring);
+      const damping = (_srvSession && _srvSession.damping)
+        ? _srvSession.damping
+        : (_isSerpente ? (f._serpDamping || 2.2) : 3.8);
       const fishForce = (f.fishTarget - f.fishPos) * springK - f.fishVel * damping;
       f.fishVel += fishForce * dt;
-      const maxFishVel = _isSerpente ? (f._serpMaxVel || 0.85) : (0.22 + motion * 0.16) * this._fishBehavior(f.targetFish).vel;
+      const maxFishVel = (_srvSession && _srvSession.maxVel)
+        ? _srvSession.maxVel
+        : (_isSerpente ? (f._serpMaxVel || 0.85) : (0.22 + motion * 0.16) * this._fishBehavior(f.targetFish).vel);
       f.fishVel = Math.max(-maxFishVel, Math.min(maxFishVel, f.fishVel));
       if (!(f.stunTimer > 0) && !(f.freezeTimer > 0)) f.fishPos += f.fishVel * dt; else f.fishVel = 0;
       if (f.fishPos < 0.04) { f.fishPos = 0.04; f.fishVel *= -0.35; }
@@ -14337,7 +14360,7 @@ c.claimed = true;
         && Date.now() < this._v18.catchTicket.claimNotBefore;
       if (_claimGate) {
         // janela do incompleto: segura nos extremos e segue enviando amostras
-        f.progress = Math.max(0.01, Math.min(0.99, f.progress));
+        f.progress = Math.max(0.01, Math.min(0.95, f.progress));
         this._setFishingProgress(f.progress);
       } else if (f.progress >= 1) {
         this._completeCatch();
@@ -26721,12 +26744,10 @@ if (!owned) {
       .filter(Boolean)
       .sort((a, b) => a.atMs - b.atMs);
     const startedAt = Number(raw.startedAt) || 0;
-    // alinha o relógio local ao início da sessão no servidor (se plausível)
-    let initialElapsed = 0;
-    if (startedAt > 0) {
-      const diff = Date.now() - startedAt;
-      if (diff >= 0 && diff <= 10000) initialElapsed = diff;
-    }
+    // v18.3.1: relógio local da sessão nasce no minigame (ver bite->reeling);
+    // alinhar ao startedAt somava intro+latência às amostras e o replay do
+    // servidor recusava tudo como stream-late-start.
+    const initialElapsed = 0;
     return {
       sessionId: String(raw.sessionId || '').slice(0, 80),
       seed: raw.seed ?? null,
@@ -26739,6 +26760,8 @@ if (!owned) {
       decayRate: num(raw.decayRate, 0, 2),
       schedule,
       serpente: raw.serpente === true,
+      springK: num(raw.springK, 0.5, 80), damping: num(raw.damping, 0.5, 20),
+      maxVel: num(raw.maxVel, 0.05, 3),
       receivedAtPerf: performance.now() - initialElapsed,
       seq: Math.max(0, Math.floor(Number(raw.nextSeq ?? raw.initialSeq) || 0)),
       schedIdx: 0, samples: 0, finalSent: false, buffer: []
@@ -26851,7 +26874,12 @@ if (!owned) {
       session.finalSent = true;
     } else if (v.catchTicket.claimed) return false;
     session.samples++;
-    const sample = { seq: session.seq++, elapsedMs: this._v18CatchElapsedMs(session),
+    // v18.3.1: elapsedMs estritamente crescente (duas amostras no mesmo ms
+    // eram recusadas e quebravam a sequência inteira no servidor)
+    const _elapsed = Math.max(this._v18CatchElapsedMs(session),
+      (session.lastElapsedMs || -1) + 1);
+    session.lastElapsedMs = _elapsed;
+    const sample = { seq: session.seq++, elapsedMs: _elapsed,
       barPos: Math.max(0, Math.min(1, Number(this.fishing.barPos) || 0)) };
     if (!Array.isArray(session.buffer)) session.buffer = [];
     session.buffer.push(sample);
@@ -27296,7 +27324,7 @@ if (!owned) {
     f.fishTarget = Number.isFinite(snap.fishTarget) ? snap.fishTarget : f.fishPos;
     // progresso fora dos extremos p/ dar tempo das amostras que faltam
     const prog = Number.isFinite(snap.progress) ? snap.progress : 0.2;
-    f.progress = Math.max(0.05, Math.min(0.95, prog));
+    f.progress = Math.max(0.05, Math.min(0.8, prog));
     f.stunTimer = 0; f.freezeTimer = 0; f.slashGrace = Math.max(f.slashGrace || 0, 0.4);
     f.perfectEligible = snap.perfectEligible === true;
     this.reelingInput = false;
@@ -27330,6 +27358,17 @@ if (!owned) {
     if (ticket.session) ticket.session.finalSent = false;
     this._v18ApplyCatchResume(msg, { resend: true });
     ticket.incompleteAttempts = (ticket.incompleteAttempts || 0) + 1;
+    // v18.3.1 anti-loop: incompleto repetido encerra a pesca (cancelamento
+    // explícito + vara liberada) em vez de retomar em 99% para sempre.
+    if (ticket.incompleteAttempts > 3 && !ticket.lineBreak) {
+      ticket.claimed = false;
+      this._v18SendCatchCancel('incompleto-repetido');
+      this.resetFishing();
+      document.body.classList.remove('fishing-focus');
+      this.notify('🎣 O servidor não conseguiu confirmar esta pesca: ela foi encerrada sem recompensa e sua vara está liberada. Lance de novo.', true);
+      this._updateHUD();
+      return;
+    }
     const resume = (msg.resume && typeof msg.resume === 'object') ? msg.resume : {};
     const serverDelay = Number(msg.retryAfterMs ?? msg.retryInMs
       ?? resume.retryAfterMs ?? resume.minRemainingMs ?? 0) || 0;
@@ -27346,7 +27385,9 @@ if (!owned) {
       ticket.retryTimer = setTimeout(() => { this._v18SendCatchClaim(); }, delay);
       return;
     }
-    this.notify(`🎣 Captura incompleta no servidor${why ? ` (${why})` : ''}: sua pesca foi preservada — continue no minigame que a confirmação é tentada de novo.`, true);
+    if (ticket.incompleteAttempts === 1) {
+      this.notify('🎣 Confirmando a captura com o servidor… continue no minigame.', false);
+    }
     if (this.fishing && ['bite', 'reeling'].includes(this.fishing.state)) {
       this._v18StartCatchProgressStream(); // já está no minigame: segue enviando
     } else if (ticket.snapshot || ticket.session) {
