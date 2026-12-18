@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v18.4.3</title>
+<title>Ocean Odyssey v18.4.4</title>
 <style>
   :root {
     color-scheme: dark;
@@ -3629,7 +3629,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v18.4.3</div>
+  <div class="title-badge">OCEAN ODYSSEY v18.4.4</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -5202,6 +5202,11 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v18.4.4', title: 'Recast Rápido Igual ao Offline', items: [
+    'ARREMESSO SEGUIDO SEM PERDER O PEIXE 🎣: terminar uma captura online e jogar a vara de novo na hora não faz mais o peixe escapar instantaneamente. Se o servidor ainda estiver confirmando a captura anterior, com a isca reservada ou a presença atrasada, a fisgada espera em silêncio e tenta de novo sozinha — igual ao offline, na superfície e em Vertigo.',
+    'ISCA RESERVADA NÃO CANCELA A FISGADA 🪱: se a última isca ainda estiver reservada pela confirmação anterior, a pescaria nova segue sem isca em vez de perder o peixe na hora. Nenhuma isca rende duas pescarias e nenhuma recompensa é concedida sem o servidor.',
+    'PRESERVADO 🛡️: peixe na tela na hora, vara livre, confirmação em segundo plano, protocolo 19, barcos e casco, solo, Vertigo, Aurora, save e os 3 slots. Servidor atualizado para 18.4.4 junto.'
+  ]},
   { version: 'v18.4.3', title: 'Peixe na Bolsa e Vara Livre', items: [
     'VARA LIVRE NA HORA 🎣: venceu o minigame online, a vara libera no mesmo instante para o próximo arremesso — a confirmação da captura roda em segundo plano, sem travar a pesca enquanto o servidor responde. Dá para pescar de novo com a captura anterior ainda confirmando.',
     'PEIXE NA BOLSA 🐟: captura confirmada pelo servidor entra no inventário de forma garantida (conferência pelo identificador único do peixe), mesmo se a resposta atrasar, se perder ou chegar durante a pescaria seguinte — uma única vez, sem duplicar e sem item falso se o servidor recusar.',
@@ -10175,7 +10180,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.3, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.4, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10438,7 +10443,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.3, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.4, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -26234,9 +26239,9 @@ if (!owned) {
     this._v18InitStage('incompatible');
     if (!v.incompatibleWarned) {
       v.incompatibleWarned = true;
-      const txt = '⚠️ Servidor antigo/incompatível com esta versão do jogo (v18.4.3): '
+      const txt = '⚠️ Servidor antigo/incompatível com esta versão do jogo (v18.4.4): '
         + 'a pesca e a economia online ficam bloqueadas até o servidor ser atualizado '
-        + 'para a 18.4.3. O jogo solo continua normal e seu save está intacto.'
+        + 'para a 18.4.4. O jogo solo continua normal e seu save está intacto.'
         + (detail ? ` (${String(detail).slice(0, 80)})` : '');
       this.notify(txt, true);
       this._mpSysMsg(txt);
@@ -26295,9 +26300,15 @@ if (!owned) {
     // - aquário do servidor é lista de uids (peixe continua na bolsa lá);
     //   aqui vira lista de objetos e sai da bolsa, como no solo.
     if (Array.isArray(this.state.fishBag)) {
+      // v18.4.4: mapas de lookup — bolsa grande nao pode travar a tela
+      // (find por peixe era O(bolsa x especies) a cada ack).
+      if (!this._fishDefById) {
+        this._fishDefById = new Map(FISH_DATABASE.map(x => [x.id, x]));
+        this._mutById = new Map(MUTATIONS.map(m => [m.id, m]));
+      }
       for (const f of this.state.fishBag) {
-        const def = FISH_DATABASE.find(x => x.id === f.fishId);
-        const mut = MUTATIONS.find(m => m.id === f.mutation) || MUTATIONS[0];
+        const def = this._fishDefById.get(f.fishId);
+        const mut = this._mutById.get(f.mutation) || MUTATIONS[0];
         if (def) { f.name = f.name || def.name; f.color = def.color; f.shape = f.shape || def.shape; }
         f.mutationName = mut.name; f.mutationColor = mut.color;
       }
@@ -26730,7 +26741,7 @@ if (!owned) {
   _v18SyncGate(what, extra) {
     if (this._v18Synced()) return false;
     if (this._v18 && this._v18.incompatible) {
-      const txt = `⚠️ ${what} bloqueado(a): servidor antigo/incompatível com a v18.4.3. `
+      const txt = `⚠️ ${what} bloqueado(a): servidor antigo/incompatível com a v18.4.4. `
         + 'Atualize o servidor para liberar o online; o solo continua normal e seu save está intacto.';
       this.notify(txt, true); this._mpSysMsg(txt);
       return true;
@@ -27132,6 +27143,7 @@ if (!owned) {
     if (ticket) {
       clearTimeout(ticket.claimTimer);
       clearTimeout(ticket.retryTimer);
+      clearTimeout(ticket.ticketRetryTimer);
       clearTimeout(ticket.cancelTimer);
       clearTimeout(ticket.statusTimer);
       const list = this._v18PendingCatches();
@@ -27395,6 +27407,80 @@ if (!owned) {
     if (cutDue) this._v18ApplyScheduledCut(f, cutDue);
     return elapsedMs;
   }
+  // v18.4.4: pedido de ticket com retry silencioso. Recast rapido apos
+  // uma captura pode bater em rejeicao TRANSITORIA do servidor (ticket
+  // anterior ainda processando o claim, isca reservada pela confirmacao
+  // em segundo plano, presenca atrasada, rate-limit). Antes, qualquer
+  // rejeicao virava "o peixe escapou" na hora, e arremessar de novo
+  // continuava falhando ate a confirmacao anterior "carregar". Agora a
+  // fisgada fica pendente (boia na agua) e o pedido repete sozinho, com
+  // o MESMO opId (idempotente: se o servidor ja criou, devolve o mesmo
+  // ticket), ate o servidor aceitar ou o prazo acabar. Superficie e
+  // Vertigo usam o mesmo caminho.
+  _v18SendCatchTicketRequest(ticket) {
+    const v = this._v18;
+    if (!ticket || v.catchTicket !== ticket || ticket.ticketId
+        || ticket.cancelRequested || this.fishing.state !== 'bitePending') return false;
+    ticket.ticketAttempts = (ticket.ticketAttempts || 0) + 1;
+    // presenca fresca ANTES do ticket (mesma conexao = ordem garantida):
+    // posicao/vertigo/boia que o servidor valida sao as de agora.
+    try { this._mpPublishPresence(true); } catch {}
+    const sent = this._mpWsSend(Object.assign(
+      { t: 'catch-ticket', opId: ticket.opId }, this._v18CatchContext()));
+    ticket.ticketSentAt = Date.now();
+    this._v18Log('catch-ticket-request', { attempt: ticket.ticketAttempts,
+      sent, bait: this.fishing.pendingBait || '' });
+    clearTimeout(this._v18TicketTimer);
+    const opId = ticket.opId;
+    this._v18TicketTimer = setTimeout(() => {
+      const t = this._v18 && this._v18.catchTicket;
+      if (!t || t.opId !== opId || t.ticketId) return;
+      if (this.fishing.state !== 'bitePending') return;
+      // sem resposta: repete o mesmo pedido em vez de perder o peixe
+      if (Date.now() - (t.requestedAt || Date.now()) < 25000) {
+        this._v18SendCatchTicketRequest(t);
+      } else {
+        this._v18CatchTicketTimeout('tempo esgotado');
+      }
+    }, 4000);
+    return sent;
+  }
+  _v18ScheduleCatchTicketRetry(ticket, code) {
+    const v = this._v18;
+    if (!ticket || v.catchTicket !== ticket || ticket.ticketId
+        || this.fishing.state !== 'bitePending') return false;
+    if (Date.now() - (ticket.requestedAt || Date.now()) > 25000) return false;
+    // isca reservada/sem estoque livre: esta pescaria segue SEM isca
+    // (igual a pescar sem isca equipada) em vez de perder o peixe.
+    if (code === 'bait-not-owned' && this.fishing.pendingBait) {
+      this.fishing.pendingBait = '';
+      ticket.baitDowngraded = true;
+    }
+    // ticket anterior ainda processando: cutuca as confirmacoes em
+    // segundo plano p/ o claim/status resolver logo.
+    if (code === 'ticket-active'
+        && Date.now() - (ticket.lastNudgeAt || 0) > 3000) {
+      ticket.lastNudgeAt = Date.now();
+      for (const p of [...this._v18PendingCatches()]) {
+        if (p.claimMsg) this._mpWsSend(p.claimMsg);
+        this._v18QueryCatchStatus(p);
+      }
+    }
+    const attempt = ticket.ticketAttempts || 1;
+    const delay = code === 'bait-not-owned' ? 60
+      : Math.min(1500, 300 + attempt * 200);
+    clearTimeout(ticket.ticketRetryTimer);
+    const opId = ticket.opId;
+    ticket.ticketRetryTimer = setTimeout(() => {
+      const t = this._v18 && this._v18.catchTicket;
+      if (t && t.opId === opId && !t.ticketId
+          && this.fishing.state === 'bitePending') {
+        this._v18SendCatchTicketRequest(t);
+      }
+    }, delay);
+    this._v18Log('catch-ticket-retry', { code, attempt, delay });
+    return true;
+  }
   _v18StartServerCatch(stats) {
     const f = this.fishing;
     if (this._v18.catchTicket && !this._v18CatchTicketExpired(this._v18.catchTicket)) {
@@ -27415,16 +27501,9 @@ if (!owned) {
     f.state = 'bitePending';
     f._v18Stats = stats;
     this._v18.catchTicket = { opId, ticketId: '', requestedAt: Date.now(), stats,
-      castId: ++this._v18.castSeq, phase: 'active',
+      castId: ++this._v18.castSeq, phase: 'active', ticketAttempts: 0,
       state: 'created', bobberX: f.bobberX, bobberY: f.bobberY };
-    const sent = this._mpWsSend(Object.assign({ t: 'catch-ticket', opId }, this._v18CatchContext()));
-    if (!sent) this._v18CatchTicketTimeout('sem conexão');
-    clearTimeout(this._v18TicketTimer);
-    this._v18TicketTimer = setTimeout(() => {
-      if (this._v18.catchTicket && this._v18.catchTicket.opId === opId && !this._v18.catchTicket.ticketId) {
-        this._v18CatchTicketTimeout('tempo esgotado');
-      }
-    }, 8000);
+    this._v18SendCatchTicketRequest(this._v18.catchTicket);
   }
   _v18CatchTicketTimeout(why) {
     this._v18StopCatchProgressStream();
@@ -27475,6 +27554,10 @@ if (!owned) {
     const f = this.fishing;
     const ticketId = String(msg.ticketId || msg.id
       || (msg.ticket && (msg.ticket.ticketId || msg.ticket.id)) || '');
+    // v18.4.4: resposta duplicada do ticket ja aceito (retry com mesmo
+    // opId) nao cancela nem mexe na pescaria em andamento.
+    if (ticketId && v.catchTicket && v.catchTicket.ticketId === ticketId
+        && msg.ok !== false && !msg.error) return;
     if (!v.catchTicket || f.state !== 'bitePending' || v.catchTicket.cancelRequested) {
       // ticket tardio/abandonado: cancela explicitamente p/ não virar fantasma
       if (ticketId && msg.ok !== false && !msg.error) {
@@ -27486,7 +27569,20 @@ if (!owned) {
       }
       return;
     }
-    if (msg.ok === false || msg.error) { this._v18CatchTicketTimeout(String(msg.message || msg.reason || msg.error || 'recusado')); return; }
+    if (msg.ok === false || msg.error) {
+      // v18.4.4: rejeicao transitoria NAO perde o peixe — a fisgada
+      // continua pendente e o pedido repete sozinho (sem aviso tecnico).
+      const code = String(msg.error || msg.reason || msg.code || '');
+      const transient = ['ticket-active', 'bait-not-owned', 'rate-limited',
+        'stale-seq', 'no-presence', 'false-position', 'invalid-bobber',
+        'vertigo-mismatch', 'rod-not-owned', 'enchant-mismatch',
+        'no-profile', 'not-authenticated', 'economy-locked'].includes(code);
+      if (transient && this._v18ScheduleCatchTicketRetry(v.catchTicket, code)) {
+        return;
+      }
+      this._v18CatchTicketTimeout(String(msg.message || msg.reason || msg.error || 'recusado'));
+      return;
+    }
     if (!ticketId) { this._v18CatchTicketTimeout('ticket inválido'); return; }
     clearTimeout(this._v18TicketTimer);
     const stats = v.catchTicket.stats || this.getEffectiveStats();
@@ -29772,7 +29868,7 @@ if (!owned) {
       const stok = this._mpStoredSessionToken(); // migração: sem chave, o servidor emite uma
       const _acct = this._v18StoredAccount();
       this._v18InitStage('hello', gen);
-      this._mpWsSend({ t: 'hello', protocol: 19, client: '18.4.3', clientVersion: '18.4.3', slotId: this.saver.activeSlot,
+      this._mpWsSend({ t: 'hello', protocol: 19, client: '18.4.4', clientVersion: '18.4.4', slotId: this.saver.activeSlot,
         ...(_acct ? { accountId: _acct.accountId, secret: _acct.secret } : {}),
         pid: mp.social.pid, name: this._mpName(),
         ...(stok ? { stok } : {}),
