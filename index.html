@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v18.4.0</title>
+<title>Ocean Odyssey v18.4.1</title>
 <style>
   :root {
     color-scheme: dark;
@@ -3629,7 +3629,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v18.4.0</div>
+  <div class="title-badge">OCEAN ODYSSEY v18.4.1</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -5202,6 +5202,13 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v18.4.1', title: 'Captura Instantânea e Tela Limpa', items: [
+    'CAPTURA INSTANTÂNEA 🎣: ao terminar o minigame online, o resultado aparece na hora — as amostras já foram enviadas durante a pesca, o pedido final é minúsculo e o servidor responde antes de salvar qualquer coisa em disco. A recompensa continua decidida só pelo servidor, sem nada concedido localmente.',
+    'TELA LIMPA ✨: acabaram os avisos técnicos repetidos sobre a pesca (retomada, confirmação, amostras). Diagnóstico fica só no console; na tela, só o resultado: peixe capturado, fuga ou linha arrebentada.',
+    'SEM REABRIR SOZINHO 🛡️: o minigame nunca mais reaparece depois de uma captura encerrada, nem com porcentagem herdada de outra pescaria. Cada arremesso tem vida própria e termina uma única vez; resposta atrasada ou duplicada não muda nada.',
+    'PAUSA NÃO QUEBRA A PESCA 🔄: minimizar o app, travar um instante ou a rede oscilar não rejeita mais a captura — o trecho sem amostras simplesmente não rende progresso no servidor, e a pesca continua de onde estava.',
+    'PRESERVADO 🛡️: barcos e casco, solo, Vertigo, Aurora, save e os 3 slots exatamente como estavam. Servidor atualizado para 18.4.1 junto (protocolo 19).'
+  ]},
   { version: 'v18.4.0', title: 'Pesca Online Determinística e Casco do Servidor', items: [
     'PESCA ONLINE SEM LOOP 🎣: cliente e servidor usam o mesmo modelo matemático em passos fixos (independente dos FPS do celular); o progresso da tela é previsão e a captura só é anunciada quando o servidor confirma — sem travar em 99% e sem retomar para sempre. Se faltar amostra, o jogo reenvia só as que o servidor ainda não aceitou, poucas vezes, e encerra com um único aviso claro se não der para recuperar.',
     'RETOMADA COERENTE 🔄: reconectar ou voltar do app minimizado restaura a pesca de onde estava (tempo, barra, peixe, alvo, progresso reconhecido pelo servidor e efeitos), consultando o estado do ticket antes de liberar a vara.',
@@ -10158,7 +10165,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.0, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.1, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10421,7 +10428,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.0, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.1, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -13853,18 +13860,15 @@ c.claimed = true;
       const ticket = this._v18.catchTicket;
       if (this._v18CatchTicketExpired(ticket)) {
         this._v18ClearCatchTicket();
-        this.notify('🎣 O ticket da pesca anterior expirou: vara liberada.', true);
       } else {
+        // v18.4.1: sem aviso técnico; só confere o estado em silêncio.
         if ((ticket.claimed || ticket.cancelPending)
-            && Date.now() - (ticket.claimSentAt || ticket.requestedAt || 0) > 10000
+            && Date.now() - (ticket.claimSentAt || ticket.requestedAt || 0) > 3000
             && this._mp && this._mp.status === 'on') {
           this._v18QueryCatchStatus();
         }
-        this.notify(ticket.cancelPending
-          ? '🎣 Aguardando o servidor confirmar o cancelamento da pesca anterior antes de lançar de novo.'
-          : ticket.claimed
-            ? '🎣 Aguardando o servidor confirmar a captura anterior antes de lançar de novo.'
-            : '🎣 Já existe uma pesca em andamento no servidor: termine, cancele ou aguarde expirar antes de lançar de novo.', true);
+        this._v18Log('cast-blocked', { ticketId: ticket.ticketId,
+          state: ticket.state || '' });
         return;
       }
     }
@@ -14409,7 +14413,7 @@ c.claimed = true;
         f.progress = Math.max(0.01, Math.min(0.95, f.progress));
         this._setFishingProgress(f.progress);
         const _hint = this._el('mg-fish-hint');
-        if (_hint) _hint.textContent = 'Confirmando com o servidor…';
+        if (_hint) _hint.textContent = '';
       } else if (_srvSession && f.progress >= 0.985) {
         // v18.4.0: 98,5% é o limiar do replay; a tela prevê, mas quem
         // declara a captura é o servidor (banner/XP/moedas só no ack).
@@ -14427,7 +14431,7 @@ c.claimed = true;
           // servidor decide o resultado; nada é consumido/danificado local
           this._v18SendCatchClaim();
           this.resetFishing();
-          this.notify('🎣 O progresso chegou a 0% — resultado enviado ao servidor para confirmação…', true);
+          this._v18Log('escape-claim', {});
         } else {
           this._consumePendingBait();
           this._damageRodDurability();
@@ -14441,7 +14445,7 @@ c.claimed = true;
         this._spawnFishingSplash(f.bobberX, f.bobberY, 1.0);
         this._armReelFx();
         this.resetFishing();
-        this.notify('🎣 Tempo da sessão de pesca encerrado — resultado enviado ao servidor para confirmação…', true);
+        this._v18Log('session-time-claim', {});
       }
     }
   }
@@ -23102,6 +23106,12 @@ this.state.openedChests.push(c.id);
   }
 
   notify(text, important = false, vertigoStyle = false, rarity = '', fishName = '') {
+    // v18.4.1: diagnóstico técnico da pesca NUNCA vai p/ a tela do jogador
+    // (só console). Rede de segurança além da remoção nos pontos de origem.
+    if (/stream-gap|ticket de pesca|amostra de pesca|sequência ressincronizada|Pesca retomada|Captura enviada ao servidor|Aguardando o servidor confirmar|confirmando a captura|confirmando a quebra|resultado enviado ao servidor|aguardando confirmação|sem perfil sincronizado.*ticket/i.test(String(text))) {
+      try { this._v18Log('ui-suppressed', { text: String(text).slice(0, 120) }); } catch {}
+      return;
+    }
     if (!this.state.settings.tips && !important) return;
     // v10.64: durante o minigame nada aparece; importantes aguardam (máx. 3, sem repetir)
     if (document.body.classList.contains('fishing-focus')) {
@@ -23114,7 +23124,7 @@ this.state.openedChests.push(c.id);
       return;
     }
     const now = Date.now();
-    if (text === this.lastToastText && now - this.lastToastAt < 1800) return;
+    if (text === this.lastToastText && now - this.lastToastAt < 6000) return;
     this.lastToastText = text;
     this.lastToastAt = now;
 
@@ -26131,7 +26141,7 @@ if (!owned) {
       // v18.4.0: inicialização em etapas + compatibilidade de protocolo.
       initStage: 'idle', initGen: 0, initSlotId: '', initSince: 0,
       initTimer: null, syncRetries: 0, incompatible: false,
-      incompatibleWarned: false, lastTerminal: null, hullPredicted: {},
+      incompatibleWarned: false, lastTerminal: null, castSeq: 0, hullPredicted: {},
       hullSyncAt: 0, hullBreakPending: false
     };
   }
@@ -26175,7 +26185,7 @@ if (!owned) {
       const f = Object.assign({}, fields || {});
       if (f.ticketId) f.ticketId = '…' + String(f.ticketId).slice(-6);
       delete f.secret; delete f.accountId; delete f.stok; delete f.sessionToken;
-      console.info('[oo18.4]', event, f);
+      console.info('[oo18.4.1]', event, f);
     } catch {}
   }
   // Etapas: connecting -> hello -> identity -> slot -> profile-sync ->
@@ -26213,9 +26223,9 @@ if (!owned) {
     this._v18InitStage('incompatible');
     if (!v.incompatibleWarned) {
       v.incompatibleWarned = true;
-      const txt = '⚠️ Servidor antigo/incompatível com esta versão do jogo (v18.4.0): '
+      const txt = '⚠️ Servidor antigo/incompatível com esta versão do jogo (v18.4.1): '
         + 'a pesca e a economia online ficam bloqueadas até o servidor ser atualizado '
-        + 'para a 18.4.0. O jogo solo continua normal e seu save está intacto.'
+        + 'para a 18.4.1. O jogo solo continua normal e seu save está intacto.'
         + (detail ? ` (${String(detail).slice(0, 80)})` : '');
       this.notify(txt, true);
       this._mpSysMsg(txt);
@@ -26709,7 +26719,7 @@ if (!owned) {
   _v18SyncGate(what, extra) {
     if (this._v18Synced()) return false;
     if (this._v18 && this._v18.incompatible) {
-      const txt = `⚠️ ${what} bloqueado(a): servidor antigo/incompatível com a v18.4.0. `
+      const txt = `⚠️ ${what} bloqueado(a): servidor antigo/incompatível com a v18.4.1. `
         + 'Atualize o servidor para liberar o online; o solo continua normal e seu save está intacto.';
       this.notify(txt, true); this._mpSysMsg(txt);
       return true;
@@ -27071,6 +27081,10 @@ if (!owned) {
     if (v && v.catchTicket && v.catchTicket.ticketId) {
       v.lastTerminal = { ticketId: v.catchTicket.ticketId,
         state: v.catchTicket.state || 'terminal', at: Date.now() };
+      v.catchTicket.phase = 'terminal';
+    }
+    if (v && v.catchTicket && v.catchTicket.claimTimer) {
+      clearTimeout(v.catchTicket.claimTimer);
     }
     this._v18StopCatchProgressStream();
     clearTimeout(this._v18TicketTimer);
@@ -27145,17 +27159,12 @@ if (!owned) {
     // local só anda p/ frente (amostras nunca voltam no tempo).
     const sessionTimeMs = Number(pick(msg.sessionTimeMs, resume.sessionTimeMs,
       tk.sessionTimeMs, msg.serverElapsedMs, resume.serverElapsedMs));
-    if (Number.isFinite(sessionTimeMs) && sessionTimeMs >= 0
-        && opts && (opts.rebase || Math.abs(sessionTimeMs
-          - this._v18CatchElapsedMs(session)) > 2000)) {
-      const target = Math.max(sessionTimeMs, (session.lastElapsedMs || -1) + 1);
-      session.baseElapsedMs = target;
-      session.basePerf = performance.now();
-      session.receivedAtPerf = session.basePerf - target;
+    // v18.4.1: o relógio das amostras NUNCA salta. sessionTimeMs é o
+    // tempo confirmado (última amostra aceita); ele só confirma, nunca
+    // empurra o relógio local p/ frente (o salto de ~1s da intro criava
+    // o gap contíguo que virava stream-gap). Agenda segue o tempo local.
+    if (Number.isFinite(sessionTimeMs) && sessionTimeMs >= 0) {
       session.serverBaseElapsedMs = sessionTimeMs;
-      session.simMs = Math.max(session.simMs || 0, target);
-      // agenda: índice derivado do tempo (cortes já aplicados não repetem)
-      session.schedIdx = session.schedule.filter(e => e.atMs <= target).length;
     }
     const lastSeqRaw = pick(msg.lastSeq, resume.lastSeq, tk.lastSeq);
     const nextSeqRaw = pick(msg.nextSeq, msg.expectedSeq, resume.nextSeq,
@@ -27178,12 +27187,12 @@ if (!owned) {
         .sort((a, b) => a.seq - b.seq);
       if (missing.length && missing[0].seq === nextSeq) {
         // reenvio limitado e em ordem; o resto vai no próximo ack
-        for (const sm of missing.slice(0, 300)) {
+        for (const sm of missing.slice(0, 60)) {
           this._mpWsSend({ t: 'catch-progress', ticketId: ticket.ticketId,
             seq: sm.seq, elapsedMs: sm.elapsedMs, barPos: sm.barPos, resync: true });
         }
         this._v18Log('catch-resend', { ticketId: ticket.ticketId,
-          fromSeq: nextSeq, count: Math.min(300, missing.length), reason });
+          fromSeq: nextSeq, count: Math.min(60, missing.length), reason });
       } else {
         // falta amostra que o servidor pede e não está guardada:
         // irrecuperável de forma determinística (sem loop, sem fabricar)
@@ -27213,7 +27222,7 @@ if (!owned) {
     } else if (v.catchTicket.claimed) return false;
     // taxa limitada (~10/s): chamadas cedo demais são ignoradas
     const nowMs = performance.now();
-    if (!isFinal && session.lastSentAt && nowMs - session.lastSentAt < 90) return false;
+    if (!isFinal && session.lastSentAt && nowMs - session.lastSentAt < 40) return false;
     session.lastSentAt = nowMs;
     session.samples++;
     const _elapsed = Math.max(this._v18CatchElapsedMs(session),
@@ -27223,7 +27232,7 @@ if (!owned) {
       barPos: Math.max(0, Math.min(1, Number(this.fishing.barPos) || 0)) };
     if (!Array.isArray(session.buffer)) session.buffer = [];
     session.buffer.push(sample);
-    if (session.buffer.length > 900) session.buffer.splice(0, session.buffer.length - 900);
+    if (session.buffer.length > 2000) session.buffer.splice(0, session.buffer.length - 2000);
     const wire = { t: 'catch-progress', ticketId: v.catchTicket.ticketId,
       seq: sample.seq, elapsedMs: sample.elapsedMs, barPos: sample.barPos };
     const ch = v.catchTicket.pendingChallenge;
@@ -27248,7 +27257,7 @@ if (!owned) {
       if ((this.fishing && this.fishing.state === 'reeling') || t.resumeStreaming) {
         this._v18SendCatchProgress(false);
       }
-    }, 100);
+    }, 50); // v18.4.1: pré-stream a 50ms — servidor já tem o histórico
   }
   _v18StopCatchProgressStream() {
     if (this._v18CatchProgressTimer) {
@@ -27300,7 +27309,8 @@ if (!owned) {
     const f = this.fishing;
     if (this._v18.catchTicket && !this._v18CatchTicketExpired(this._v18.catchTicket)) {
       this.resetFishing();
-      this.notify('🎣 Já existe uma pesca aguardando o servidor — aguarde a confirmação, o cancelamento ou a expiração antes de lançar de novo.', true);
+      this._v18Log('cast-blocked-ticket', {
+        ticketId: this._v18.catchTicket.ticketId });
       this._updateHUD();
       return;
     }
@@ -27315,6 +27325,7 @@ if (!owned) {
     f.state = 'bitePending';
     f._v18Stats = stats;
     this._v18.catchTicket = { opId, ticketId: '', requestedAt: Date.now(), stats,
+      castId: ++this._v18.castSeq, phase: 'active',
       state: 'created', bobberX: f.bobberX, bobberY: f.bobberY };
     const sent = this._mpWsSend(Object.assign({ t: 'catch-ticket', opId }, this._v18CatchContext()));
     if (!sent) this._v18CatchTicketTimeout('sem conexão');
@@ -27338,7 +27349,8 @@ if (!owned) {
     }
     this._v18.catchTicket = null;
     this.resetFishing();
-    this.notify(`🎣 O servidor não respondeu ao ticket de pesca (${why}): o peixe escapou e nada foi concedido localmente.`, true);
+    this._v18Log('ticket-timeout', { why: String(why || '') });
+    this.notify('🐟 O peixe escapou.', true);
     this._updateHUD();
   }
   // v18.1.1: janela da agenda revelada pelo servidor (lookahead) +
@@ -27406,6 +27418,7 @@ if (!owned) {
       if (serp) { fish = serp; rarity = serp.rarity; }
     }
     v.catchTicket = { opId: v.catchTicket.opId, ticketId, rarity, shape, session,
+      castId: v.catchTicket.castId, phase: 'active',
       lineBreak: msg.lineBreak === true || (msg.ticket && msg.ticket.lineBreak === true),
       state: String(msg.state || (msg.ticket && msg.ticket.state) || 'streaming'),
       bobberX: v.catchTicket.bobberX, bobberY: v.catchTicket.bobberY,
@@ -27415,15 +27428,11 @@ if (!owned) {
       this.audio.playSnap();
       this._v18SendCatchClaim();
       this.resetFishing();
-      this.notify('💥 A linha não aguentou o peso! Resultado enviado ao servidor para confirmação…', true);
+      this._v18Log('line-break-claim', { ticketId });
       this._updateHUD();
       return;
     }
-    if (!session) {
-      const warn = '⚠️ Servidor sem sessão de pesca v18.1.1 (versão incompatível): o minigame roda local, mas o resultado vai só com o ticket e o servidor antigo pode recusar a captura. Atualize o servidor para a pesca decidida por ele.';
-      this.notify(warn, true);
-      this._mpSysMsg(warn);
-    }
+    if (!session) this._v18Log('ticket-no-session', { ticketId });
     f.state = 'reeling';
     f.targetFish = fish;
     f.targetMutation = MUTATIONS[0];
@@ -27462,7 +27471,12 @@ if (!owned) {
   _v18SendCatchClaim() {
     const v = this._v18;
     const ticket = v.catchTicket;
-    if (!ticket || !ticket.ticketId || ticket.claimed || ticket.cancelPending) return false;
+    if (!ticket || !ticket.ticketId || ticket.phase === 'terminal'
+        || ticket.cancelPending) return false;
+    if (ticket.claimed && ticket.claimMsg) {
+      // reenvio idempotente: MESMO opId, servidor devolve o mesmo desfecho
+      return this._mpWsSend(ticket.claimMsg);
+    }
     // incompleto recente: espera a janela indicada pelo servidor (linha
     // arrebentada predeterminada nunca espera: a quebra é forçada)
     if (!ticket.lineBreak && ticket.claimNotBefore && Date.now() < ticket.claimNotBefore) {
@@ -27470,20 +27484,43 @@ if (!owned) {
     }
     this._v18SnapshotFishing();
     if (ticket.session && ticket.session.samples <= 0) this._v18SendCatchProgress(false);
-    this._v18SendCatchProgress(true); // amostra final antes do claim
+    this._v18SendCatchProgress(true); // amostra final: histórico já pré-enviado
     this._v18StopCatchProgressStream();
     ticket.claimed = true;
+    ticket.phase = 'confirming';
     ticket.state = 'claim_pending';
     ticket.claimSentAt = Date.now();
     ticket.resumeStreaming = false;
+    // UM opId por pescaria: qualquer reenvio é idempotente no servidor.
+    if (!ticket.claimOpId) ticket.claimOpId = this._v18OpId('claim');
     const msg = { t: 'catch-claim', ticketId: ticket.ticketId,
-      opId: this._v18OpId('claim'),
+      opId: ticket.claimOpId,
       ...(ticket.lineBreak ? { lineBreak: true } : {}) };
+    ticket.claimMsg = msg;
     v.catchClaimPending = msg;
     this._v18Log('catch-claim', { ticketId: ticket.ticketId,
       state: ticket.state, samples: ticket.session ? ticket.session.samples : 0 });
     const sent = this._mpWsSend(msg);
-    if (!sent) this.notify('🎣 Resultado da pesca pendente: será enviado ao reconectar (opId idempotente).', true);
+    if (!sent) this._v18Log('catch-claim-offline', { ticketId: ticket.ticketId });
+    // v18.4.1: confirmação com prazo — 5s confere o estado em silêncio;
+    // 15s sem desfecho encerra de forma controlada e libera a vara
+    // (resposta tardia só sincroniza o perfil, nunca reabre o minigame).
+    clearTimeout(ticket.claimTimer);
+    const castId = ticket.castId;
+    ticket.claimTimer = setTimeout(() => {
+      const t = this._v18 && this._v18.catchTicket;
+      if (!t || t.castId !== castId || t.phase !== 'confirming') return;
+      if (this._mp && this._mp.status === 'on') this._v18QueryCatchStatus();
+      t.claimTimer = setTimeout(() => {
+        const t2 = this._v18 && this._v18.catchTicket;
+        if (!t2 || t2.castId !== castId || t2.phase !== 'confirming') return;
+        this._v18Log('catch-claim-timeout', { ticketId: t2.ticketId });
+        t2.state = 'expired';
+        this._v18ClearCatchTicket();
+        this.notify('🐟 O peixe escapou.', true);
+        this._updateHUD();
+      }, 10000);
+    }, 5000);
     return true;
   }
   _v18CompleteServerCatch() {
@@ -27493,12 +27530,17 @@ if (!owned) {
     this._armReelFx();
     this.resetFishing();
     document.body.classList.remove('fishing-focus');
-    this.notify('🎣 Captura enviada ao servidor para confirmação…', false);
     this._updateHUD();
   }
   _v18OnCatchResult(msg) {
     const v = this._v18;
-    if (this._v18IsDuplicateTerminal(msg)) return; // terminal idempotente
+    if (this._v18IsDuplicateTerminal(msg)) {
+      // resposta tardia/duplicada: só sincroniza o perfil em silêncio —
+      // sem banner de novo, sem reabrir minigame, sem recompensa dupla.
+      if (msg.profile) this._v18AdoptProfile(msg.profile, msg.rev);
+      this._v18Log('catch-result-late', { ticketId: msg.ticketId || '' });
+      return;
+    }
     const state = String(msg.ticketState || msg.state || '');
     const code = String(msg.code || msg.error || msg.reason || '');
     // captura incompleta NÃO apaga o ticket: retoma e tenta de novo
@@ -27511,7 +27553,12 @@ if (!owned) {
     const msgTicketId = String(msg.ticketId || (msg.ticket && msg.ticket.ticketId) || '');
     if (msgTicketId && v.catchTicket && v.catchTicket.ticketId
         && msgTicketId !== v.catchTicket.ticketId) {
-      return; // resultado de outro ticket: não mexe na pesca atual
+      this._v18Log('catch-result-old-ticket', { ticketId: msgTicketId });
+      return; // resultado de outra pescaria: nunca afeta a atual
+    }
+    if (!v.catchTicket) {
+      if (msg.profile) this._v18AdoptProfile(msg.profile, msg.rev);
+      return;
     }
     const wasLineBreak = Boolean(v.catchTicket && v.catchTicket.lineBreak);
     if (v.catchTicket) v.catchTicket.state = state || msg.outcome || 'completed';
@@ -27522,12 +27569,13 @@ if (!owned) {
       && !wasLineBreak; // quebra predeterminada nunca vira captura
     if (msg.profile) this._v18AdoptProfile(msg.profile, msg.rev);
     if (!ok) {
-      if (wasLineBreak || msg.outcome === 'line-break' || state === 'line-break') this.notify('💥 A linha arrebentou! O servidor sorteou um peixe pesado demais para esta vara.', true);
-      else if (state === 'expired' || msg.outcome === 'expired' || code === 'ticket-expired') this.notify('🎣 O ticket de pesca expirou no servidor: o peixe escapou sem recompensa e sua vara está liberada.', true);
-      else if (state === 'cancelled' || msg.outcome === 'cancelled') this.notify('🎣 Pesca cancelada no servidor. Sua vara está liberada.', true);
-      else if (msg.outcome === 'escaped' || msg.escaped) this.notify('🐟 O peixe escapou. Nenhuma recompensa foi concedida.', true);
-      else if (msg.outcome === 'rejected') this.notify(`🎣 O servidor rejeitou esta captura (${String(msg.message || msg.reason || msg.error || 'sessão inválida').slice(0, 160)}). Nada foi concedido localmente.`, true);
-      else this.notify(`🎣 O servidor não confirmou a captura (${String(msg.message || msg.reason || msg.error || 'recusada').slice(0, 160)}). Nada foi concedido localmente.`, true);
+      this._v18Log('catch-terminal-not-ok', { state, code,
+        outcome: String(msg.outcome || '') });
+      if (wasLineBreak || msg.outcome === 'line-break' || state === 'line-break') {
+        this.notify('💥 A linha arrebentou!', true);
+      } else if (state !== 'cancelled' && msg.outcome !== 'cancelled') {
+        this.notify('🐟 O peixe escapou.', true);
+      }
       this._updateHUD();
       return;
     }
@@ -27582,13 +27630,11 @@ if (!owned) {
       opId: this._v18OpId('cancel'), reason: String(reason || 'abandonado') };
     v.catchCancelPending = msg;
     const sent = this._mpWsSend(msg);
-    if (!sent) {
-      this.notify('🎣 Cancelamento da pesca pendente: será enviado ao reconectar. A vara libera quando o servidor confirmar ou o ticket expirar.', true);
-    }
+    if (!sent) this._v18Log('catch-cancel-offline', { ticketId: ticket.ticketId });
     clearTimeout(ticket.cancelTimer);
     const waitMs = ticket.expiresAt
-      ? Math.max(1000, Math.min(20000, ticket.expiresAt - Date.now()))
-      : 12000;
+      ? Math.max(1000, Math.min(6000, ticket.expiresAt - Date.now()))
+      : 6000;
     ticket.cancelTimer = setTimeout(() => {
       const t = this._v18 && this._v18.catchTicket;
       if (t && t.ticketId === ticket.ticketId && t.cancelPending) {
@@ -27601,13 +27647,11 @@ if (!owned) {
             const t2 = this._v18 && this._v18.catchTicket;
             if (t2 && t2.ticketId === ticket.ticketId && t2.cancelPending) {
               this._v18ClearCatchTicket();
-              this.notify('🎣 O servidor não confirmou o cancelamento a tempo: ticket liberado neste aparelho (ele expira no servidor). Você já pode pescar de novo.', true);
               this._updateHUD();
             }
-          }, 8000);
+          }, 4000);
         } else {
           this._v18ClearCatchTicket();
-          this.notify('🎣 Ticket de pesca expirado sem confirmação de cancelamento: vara liberada.', true);
           this._updateHUD();
         }
       }
@@ -27623,9 +27667,7 @@ if (!owned) {
     const state = String(msg.state || msg.ticketState || '');
     const code = String(msg.code || msg.error || msg.reason || '');
     if (msg.ok !== false && !msg.error) {
-      const wasOurs = Boolean(ticket && ticket.cancelPending);
       this._v18ClearCatchTicket();
-      if (wasOurs) this.notify('🎣 Pesca cancelada e confirmada pelo servidor. Vara liberada.', false);
       this._updateHUD();
       return;
     }
@@ -27633,22 +27675,25 @@ if (!owned) {
         || ['not-found', 'ticket-not-found', 'not-owner', 'unauthorized',
           'ticket-expired'].includes(code)) {
       this._v18ClearCatchTicket();
-      this.notify(state === 'completed'
-        ? '🎣 Essa pesca já tinha sido concluída no servidor. Vara liberada.'
-        : '🎣 Ticket encerrado no servidor (cancelado/expirado). Vara liberada.', true);
       this._updateHUD();
       return;
     }
     // ex.: claim já em andamento — mantém o ticket e confere o estado
     if (ticket) { ticket.cancelPending = false; v.catchCancelPending = null; }
-    this.notify(`🎣 O servidor não aceitou o cancelamento agora (${String(msg.message || code || 'estado atual').slice(0, 120)}): conferindo o estado da pesca…`, true);
+    this._v18Log('catch-cancel-refused', { code });
     this._v18QueryCatchStatus();
   }
   // Reabre o minigame de onde estava (incompleto/reconexão/minimizar).
   _v18ResumeCatchMinigame() {
     const v = this._v18, f = this.fishing;
     const ticket = v && v.catchTicket;
-    if (!ticket || ticket.lineBreak || ticket.cancelPending) return false;
+    // v18.4.1: retomada só de pescaria ATIVA e recuperável — nunca após
+    // claim enviado, terminal, cancelamento ou linha arrebentada.
+    if (!ticket || ticket.lineBreak || ticket.cancelPending
+        || ticket.claimed || ticket.phase === 'confirming'
+        || ticket.phase === 'terminal') return false;
+    if (ticket.state && ['caught', 'escaped', 'line_break', 'cancelled',
+        'expired', 'rejected', 'claim_pending'].includes(ticket.state)) return false;
     const snap = ticket.snapshot || {};
     let fish = snap.targetFish || null;
     if (!fish) {
@@ -27680,7 +27725,7 @@ if (!owned) {
     if (Number.isFinite(ticket.serverProgress)) {
       prog = Math.min(prog, ticket.serverProgress);
     }
-    f.progress = Math.max(0.01, Math.min(0.98, prog));
+    f.progress = Math.max(0.01, Math.min(0.95, prog));
     f.stunTimer = snap.stunTimer || 0;
     f.freezeTimer = snap.freezeTimer || 0;
     f.slashGrace = Math.max(snap.slashGrace || 0, 0.4);
@@ -27704,131 +27749,110 @@ if (!owned) {
   // Captura incompleta: preserva ticket/sessão/amostras, retoma o envio e
   // tenta finalizar de novo quando válido. Nunca concede nada localmente.
   _v18OnCatchIncomplete(msg) {
+    // v18.4.1: incompleto NUNCA reabre o minigame depois que ele terminou.
+    // Recuperação é só de rede: reenviar as amostras que faltam (do
+    // buffer, a partir do nextSeq) e repetir o MESMO claim (opId único),
+    // poucas vezes e com prazo. Sem recuperação: encerra uma vez, curto.
     const v = this._v18;
     const ticket = v.catchTicket;
     const msgTicketId = String(msg.ticketId || (msg.ticket && msg.ticket.ticketId) || '');
-    if (!ticket || (msgTicketId && ticket.ticketId && msgTicketId !== ticket.ticketId)) return;
+    if (!ticket || ticket.phase === 'terminal'
+        || (msgTicketId && ticket.ticketId && msgTicketId !== ticket.ticketId)) {
+      this._v18Log('catch-incomplete-ignored', { ticketId: msgTicketId });
+      return;
+    }
     const state = String(msg.state || msg.ticketState || 'incomplete');
     if (state === 'expired' || state === 'cancelled') {
       this._v18ClearCatchTicket();
-      this.notify(state === 'expired'
-        ? '🎣 O ticket de pesca expirou no servidor: o peixe escapou sem recompensa e sua vara está liberada.'
-        : '🎣 Pesca cancelada no servidor. Sua vara está liberada.', true);
+      if (state === 'expired') this.notify('🐟 O peixe escapou.', true);
       this._updateHUD();
       return;
     }
-    ticket.claimed = false;
-    ticket.state = 'incomplete';
-    v.catchClaimPending = null;
-    if (ticket.session) ticket.session.finalSent = false;
-    const info = this._v18ApplyCatchResume(msg, { resend: true, rebase: true }) || {};
+    const info = this._v18ApplyCatchResume(msg, { resend: true }) || {};
     ticket.incompleteAttempts = (ticket.incompleteAttempts || 0) + 1;
     this._v18Log('catch-incomplete', { ticketId: ticket.ticketId,
       attempt: ticket.incompleteAttempts, reason: info.reason || '',
       recoverable: info.recoverable, nextSeq: info.nextSeq });
-    // irrecuperável (servidor diz, ou falta amostra fora do buffer):
-    // encerra uma vez, sem loop e sem recompensa local.
-    if (!ticket.lineBreak && (info.recoverable === false || ticket.unrecoverable)) {
+    const inMinigame = this.fishing
+      && ['bite', 'reeling'].includes(this.fishing.state)
+      && ticket.phase === 'active';
+    if (inMinigame) {
+      // claim cedo demais durante o minigame: segue pescando, sem aviso.
+      ticket.claimed = false;
+      ticket.phase = 'active';
+      ticket.state = 'incomplete';
+      v.catchClaimPending = null;
+      if (ticket.session) ticket.session.finalSent = false;
+      const resume = (msg.resume && typeof msg.resume === 'object') ? msg.resume : {};
+      const serverDelay = Number(msg.retryAfterMs ?? resume.retryAfterMs ?? 0) || 0;
+      ticket.claimNotBefore = Date.now()
+        + Math.max(200, Math.min(3000, serverDelay || 400));
+      this._v18StartCatchProgressStream();
+      return;
+    }
+    // minigame já terminou: fase continua 'confirming', tela limpa.
+    ticket.phase = 'confirming';
+    ticket.state = 'incomplete';
+    const deadline = (ticket.claimSentAt || Date.now()) + 12000;
+    const giveUp = () => {
+      clearTimeout(ticket.retryTimer);
+      ticket.claimed = false;
+      ticket.phase = 'active';
       this._v18SendCatchCancel('incompleto-irrecuperavel');
       this.resetFishing();
       document.body.classList.remove('fishing-focus');
-      this.notify('🎣 Esta pesca não pôde ser recuperada (amostras perdidas): ela foi encerrada sem recompensa e sua vara está liberada. Lance de novo.', true);
+      this.notify(ticket.lineBreak ? '💥 A linha arrebentou!' : '🐟 O peixe escapou.', true);
       this._updateHUD();
-      return;
-    }
-    // v18.3.1 anti-loop: incompleto repetido encerra a pesca (cancelamento
-    // explícito + vara liberada) em vez de retomar em 99% para sempre.
-    if (ticket.incompleteAttempts >= 3 && !ticket.lineBreak) {
-      ticket.claimed = false;
-      this._v18SendCatchCancel('incompleto-repetido');
-      this.resetFishing();
-      document.body.classList.remove('fishing-focus');
-      this.notify('🎣 O servidor não conseguiu confirmar esta pesca: ela foi encerrada sem recompensa e sua vara está liberada. Lance de novo.', true);
-      this._updateHUD();
+    };
+    if (info.recoverable === false || ticket.unrecoverable
+        || ticket.incompleteAttempts > 4 || Date.now() > deadline) {
+      giveUp();
       return;
     }
     const resume = (msg.resume && typeof msg.resume === 'object') ? msg.resume : {};
     const serverDelay = Number(msg.retryAfterMs ?? msg.retryInMs
-      ?? resume.retryAfterMs ?? resume.minRemainingMs ?? 0) || 0;
-    const samplesNeeded = Number(msg.samplesNeeded ?? resume.samplesNeeded ?? 0) || 0;
-    const backoff = Math.min(8000, 800 * Math.pow(2, ticket.incompleteAttempts - 1));
-    const delay = Math.max(400, Math.min(30000,
-      Math.max(serverDelay, samplesNeeded * 100, backoff)));
-    ticket.claimNotBefore = Date.now() + delay;
-    const why = String(msg.message || msg.reason || '').slice(0, 140);
-    if (ticket.lineBreak) {
-      // quebra predeterminada: só reenvia o claim (limitado), nunca vira
-      // minigame/captura; UI idempotente, um aviso final só.
-      if (ticket.incompleteAttempts >= 3) {
-        ticket.state = 'line-break';
-        this._v18ClearCatchTicket();
-        this.resetFishing();
-        this.notify('💥 A linha arrebentou! O servidor não confirmou a tempo, mas a vara está liberada e nada foi concedido.', true);
-        this._updateHUD();
-        return;
-      }
-      if (ticket.incompleteAttempts === 1) {
-        this.notify('💥 A linha arrebentou! Confirmando a quebra com o servidor…', true);
-      }
-      clearTimeout(ticket.retryTimer);
-      ticket.retryTimer = setTimeout(() => { this._v18SendCatchClaim(); }, delay);
-      return;
-    }
-    if (ticket.incompleteAttempts === 1) {
-      this.notify('🎣 Confirmando a captura com o servidor… continue no minigame.', false);
-    }
-    if (this.fishing && ['bite', 'reeling'].includes(this.fishing.state)) {
-      this._v18StartCatchProgressStream(); // já está no minigame: segue enviando
-    } else if (ticket.snapshot || ticket.session) {
-      this._v18ResumeCatchMinigame();
-    } else {
-      // sem minigame p/ reabrir: transmite amostras e finaliza após a janela
-      ticket.resumeStreaming = true;
-      this._v18StartCatchProgressStream();
-      clearTimeout(ticket.retryTimer);
-      ticket.retryTimer = setTimeout(() => {
-        const t = this._v18 && this._v18.catchTicket;
-        if (t && t.ticketId === ticket.ticketId && !t.claimed && !t.cancelPending) {
-          if (t.incompleteAttempts > 6) {
-            t.resumeStreaming = false;
-            this._v18StopCatchProgressStream();
-            this.notify('🎣 O servidor segue pedindo mais amostras desta pesca: conferindo o estado do ticket…', true);
-            this._v18QueryCatchStatus();
-          } else this._v18SendCatchClaim();
-        }
-      }, delay + 150);
-    }
+      ?? resume.retryAfterMs ?? 0) || 0;
+    const delay = Math.max(150, Math.min(2000, serverDelay || 300));
+    ticket.claimNotBefore = 0;
+    clearTimeout(ticket.retryTimer);
+    const castId = ticket.castId;
+    ticket.retryTimer = setTimeout(() => {
+      const t = this._v18 && this._v18.catchTicket;
+      if (!t || t.castId !== castId || t.phase !== 'confirming') return;
+      // reenvia o mesmo claim (idempotente); amostras faltantes já foram
+      // reenviadas pelo _v18ApplyCatchResume acima, em ordem.
+      t.claimed = false;
+      if (t.session) t.session.finalSent = true;
+      this._v18SendCatchClaim();
+    }, delay);
     this._updateHUD();
   }
   // Ack/rejeição de amostra: duplicada/fora de ordem só ressincroniza o seq.
   _v18OnCatchProgressResult(msg) {
     const v = this._v18;
     const ticket = v.catchTicket;
-    if (!ticket) return;
+    if (!ticket || ticket.phase === 'terminal') return;
     const msgTicketId = String(msg.ticketId || '');
     if (msgTicketId && ticket.ticketId && msgTicketId !== ticket.ticketId) return;
     if (this._v18IsDuplicateTerminal(msg)) return;
     const state = String(msg.ticketState || msg.state || '');
-    if (['expired', 'cancelled', 'completed', 'rejected'].includes(state)
-        || msg.recoverable === false) {
-      if (ticket) ticket.state = state || 'terminal';
+    if (['expired', 'cancelled', 'rejected'].includes(state)) {
+      ticket.state = state;
       this._v18ClearCatchTicket();
-      this.notify(state === 'expired'
-        ? '🎣 O ticket de pesca expirou no servidor: o peixe escapou sem recompensa e sua vara está liberada.'
-        : state === 'completed'
-          ? '🎣 Essa pesca já foi concluída no servidor. Vara liberada.'
-          : '🎣 Pesca encerrada no servidor. Sua vara está liberada.', true);
+      if (state !== 'cancelled') this.notify('🐟 O peixe escapou.', true);
       this._updateHUD();
+      return;
+    }
+    if (['caught', 'escaped', 'line_break', 'completed'].includes(state)) {
+      // desfecho existe no servidor: busca o resultado oficial (perfil/
+      // banner) em vez de limpar às cegas.
+      this._v18QueryCatchStatus();
       return;
     }
     this._v18ApplyCatchResume(msg, { resend: true });
     const code = String(msg.code || msg.error || msg.reason || '');
-    if (msg.ok === false || /duplicate|out-of-order|seq/i.test(code)) {
-      const now = Date.now();
-      if (!ticket.seqWarnAt || now - ticket.seqWarnAt > 6000) {
-        ticket.seqWarnAt = now;
-        this.notify('🎣 Amostra de pesca fora de ordem/duplicada recusada pelo servidor: sequência ressincronizada, continue pescando.', false);
-      }
+    if (msg.ok === false) {
+      this._v18Log('catch-progress-rejected', { ticketId: ticket.ticketId, code });
     }
   }
   _v18QueryCatchStatus() {
@@ -27845,7 +27869,6 @@ if (!owned) {
         const t = this._v18 && this._v18.catchTicket;
         if (t && t.ticketId === ticketId && this._v18CatchTicketExpired(t)) {
           this._v18ClearCatchTicket();
-          this.notify('🎣 O ticket de pesca expirou e o servidor não respondeu ao estado: vara liberada.', true);
           this._updateHUD();
         }
       }, 9000);
@@ -27853,40 +27876,50 @@ if (!owned) {
     return sent;
   }
   _v18OnCatchStatusResult(msg) {
+    // v18.4.1: status é diagnóstico silencioso. Retoma o minigame SÓ se a
+    // pescaria está ativa/recuperável e nenhum claim foi enviado; se já
+    // estava confirmando, reenvia o mesmo claim — nunca reabre a tela.
     const v = this._v18;
     clearTimeout(this._v18StatusTimer);
-    const hadLocal = v.catchStatusHadLocal;
     v.catchStatusHadLocal = false;
     const ticket = v.catchTicket;
     const state = String(msg.state || msg.ticketState
       || (msg.ticket && msg.ticket.state) || '');
     const msgTicketId = String(msg.ticketId
       || (msg.ticket && msg.ticket.ticketId) || '');
-    const none = msg.ok === false || state === 'none' || state === 'not-found'
-      || (!state && !msgTicketId) || msg.active === false;
-    if (none || state === 'expired' || state === 'cancelled') {
-      if (ticket) {
+    this._v18Log('catch-status', { ticketId: msgTicketId, state });
+    const terminalStates = ['caught', 'escaped', 'line_break', 'completed',
+      'rejected'];
+    if (terminalStates.includes(state)) {
+      if (msg.fish || msg.profile || msg.outcome) {
+        this._v18OnCatchResult(msg); return;
+      }
+      if (ticket && (!msgTicketId || msgTicketId === ticket.ticketId)) {
+        ticket.state = state;
         this._v18ClearCatchTicket();
-        this.notify(state === 'cancelled'
-          ? '🎣 A pesca anterior estava cancelada no servidor. Vara liberada — pode lançar de novo.'
-          : state === 'expired'
-            ? '🎣 O ticket da pesca anterior expirou no servidor. Vara liberada — pode lançar de novo.'
-            : '🎣 Nenhuma pesca pendente no servidor. Vara liberada — pode lançar de novo.', true);
         this._updateHUD();
       }
       return;
     }
-    if (state === 'completed') {
-      if (msg.fish || msg.profile || msg.outcome) { this._v18OnCatchResult(msg); return; }
-      this._v18ClearCatchTicket();
-      this.notify('🎣 A pesca anterior já foi concluída no servidor. Vara liberada.', true);
-      this._updateHUD();
+    const none = msg.ok === false || state === 'none' || state === 'not-found'
+      || (!state && !msgTicketId) || msg.active === false;
+    if (none || state === 'expired' || state === 'cancelled') {
+      if (ticket && (!msgTicketId || msgTicketId === ticket.ticketId)) {
+        const wasConfirming = ticket.phase === 'confirming';
+        ticket.state = state || 'expired';
+        this._v18ClearCatchTicket();
+        if (wasConfirming && state !== 'cancelled') {
+          this.notify('🐟 O peixe escapou.', true);
+        }
+        this._updateHUD();
+      }
       return;
     }
-    // ticket ativo no servidor (created/streaming/incomplete/claim_pending)
     if (!ticket && msgTicketId) {
-      // fantasma de outra sessão: adota p/ retomar ou cancelar, sem travar
+      // pescaria ativa de outra sessão deste aparelho: adota com castId
+      // próprio; retoma só se ativa e sem claim (progresso do servidor).
       v.catchTicket = { opId: '', ticketId: msgTicketId, state,
+        castId: ++v.castSeq, phase: 'active',
         requestedAt: Date.now(), stats: this.getEffectiveStats(),
         rarity: String(msg.rarity || (msg.ticket && msg.ticket.rarity) || 'Comum'),
         shape: String(msg.shape || (msg.ticket && msg.ticket.shape) || 'dart'),
@@ -27894,49 +27927,45 @@ if (!owned) {
           || (msg.ticket && msg.ticket.lineBreak === true),
         expiresAt: Number(msg.expiresAt || 0) || 0 };
       this._v18ApplyCatchResume(msg, { resend: false });
+      if (Number.isFinite(Number(msg.progress))) {
+        v.catchTicket.serverProgress = Math.max(0,
+          Math.min(0.95, Number(msg.progress)));
+        v.catchTicket.snapshot = { progress: v.catchTicket.serverProgress };
+      }
       if (state === 'claim_pending') {
-        v.catchTicket.claimed = true;
-        this.notify('🎣 Havia uma captura aguardando confirmação no servidor: conferindo o resultado…', true);
-        this._v18QueryCatchStatus();
-      } else if (v.catchTicket.session && !v.catchTicket.lineBreak) {
-        this.notify('🎣 Pesca anterior encontrada no servidor: retomando o minigame de onde parou.', true);
-        this._v18ResumeCatchMinigame();
-      } else if (v.catchTicket.lineBreak) {
-        this.notify('💥 A linha tinha arrebentado na pesca anterior: confirmando com o servidor…', true);
+        v.catchTicket.phase = 'confirming';
+        v.catchTicket.claimed = false;
         this._v18SendCatchClaim();
+      } else if (v.catchTicket.lineBreak) {
+        this._v18SendCatchClaim();
+      } else if (v.catchTicket.session) {
+        if (!this._v18ResumeCatchMinigame()) {
+          this._v18SendCatchCancel('sem-retomada');
+        }
       } else {
-        this.notify('🎣 Havia uma pesca pendente no servidor sem sessão p/ retomar: cancelando p/ liberar sua vara.', true);
         this._v18SendCatchCancel('fantasma');
       }
       return;
     }
     if (!ticket) return;
     if (msgTicketId && ticket.ticketId && msgTicketId !== ticket.ticketId) return;
-    this._v18ApplyCatchResume(msg, { resend: true, rebase: true });
-    if (state === 'claim_pending') {
-      ticket.claimed = true;
-      ticket.state = 'claim_pending';
-      if (v.catchClaimPending) this._mpWsSend(v.catchClaimPending);
-      else {
-        ticket.claimed = false;
-        this._v18SendCatchClaim();
-      }
-      this.notify('🎣 Captura aguardando confirmação do servidor…', false);
+    this._v18ApplyCatchResume(msg, { resend: true });
+    if (ticket.cancelPending) return;
+    if (ticket.phase === 'confirming' || ticket.claimed
+        || state === 'claim_pending') {
+      // já finalizou na tela: só reenvia o claim idempotente.
+      ticket.phase = 'confirming';
+      if (ticket.claimMsg) this._mpWsSend(ticket.claimMsg);
+      else { ticket.claimed = false; this._v18SendCatchClaim(); }
       return;
     }
-    if (ticket.cancelPending) return; // cancelamento em andamento manda
-    ticket.claimed = false;
-    v.catchClaimPending = null;
-    if (ticket.session) ticket.session.finalSent = false;
     if (ticket.lineBreak) { this._v18SendCatchClaim(); return; }
     if (this.fishing && ['bite', 'reeling'].includes(this.fishing.state)) {
       this._v18StartCatchProgressStream();
-    } else if (hadLocal || ticket.snapshot || ticket.session) {
-      this.notify('🎣 Pesca retomada do servidor: continue no minigame.', true);
-      if (!this._v18ResumeCatchMinigame()) {
-        ticket.resumeStreaming = true;
-        this._v18StartCatchProgressStream();
-      }
+    } else if (ticket.snapshot || ticket.session) {
+      // reconexão/minimizar com pescaria ativa: retoma do último
+      // progresso confirmado (teto serverProgress no resume).
+      this._v18ResumeCatchMinigame();
     }
     this._updateHUD();
   }
@@ -27952,33 +27981,27 @@ if (!owned) {
       return;
     }
     if (this._v18CatchTicketExpired(ticket)) {
+      const wasConfirming = ticket.phase === 'confirming';
       this._v18ClearCatchTicket();
-      this.notify('🎣 O ticket de pesca expirou enquanto o app estava minimizado: o peixe escapou sem recompensa e sua vara está liberada.', true);
+      if (wasConfirming) this.notify('🐟 O peixe escapou.', true);
       this._updateHUD();
       return;
     }
-    if (ticket.claimed || ticket.cancelPending) {
-      if (this._mp && this._mp.status === 'on') this._v18QueryCatchStatus();
-      return;
-    }
-    if (this.fishing && this.fishing.state === 'reeling'
-        && this._mp && this._mp.status === 'on') {
-      // volta do minimizado: confere o ticket (nextSeq/sessionTimeMs)
-      // antes de retomar amostras; fallback limitado se não responder.
+    if (this._mp && this._mp.status === 'on') {
       this._v18QueryCatchStatus();
-      const ticketId = ticket.ticketId;
-      setTimeout(() => {
-        const t = this._v18 && this._v18.catchTicket;
-        if (t && t.ticketId === ticketId && !t.claimed && !t.cancelPending
-            && this.fishing && this.fishing.state === 'reeling'
-            && !this._v18CatchProgressTimer) {
-          this._v18StartCatchProgressStream();
-        }
-      }, 3000);
-    } else if (this._mp && this._mp.status === 'on') {
-      this._v18QueryCatchStatus();
-    } else if (ticket.ticketId) {
-      this.notify('🎣 Pesca preservada enquanto o app estava minimizado: ela retoma ao reconectar ao servidor.', true);
+      if (ticket.phase === 'active' && !ticket.claimed
+          && this.fishing && this.fishing.state === 'reeling') {
+        const castId = ticket.castId;
+        setTimeout(() => {
+          const t = this._v18 && this._v18.catchTicket;
+          if (t && t.castId === castId && t.phase === 'active'
+              && !t.claimed && !t.cancelPending
+              && this.fishing && this.fishing.state === 'reeling'
+              && !this._v18CatchProgressTimer) {
+            this._v18StartCatchProgressStream();
+          }
+        }, 1500);
+      }
     }
   }
   // Revalidação de perfil migrado com as evidências locais atuais.
@@ -29475,7 +29498,7 @@ if (!owned) {
       const stok = this._mpStoredSessionToken(); // migração: sem chave, o servidor emite uma
       const _acct = this._v18StoredAccount();
       this._v18InitStage('hello', gen);
-      this._mpWsSend({ t: 'hello', protocol: 19, client: '18.4.0', clientVersion: '18.4.0', slotId: this.saver.activeSlot,
+      this._mpWsSend({ t: 'hello', protocol: 19, client: '18.4.1', clientVersion: '18.4.1', slotId: this.saver.activeSlot,
         ...(_acct ? { accountId: _acct.accountId, secret: _acct.secret } : {}),
         pid: mp.social.pid, name: this._mpName(),
         ...(stok ? { stok } : {}),
