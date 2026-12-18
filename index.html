@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v18.3.1 PESCA ONLINE CORRIGIDA</title>
+<title>Ocean Odyssey v18.4.0</title>
 <style>
   :root {
     color-scheme: dark;
@@ -3629,7 +3629,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v18.3.1 PESCA ONLINE CORRIGIDA</div>
+  <div class="title-badge">OCEAN ODYSSEY v18.4.0</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -5202,6 +5202,13 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v18.4.0', title: 'Pesca Online Determinística e Casco do Servidor', items: [
+    'PESCA ONLINE SEM LOOP 🎣: cliente e servidor usam o mesmo modelo matemático em passos fixos (independente dos FPS do celular); o progresso da tela é previsão e a captura só é anunciada quando o servidor confirma — sem travar em 99% e sem retomar para sempre. Se faltar amostra, o jogo reenvia só as que o servidor ainda não aceitou, poucas vezes, e encerra com um único aviso claro se não der para recuperar.',
+    'RETOMADA COERENTE 🔄: reconectar ou voltar do app minimizado restaura a pesca de onde estava (tempo, barra, peixe, alvo, progresso reconhecido pelo servidor e efeitos), consultando o estado do ticket antes de liberar a vara.',
+    'CASCO AUTORITATIVO 🛶: o casco do barco agora sincroniza com o servidor; a tela prevê o desgaste da chuva/tempestade, mas quebra e reparo só valem com a confirmação e o preço do servidor. Barco quebrado não zarpa.',
+    'NÚMEROS IGUAIS EM TODO LUGAR ⚖️: atributos das 40 varas exibidos são os efetivos aplicados (passiva, encantamento, isca e nível), e o peso do peixe é o mesmo valor no aviso, inventário, bestiário, aquário, troca e venda — só a formatação muda.',
+    'CONEXÃO EM ETAPAS 🌐: conectar, identificar, escolher o slot e sincronizar o perfil acontecem em ordem, com tempo limite, poucas tentativas e diagnóstico claro. Servidor antigo/incompatível mostra aviso em português e bloqueia só o online — o solo continua exatamente igual, sem conta nem códigos.'
+  ]},
   { version: 'v18.3.1', title: 'Pesca Online Corrigida', items: [
     'PESCA ONLINE NO RITMO CERTO 🎣: corrigido o minigame online que disparava para 99% e ficava pescando sozinho em loop com avisos repetidos. A causa era o relógio da sessão começar antes da intro da fisgada: a primeira amostra chegava «atrasada» ao servidor, toda captura voltava incompleta e o jogo retomava em 99% infinitamente. Agora o relógio começa quando o minigame começa, a velocidade do progresso online é a mesma do solo e uma fisgada gera no máximo uma captura.',
     'SEM LOOP E SEM AVISO REPETIDO 🛡️: se o servidor pedir mais amostras, o jogo tenta poucas vezes e, se não resolver, encerra a pesca com um único aviso e libera a vara — nunca mais retoma sozinho para sempre. Solo, Vertigo e a decisão do servidor sobre captura/fuga continuam iguais. Servidor atualizado para 18.3.1 junto.'
@@ -10151,7 +10158,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.3.1 PESCA ONLINE CORRIGIDA, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.0, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10414,7 +10421,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.3.1 PESCA ONLINE CORRIGIDA, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.0, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -13474,6 +13481,9 @@ c.claimed = true;
       resilience: Math.max(5, (rod.res || 0) + bait.res * (this.state.companions?.active === 'comp_engenheiro' ? 1.15 : 1) + (eRes + momentumPct) * 40),
       progSpeed: 0.165 * (1 + (rod.prog || 0) / 100) * passive.progressMult * (1 + eProg + momentumPct) * wornMult,
       rodProgressPct: Math.round(((1 + (rod.prog || 0) / 100) * passive.progressMult - 1) * 100),
+      // v18.4.0: progresso TOTAL efetivo (vara+passiva+encantamento+Momentum+gasta)
+      progTotalPct: Math.round(((1 + (rod.prog || 0) / 100) * passive.progressMult
+        * (1 + eProg + momentumPct) * wornMult - 1) * 100),
       mutChance: bait.mut / 100 + passive.mutationAdd,
       mutRel: ench?.mutRel || 0,
       maxKg: rod.maxKg * passive.maxKgMult + (ench?.maxKgAdd || 0),
@@ -13505,7 +13515,7 @@ c.claimed = true;
     const st = this.getEffectiveStats(r.id);
     // v15.0.1: chips do Altar mostram os valores FINAIS aplicados
     // (encantamento + passiva + isca + nível), não os valores-base da vara.
-    return `<span class="chip">Lure ${Math.round(st?.lureEffective ?? r.lure)}%</span><span class="chip">Sorte ${Math.round(st?.luck ?? r.luck)}</span><span class="chip">Controle ${Math.round((st?.control ?? r.ctrl / 100) * 100)}%</span><span class="chip">Resiliência ${Math.round(st?.resilience ?? r.res)}</span><span class="chip">Progresso +${st?.rodProgressPct ?? 0}%</span><span class="chip">Distância ${Math.round(st?.dist ?? r.dist)}</span><span class="chip">Máx ${Math.round(st?.maxKg ?? r.maxKg).toLocaleString('pt-BR')}kg</span><span class="chip">Durabilidade ${this._rodDurability(r)}/${this._rodDurabilityMax(r)}</span>`;
+    return `<span class="chip">Lure ${Math.round(st?.lureEffective ?? r.lure)}%</span><span class="chip">Sorte ${Math.round(st?.luck ?? r.luck)}</span><span class="chip">Controle ${Math.round((st?.control ?? r.ctrl / 100) * 100)}%</span><span class="chip">Resiliência ${Math.round(st?.resilience ?? r.res)}</span><span class="chip">Progresso ${(st?.progTotalPct ?? st?.rodProgressPct ?? 0) >= 0 ? '+' : ''}${st?.progTotalPct ?? st?.rodProgressPct ?? 0}%</span><span class="chip">Distância ${Math.round(st?.dist ?? r.dist)}</span><span class="chip">Máx ${Math.round(st?.maxKg ?? r.maxKg).toLocaleString('pt-BR')}kg</span><span class="chip">Durabilidade ${this._rodDurability(r)}/${this._rodDurabilityMax(r)}</span>`;
   }
 
   getPotionBonus(category) {
@@ -13514,6 +13524,13 @@ c.claimed = true;
     return Number(active.bonus) || 0;
   }
 
+  // v18.4.0: peso canônico — UM valor (o sorteado/confirmado); aqui só
+  // formata em pt-BR p/ aviso/inventário/bestiário/aquário/troca/venda.
+  _fmtKg(w) {
+    const n = Number(w);
+    if (!Number.isFinite(n)) return '0';
+    return n.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
   formatDuration(sec) {
     const s = Math.max(0, Math.ceil(sec));
     const m = Math.floor(s / 60);
@@ -14168,6 +14185,24 @@ c.claimed = true;
   }
 
   _updateFishing(dt) {
+    // v18.4.0: integração em passos fixos de 10ms (o mesmo passo do
+    // replay do servidor) — 30/60/120 FPS produzem a mesma física.
+    if (!this._fishStepping) {
+      this._fishStepping = true;
+      // acumulador: resto <10ms fica p/ o próximo quadro (30 FPS = 120 FPS)
+      this._fishAcc = Math.min(0.25, (this._fishAcc || 0) + Math.min(dt, 0.25));
+      try {
+        while (this._fishAcc >= 0.01) {
+          this._fishAcc -= 0.01;
+          this._updateFishingStep(0.01);
+          if (!this.fishing || this.fishing.state === 'idle') { this._fishAcc = 0; break; }
+        }
+      } finally { this._fishStepping = false; }
+      return;
+    }
+    this._updateFishingStep(dt);
+  }
+  _updateFishingStep(dt) {
     const f = this.fishing;
     if (f.state === 'charging') {
       // v10.70: indicador vai e volta (ping-pong), sem lançar sozinho ao chegar no fim.
@@ -14216,8 +14251,14 @@ c.claimed = true;
         const _sess = this._v18 && this._v18.catchTicket
           && this._v18.catchTicket.session;
         if (_sess && !_sess.pseudo && (_sess.samples || 0) === 0) {
-          _sess.receivedAtPerf = performance.now();
+          // relógio monotônico nasce no minigame (mesma origem que o
+          // replay usa p/ agenda/amostras); sessionTimeMs do servidor
+          // rebasa só em retomada/incompleto/status.
+          _sess.baseElapsedMs = 0;
+          _sess.basePerf = performance.now();
+          _sess.receivedAtPerf = _sess.basePerf - _sess.baseElapsedMs;
           _sess.schedIdx = 0;
+          _sess.simMs = _sess.baseElapsedMs;
         }
         this._v18StartCatchProgressStream();
       }
@@ -14327,8 +14368,13 @@ c.claimed = true;
         : (_isSerpente ? (f._serpMaxVel || 0.85) : (0.22 + motion * 0.16) * this._fishBehavior(f.targetFish).vel);
       f.fishVel = Math.max(-maxFishVel, Math.min(maxFishVel, f.fishVel));
       if (!(f.stunTimer > 0) && !(f.freezeTimer > 0)) f.fishPos += f.fishVel * dt; else f.fishVel = 0;
-      if (f.fishPos < 0.04) { f.fishPos = 0.04; f.fishVel *= -0.35; }
-      if (f.fishPos > 0.96) { f.fishPos = 0.96; f.fishVel *= -0.35; }
+      if (_srvSession) {
+        // idêntico ao replay: clamp 0..1, sem quicar (velocidade preservada)
+        f.fishPos = Math.max(0, Math.min(1, f.fishPos));
+      } else {
+        if (f.fishPos < 0.04) { f.fishPos = 0.04; f.fishVel *= -0.35; }
+        if (f.fishPos > 0.96) { f.fishPos = 0.96; f.fishVel *= -0.35; }
+      }
 
       const inside = Math.abs(f.fishPos - f.barPos) <= halfW;
       if (inside) {
@@ -14362,6 +14408,14 @@ c.claimed = true;
         // janela do incompleto: segura nos extremos e segue enviando amostras
         f.progress = Math.max(0.01, Math.min(0.95, f.progress));
         this._setFishingProgress(f.progress);
+        const _hint = this._el('mg-fish-hint');
+        if (_hint) _hint.textContent = 'Confirmando com o servidor…';
+      } else if (_srvSession && f.progress >= 0.985) {
+        // v18.4.0: 98,5% é o limiar do replay; a tela prevê, mas quem
+        // declara a captura é o servidor (banner/XP/moedas só no ack).
+        f.progress = Math.min(1, f.progress);
+        this._setFishingProgress(f.progress);
+        this._completeCatch();
       } else if (f.progress >= 1) {
         this._completeCatch();
       } else if (f.progress <= 0) {
@@ -14414,7 +14468,7 @@ c.claimed = true;
       this._damageRodDurability();
       this._loseMomentum('linha arrebentada');
       this.resetFishing();
-      this.notify(`💥 A linha arrebentou! ${fish.name} pesava ${weightKg} kg e sua vara suporta até ${stats.maxKg.toLocaleString('pt-BR')} kg.`, true);
+      this.notify(`💥 A linha arrebentou! ${fish.name} pesava ${this._fmtKg(weightKg)} kg e sua vara suporta até ${stats.maxKg.toLocaleString('pt-BR')} kg.`, true);
       this._updateHUD();
       return;
     }
@@ -14888,7 +14942,7 @@ c.claimed = true;
     if (fish.id === 'serpente_ancia') { fishName.style.color = '#39ff6a'; fishName.style.textShadow = '0 0 10px #39ff6a, 0 0 4px #052e12'; }
     if (fish.rarity === 'Exotico') fishName.classList.add('rainbow-text');
     parts.push(fishName);
-    parts.push(document.createTextNode(` que pesa ${weight} kg.`));
+    parts.push(document.createTextNode(` que pesa ${this._fmtKg(weight)} kg.`));
     message.replaceChildren(...parts);
 
     clearTimeout(this._cbTimeout);
@@ -15126,10 +15180,50 @@ c.claimed = true;
      100 = inteiro. Chuva GLOBAL -1/s, tempestade GLOBAL -5/s, só a bordo
      na água (nunca atracado/desembarcado, em modal, em Vertigo ou pelo
      clima local da ilha). Sem regeneração. Reparo com o mestre da doca. */
-  _boatHull(boatId) {
+  _boatHullAuthoritative(boatId) {
     const id = boatId || this.state.equippedBoat;
     const v = this.state.boatHulls ? this.state.boatHulls[id] : undefined;
     return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 100;
+  }
+  _boatHull(boatId) {
+    const id = boatId || this.state.equippedBoat;
+    // v18.4.0 online: tela mostra a previsão de desgaste; o valor que
+    // vale (quebra/reparo) é o autoritativo do servidor (boatHulls).
+    if (this._v18Synced && this._v18Synced() && this._v18
+        && Number.isFinite(this._v18.hullPredicted[id])) {
+      return Math.max(0, Math.min(100, this._v18.hullPredicted[id]));
+    }
+    return this._boatHullAuthoritative(id);
+  }
+  // Servidor confirmou o casco (perfil adotado): previsão zera p/ o valor
+  // dele; quebra só acontece aqui (online), nunca pela previsão sozinha.
+  _v18OnHullAuthoritative() {
+    const v = this._v18;
+    if (!v) return;
+    v.hullPredicted = {};
+    const hull = this._boatHullAuthoritative();
+    if (hull <= 0) {
+      v.hullBreakPending = false;
+      if (this.boat && this.boat.inBoat) this._breakBoat();
+    } else {
+      v.hullBreakPending = false;
+    }
+    this._updateHullBar();
+  }
+  // Envia o desgaste previsto p/ o servidor confirmar (limitado a 1/5s,
+  // e na hora ao zerar). Presença também leva o casco (boatHull).
+  _v18SyncHullWear(force) {
+    const v = this._v18;
+    if (!v || !this._v18Synced()) return;
+    const now = Date.now();
+    if (!force && now - (v.hullSyncAt || 0) < 5000) return;
+    v.hullSyncAt = now;
+    const boatId = this.state.equippedBoat;
+    this._mpWsSend({ t: 'boat-hull', boatId,
+      hull: Math.round(this._boatHull(boatId) * 10) / 10,
+      inBoat: Boolean(this.boat && this.boat.inBoat),
+      weather: this.weather || '' });
+    if (this._mpPublishPresence) this._mpPublishPresence(true);
   }
   _setBoatHull(value, boatId) {
     const id = boatId || this.state.equippedBoat;
@@ -15148,7 +15242,16 @@ c.claimed = true;
     if (!rate || !(dt > 0)) return;
     const before = this._boatHull();
     if (before <= 0) return;
-    const after = this._setBoatHull(before - rate * dt);
+    const online = Boolean(this._v18Synced && this._v18Synced());
+    let after;
+    if (online) {
+      // previsão visual; boatHulls (autoritativo) só muda com o servidor
+      after = Math.max(0, before - rate * dt);
+      this._v18.hullPredicted[this.state.equippedBoat] = after;
+      this._v18SyncHullWear(after <= 0);
+    } else {
+      after = this._setBoatHull(before - rate * dt);
+    }
     // tremor das ondas na tempestade (leve, periódico)
     if (this.weather === 'Tempestade' && this.elapsed >= this._stormShakeAt) {
       this._stormShakeAt = this.elapsed + 2.6 + Math.random() * 1.4;
@@ -15160,7 +15263,17 @@ c.claimed = true;
         this.notify(`🛶 Casco em ${Math.ceil(after)}%! ${rate === 5 ? 'A tempestade está destruindo o barco (-5/s).' : 'A chuva está desgastando o casco (-1/s).'} Repare com o mestre de qualquer doca.`, true);
       }
     }
-    if (after <= 0) this._breakBoat();
+    if (after <= 0) {
+      if (online) {
+        // não quebra pela previsão: para o barco e aguarda o servidor
+        if (!this._v18.hullBreakPending) {
+          this._v18.hullBreakPending = true;
+          this.boat.speed = 0;
+          this.notify('💥 O casco chegou a 0% na previsão: aguardando o servidor confirmar a quebra…', true);
+          this._v18SyncHullWear(true);
+        }
+      } else this._breakBoat();
+    }
     this._updateHullBar();
   }
   _breakBoat() {
@@ -15214,11 +15327,17 @@ c.claimed = true;
       this.requestSave('boat_repair', true);
     };
     this._econTx('repair-boat', { boatId, points }, apply,
-      (ok) => { if (ok && this._v18Synced()) {
-        // servidor já debitou; aqui só restaura o casco (sem debitar de novo)
-        this._setBoatHull(hull + points, boatId);
+      (ok, msg) => { if (ok && this._v18Synced()) {
+        // v18.4.0: preço e casco finais são os do servidor (ack/perfil);
+        // sem casco no ack, usa o boatHulls autoritativo já adotado.
+        const r = (msg && (msg.result || msg)) || {};
+        const srvPrice = Number(r.price ?? r.cost);
+        const srvHull = Number(r.hull ?? (r.boatHulls && r.boatHulls[boatId]));
+        if (Number.isFinite(srvHull)) this._setBoatHull(srvHull, boatId);
+        if (this._v18) { this._v18.hullPredicted = {}; this._v18.hullBreakPending = false; }
+        const finalHull = this._boatHullAuthoritative(boatId);
         this.audio.playCoin();
-        this.notify(`🔨 Casco reparado: ${Math.ceil(hull)}% → ${Math.ceil(hull + points)}% por ${cost.toLocaleString('pt-BR')} moedas (confirmado pelo servidor).`, true);
+        this.notify(`🔨 Casco reparado: ${Math.ceil(hull)}% → ${Math.ceil(finalHull)}% por ${(Number.isFinite(srvPrice) ? srvPrice : cost).toLocaleString('pt-BR')} moedas (confirmado pelo servidor).`, true);
         this._updateHUD();
         this.openModal('dock', 'boats');
         this.requestSave('boat_repair', true);
@@ -15308,7 +15427,7 @@ c.claimed = true;
   // v15.6.6: subir de volta no barco atracado (Interagir, encostando).
   _boardBoat() {
     if (this.boat.inBoat || !this._isTouchingBoat(this.player.x, this.player.y)) return false;
-    if (this._boatHull() <= 0) {
+    if (this._boatHull() <= 0 || this._boatHullAuthoritative() <= 0) {
       this.notify('💥 O casco está quebrado: não dá para subir no barco. Repare com o mestre de qualquer doca.', true);
       return false;
     }
@@ -15330,7 +15449,7 @@ c.claimed = true;
   _spawnBoatAtDock(dockId) {
     const dock = (this.docks || []).find(d => d.region === dockId) || this._nearestDock(this.player.x, this.player.y, 1e9);
     if (!dock) { this.notify('⚓ Nenhuma doca por perto.', true); return; }
-    if (this._boatHull() <= 0) {
+    if (this._boatHull() <= 0 || this._boatHullAuthoritative() <= 0) {
       this.notify('💥 Seu barco está quebrado e não pode zarpar. Peça o reparo do casco aqui na doca.', true);
       return;
     }
@@ -23257,9 +23376,11 @@ this.state.equippedLantern = id;
   // base x final repetidos). Valores da própria vara; encantamento/passiva
   // aparecem separados no cartão. Cálculos internos intactos.
   _rodStatsLinesHtml(r) {
+    // v18.4.0: exibido = efetivo aplicado (getEffectiveStats), nunca a base.
     const st = this.getEffectiveStats(r.id);
-    const prog = st?.rodProgressPct ?? 0;
-    return `Lure Speed: <b>${r.lure}%</b> • Sorte: <b>${r.luck}</b><br>Controle: <b>${r.ctrl}%</b> • Resiliência: <b>${r.res}</b><br>Progresso: <b>+${prog}%</b> • Distância: <b>${r.dist}</b><br>Máx: <b>${r.maxKg.toLocaleString('pt-BR')}kg</b> • Durab.: <b>${this._rodDurability(r)}/${this._rodDurabilityMax(r)}</b>`;
+    const prog = st?.progTotalPct ?? st?.rodProgressPct ?? 0;
+    const sign = prog >= 0 ? '+' : '';
+    return `Lure Speed: <b>${Math.round(st?.lureEffective ?? r.lure)}%</b> • Sorte: <b>${Math.round(st?.luck ?? r.luck)}</b><br>Controle: <b>${Math.round((st?.control ?? r.ctrl / 100) * 100)}%</b> • Resiliência: <b>${Math.round(st?.resilience ?? r.res)}</b><br>Progresso: <b>${sign}${prog}%</b> • Distância: <b>${Math.round(st?.dist ?? r.dist)}</b><br>Máx: <b>${Math.round(st?.maxKg ?? r.maxKg).toLocaleString('pt-BR')}kg</b> • Durab.: <b>${this._rodDurability(r)}/${this._rodDurabilityMax(r)}</b>`;
   }
 
   // v13.0.2: atributos da vara na LOJA em células próprias (rótulo+valor
@@ -23267,12 +23388,12 @@ this.state.equippedLantern = id;
   // requerido; inventário continua usando as linhas compactas Fisch.
   _shopRodStatsHtml(r, reqLevel) {
     const st = this.getEffectiveStats(r.id);
-    const prog = st?.rodProgressPct ?? 0;
+    const prog = st?.progTotalPct ?? st?.rodProgressPct ?? 0;
     const cell = (label, value) => `<span class="oo-shop-stat"><small>${label}</small><b>${value}</b></span>`;
-    return cell('Lure Speed', `${r.lure}%`) + cell('Sorte', `${r.luck}`) +
-      cell('Controle', `${r.ctrl}%`) + cell('Resiliência', `${r.res}`) +
-      cell('Progresso', `+${prog}%`) + cell('Distância', `${r.dist}`) +
-      cell('Peso máx.', `${r.maxKg.toLocaleString('pt-BR')} kg`) +
+    return cell('Lure Speed', `${Math.round(st?.lureEffective ?? r.lure)}%`) + cell('Sorte', `${Math.round(st?.luck ?? r.luck)}`) +
+      cell('Controle', `${Math.round((st?.control ?? r.ctrl / 100) * 100)}%`) + cell('Resiliência', `${Math.round(st?.resilience ?? r.res)}`) +
+      cell('Progresso', `${prog >= 0 ? '+' : ''}${prog}%`) + cell('Distância', `${Math.round(st?.dist ?? r.dist)}`) +
+      cell('Peso máx.', `${Math.round(st?.maxKg ?? r.maxKg).toLocaleString('pt-BR')} kg`) +
       cell('Durabilidade', `${this._rodDurability(r)}/${this._rodDurabilityMax(r)}`) +
       cell('Nível requerido', `${reqLevel}`);
   }
@@ -23967,7 +24088,7 @@ this.state.coins -= price;
           <span class="oo-fish-art">${this._fishArtSvg(item, false, item.mutation || null)}</span>
           <span class="oo-name" style="color:${rar.color};">${item.mutation !== 'none' ? `<span style="color:${escapeHtml(item.mutationColor)};">[${escapeHtml(item.mutationName)}]</span> ` : ''}<span class="${rarityTextClass(item.rarity).trim()}">${escapeHtml(item.name)}</span></span>
           <span class="oo-sub${rarityTextClass(item.rarity)}" style="color:${rar.color};">${rar.label}</span>
-          <span class="oo-sub">${item.weight} kg • ${this._coinIcon()}${item.value.toLocaleString('pt-BR')}</span>`;
+          <span class="oo-sub">${this._fmtKg(item.weight)} kg • ${this._coinIcon()}${item.value.toLocaleString('pt-BR')}</span>`;
         card.onclick = () => { this._invSelFish = g.key; this._renderModalContent('inventory', tab); };
         grid.appendChild(card);
       });
@@ -23981,7 +24102,7 @@ this.state.coins -= price;
         <h3 style="color:${rar.color};">${item.fav ? '<span style="color:#facc15;">★</span> ' : ''}${item.mutation !== 'none' ? `<span style="color:${escapeHtml(item.mutationColor)};">[${escapeHtml(item.mutationName)}]</span> ` : ''}<span class="${rarityTextClass(item.rarity).trim()}">${escapeHtml(item.name)}</span></h3>
         <div class="oo-rarity${rarityTextClass(item.rarity)}" style="color:${rar.color};">${rar.label}${item.fav ? ' • <span style="color:#facc15;">★ Favorito (protegido)</span>' : ''}</div>
         <div class="oo-kv"><span>Quantidade</span><span>${sel.idxs.length}</span></div>
-        <div class="oo-kv"><span>Peso (exemplar)</span><span>${item.weight} kg</span></div>
+        <div class="oo-kv"><span>Peso (exemplar)</span><span>${this._fmtKg(item.weight)} kg</span></div>
         <div class="oo-kv"><span>Valor de venda</span><span>${this._coinIcon()}${item.value.toLocaleString('pt-BR')}</span></div>
         ${item.mutation !== 'none' ? `<div class="oo-kv"><span>Mutação</span><span style="color:${escapeHtml(item.mutationColor)};">${escapeHtml(item.mutationName)}</span></div>` : ''}
         <div class="oo-kv"><span>Região</span><span>${escapeHtml(this._regionLabel(item.region))}</span></div>
@@ -24773,7 +24894,7 @@ const now = this._equipSuit(this._equippedSuit() === 'cold' ? '' : 'cold');
           .map(id => MUTATIONS.find(m => m.id === id)?.name || id);
         detail.innerHTML = `
           <div class="oo-kv"><span>Capturas</span><span>${entry.count}</span></div>
-          <div class="oo-kv"><span>Maior peso</span><span>${entry.maxKg} kg</span></div>
+          <div class="oo-kv"><span>Maior peso</span><span>${this._fmtKg(entry.maxKg)} kg</span></div>
           <div class="oo-kv"><span>Isca preferida</span><span>${escapeHtml(BAITS_DATA.find(b => b.id === sel.favBait)?.name || sel.favBait)}</span></div>
           <div class="oo-kv"><span>Clima</span><span>${escapeHtml(sel.prefWeather)}</span></div>
           <div class="oo-kv"><span>Horário</span><span>${escapeHtml(sel.prefTime)}</span></div>
@@ -24782,7 +24903,7 @@ const now = this._equipSuit(this._equippedSuit() === 'cold' ? '' : 'cold');
           <h3 class="${rarityTextClass(sel.rarity).trim()}" style="color:${rar.color};${sel.rarity === 'Secreto' ? ' text-shadow:0 0 8px #fff, 0 0 3px #fff;' : ''}">${escapeHtml(sel.name)}</h3>
           <div class="oo-rarity${rarityTextClass(sel.rarity)}" style="color:${rar.color};">${rar.label}</div>
           <div class="oo-kv"><span>Localização</span><span>${escapeHtml(this._regionLabel(sel.region))}</span></div>
-          <div class="oo-kv"><span>Peso da espécie</span><span>${sel.minKg}–${sel.maxKg} kg</span></div>
+          <div class="oo-kv"><span>Peso da espécie</span><span>${this._fmtKg(sel.minKg)}–${this._fmtKg(sel.maxKg)} kg</span></div>
           ${mutNames.length ? `<div class="oo-kv"><span>Mutações vistas</span><span>${escapeHtml(mutNames.join(', '))}</span></div>` : ''}
           <div class="oo-kv"><span>Comportamento</span><span>${escapeHtml(this._fishBehavior(sel).name)}</span></div>
           <p class="oo-desc">${escapeHtml(sel.desc)}<br><i>${escapeHtml(this._fishBehavior(sel).desc)}</i></p>`;
@@ -24955,7 +25076,7 @@ this.state.equippedBoat = b.id;
           <div>
             <span class="rarity-tag${f.rarity === 'Exotico' ? ' rainbow-tag' : ''}" style="background:${rar.color}; color:#041324;">${rar.label}</span>
             <h5 style="margin-top:6px;">🐠 ${f.mutation !== 'none' ? `<span style="color:${escapeHtml(f.mutationColor)};">[${escapeHtml(f.mutationName)}]</span> ` : ''}<span class="${f.rarity === 'Exotico' ? 'rainbow-text' : ''}" style="color:${(RARITIES[f.rarity] || RARITIES.Comum).color};">${escapeHtml(f.name)}</span></h5>
-            <p>Peso: ${f.weight} kg</p>
+            <p>Peso: ${this._fmtKg(f.weight)} kg</p>
           </div>
           <button class="btn btn-ghost btn-sm">Devolver à Mochila</button>
         `;
@@ -26006,7 +26127,12 @@ if (!owned) {
       autoImportFallbackTried: false, profileMeta: null,
       lastRegionId: '', regionCardAt: 0,
       gradCache: new Map(), npcRoutineAt: 0, secretCheckAt: 0,
-      actHudKey: '', companionPos: null, weeklyChecked: ''
+      actHudKey: '', companionPos: null, weeklyChecked: '',
+      // v18.4.0: inicialização em etapas + compatibilidade de protocolo.
+      initStage: 'idle', initGen: 0, initSlotId: '', initSince: 0,
+      initTimer: null, syncRetries: 0, incompatible: false,
+      incompatibleWarned: false, lastTerminal: null, hullPredicted: {},
+      hullSyncAt: 0, hullBreakPending: false
     };
   }
   _v18ProfileKeys() {
@@ -26018,7 +26144,7 @@ if (!owned) {
       'vertigoMapOwned','materialQuests','rebirth','craftedUpgrades','companions',
       'reputation','defeatedBosses','bossTrophies','playerHp','expeditionRuns',
       'titles','equippedTitle','achievements','achStats','dailyContracts',
-      'tournaments','stats','momentumStacks','rareFinds'];
+      'tournaments','stats','momentumStacks','rareFinds','boatHulls'];
   }
   _v18Subset(state) {
     const out = {};
@@ -26038,8 +26164,63 @@ if (!owned) {
   }
   _v18ServerMode() { return Boolean(this._mpCfg && this._mpCfg().serverUrl); }
   _v18Synced() {
-    return Boolean(this._v18 && this._v18.synced && this._mp && this._mp.mode === 'server'
+    return Boolean(this._v18 && this._v18.synced && !this._v18.incompatible
+      && this._mp && this._mp.mode === 'server'
       && this._mp.status === 'on' && this._mp.ws && this._mp.ws.readyState === 1);
+  }
+  // v18.4.0: log de diagnóstico SEM segredos (sem conta/segredo/token;
+  // ticket só pelo sufixo) p/ depurar init/pesca no aparelho.
+  _v18Log(event, fields) {
+    try {
+      const f = Object.assign({}, fields || {});
+      if (f.ticketId) f.ticketId = '…' + String(f.ticketId).slice(-6);
+      delete f.secret; delete f.accountId; delete f.stok; delete f.sessionToken;
+      console.info('[oo18.4]', event, f);
+    } catch {}
+  }
+  // Etapas: connecting -> hello -> identity -> slot -> profile-sync ->
+  // revision -> ready (pesca/economia liberadas só em ready/synced).
+  _v18InitStage(stage, gen) {
+    const v = this._v18;
+    if (!v) return;
+    if (gen !== undefined && this._mp && gen !== this._mp.connGen) return; // conexão velha
+    v.initStage = stage;
+    v.initGen = this._mp ? this._mp.connGen : 0;
+    v.initSlotId = this.saver ? this.saver.activeSlot : '';
+    v.initSince = Date.now();
+    this._v18Log('init', { stage, slot: v.initSlotId });
+    clearTimeout(v.initTimer);
+    if (['ready', 'idle', 'offline', 'incompatible'].includes(stage)) return;
+    const waitMs = (stage === 'connecting' || stage === 'hello') ? 45000 : 15000;
+    const genAt = v.initGen;
+    v.initTimer = setTimeout(() => {
+      if (!this._v18 || this._v18.initStage !== stage
+          || (this._mp && this._mp.connGen !== genAt)) return;
+      const labels = { connecting: 'conectando ao servidor (ele pode estar acordando)',
+        hello: 'aguardando resposta do servidor', identity: 'identidade automática',
+        slot: 'confirmando o slot', 'profile-sync': 'sincronizando o perfil',
+        revision: 'confirmando a revisão do perfil' };
+      const txt = `🌐 Online ainda na etapa «${labels[stage] || stage}». `
+        + 'A pesca/economia online libera quando terminar; o solo continua normal e nada foi alterado.';
+      this._mpSysMsg(txt);
+      this._v18Log('init-timeout', { stage });
+    }, waitMs);
+  }
+  _v18SetIncompatible(detail) {
+    const v = this._v18;
+    v.incompatible = true;
+    v.synced = false;
+    this._v18InitStage('incompatible');
+    if (!v.incompatibleWarned) {
+      v.incompatibleWarned = true;
+      const txt = '⚠️ Servidor antigo/incompatível com esta versão do jogo (v18.4.0): '
+        + 'a pesca e a economia online ficam bloqueadas até o servidor ser atualizado '
+        + 'para a 18.4.0. O jogo solo continua normal e seu save está intacto.'
+        + (detail ? ` (${String(detail).slice(0, 80)})` : '');
+      this.notify(txt, true);
+      this._mpSysMsg(txt);
+    }
+    this._v18Log('incompatible', { detail: String(detail || '').slice(0, 40) });
   }
   _v18OpId(prefix) {
     return `${prefix || 'op'}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
@@ -26069,6 +26250,17 @@ if (!owned) {
   _v18AdoptProfile(profile, rev) {
     if (!profile || typeof profile !== 'object') return false;
     const v = this._v18;
+    if (v.incompatible) return false;
+    // slot trocado durante a sincronização: perfil de outro slot não entra.
+    if (profile.slotId && this.saver && profile.slotId !== this.saver.activeSlot) {
+      this._v18Log('adopt-slot-mismatch', { slot: String(profile.slotId).slice(0, 16) });
+      return false;
+    }
+    // revisão velha (ack atrasado/duplicado) não faz rollback do perfil.
+    if (v.synced && Number(rev) > 0 && Number(v.rev) > 0 && Number(rev) < Number(v.rev)) {
+      this._v18Log('adopt-stale-rev', { rev: Number(rev), current: Number(v.rev) });
+      return false;
+    }
     if (!v.synced || !v.localSubset) v.localSubset = this._v18Subset(this.state);
     const prevRebirth = (this.state.rebirth && typeof this.state.rebirth === 'object')
       ? JSON.parse(JSON.stringify(this.state.rebirth)) : {};
@@ -26129,7 +26321,12 @@ if (!owned) {
     }
     v.synced = true;
     v.rev = Number(rev) || v.rev || 0;
+    v.syncRetries = 0;
+    this._v18InitStage('ready');
     this._v18EnsureAdditive();
+    if (typeof this._v18OnHullAuthoritative === 'function') {
+      try { this._v18OnHullAuthoritative(); } catch {}
+    }
     try { this._updateHUD(); } catch {}
     return true;
   }
@@ -26290,6 +26487,7 @@ if (!owned) {
         try { this.resetFishing(); } finally { this._v18SuppressCancel = false; }
       }
     };
+    if (v) { v.incompatible = false; v.incompatibleWarned = false; this._v18InitStage('offline'); }
     if (!v || !v.synced) { preserveTicket(); return; }
     const hadServerCatch = Boolean(v.catchTicket && this.fishing
       && ['bitePending', 'bite', 'reeling'].includes(this.fishing.state));
@@ -26395,11 +26593,52 @@ if (!owned) {
     const sent = this._mpWsSend(wire);
     if (!sent) { v.pending.delete(opId); v.autoSyncing = false; return false; }
     v.autoSyncing = true;
+    this._v18InitStage('profile-sync');
+    // timeout + tentativas limitadas (mesmo opId = idempotente no servidor)
+    clearTimeout(v.syncTimer);
+    const wsAt = this._mp && this._mp.ws;
+    v.syncTimer = setTimeout(() => {
+      if (!this._v18 || this._v18.synced || !this._v18.pending.has(opId)) return;
+      if (!this._mp || this._mp.ws !== wsAt || this._mp.status !== 'on') return;
+      if (this.saver && this._v18.initSlotId
+          && this._v18.initSlotId !== this.saver.activeSlot) return;
+      if ((this._v18.syncRetries || 0) < 2) {
+        this._v18.syncRetries = (this._v18.syncRetries || 0) + 1;
+        this._v18Log('profile-sync-retry', { attempt: this._v18.syncRetries });
+        this._mpWsSend(wire);
+        this._v18SendProfileSyncRetry(opId, wire, wsAt);
+      } else {
+        this._v18.autoSyncing = false;
+        const txt = '🌐 A sincronização do perfil não concluiu após algumas tentativas. '
+          + 'Reconecte o online para tentar de novo; o solo continua normal e seu save está intacto.';
+        this.notify(txt, true); this._mpSysMsg(txt);
+        this._v18Log('profile-sync-gave-up', {});
+      }
+    }, 15000);
     try { this._mpRenderPanel(); } catch {}
     return true;
   }
+  _v18SendProfileSyncRetry(opId, wire, wsAt) {
+    const v = this._v18;
+    clearTimeout(v.syncTimer);
+    v.syncTimer = setTimeout(() => {
+      if (!this._v18 || this._v18.synced || !this._v18.pending.has(opId)) return;
+      if (!this._mp || this._mp.ws !== wsAt || this._mp.status !== 'on') return;
+      if ((this._v18.syncRetries || 0) < 2) {
+        this._v18.syncRetries++;
+        this._mpWsSend(wire);
+        this._v18SendProfileSyncRetry(opId, wire, wsAt);
+      } else {
+        this._v18.autoSyncing = false;
+        const txt = '🌐 A sincronização do perfil não concluiu após algumas tentativas. '
+          + 'Reconecte o online para tentar de novo; o solo continua normal e seu save está intacto.';
+        this.notify(txt, true); this._mpSysMsg(txt);
+      }
+    }, 15000);
+  }
   _v18AutoSync() {
     const v = this._v18;
+    if (v && v.incompatible) return false;
     if (!v || !this._v18ServerMode() || !this._mp || this._mp.status !== 'on'
         || !this._mp.ws || this._mp.ws.readyState !== 1) return false;
     if (v.synced) return false;
@@ -26469,6 +26708,12 @@ if (!owned) {
   // mensagem honesta de offline. Nunca instrui registrar/importar conta.
   _v18SyncGate(what, extra) {
     if (this._v18Synced()) return false;
+    if (this._v18 && this._v18.incompatible) {
+      const txt = `⚠️ ${what} bloqueado(a): servidor antigo/incompatível com a v18.4.0. `
+        + 'Atualize o servidor para liberar o online; o solo continua normal e seu save está intacto.';
+      this.notify(txt, true); this._mpSysMsg(txt);
+      return true;
+    }
     const connected = Boolean(this._mp && this._mp.mode === 'server'
       && this._mp.status === 'on' && this._mp.ws && this._mp.ws.readyState === 1);
     let txt;
@@ -26486,6 +26731,18 @@ if (!owned) {
   }
   _v18OnWelcome(msg) {
     const v = this._v18;
+    // v18.4.0: protocolo 19 é o contrato; servidor antigo = aviso claro.
+    const proto = Number(msg.protocol) || 0;
+    const srvVer = String(msg.serverVersion || msg.version || '');
+    const verBad = srvVer && !/^18\.4(\.|$)/.test(srvVer);
+    if (proto !== 19 || verBad) {
+      this._v18SetIncompatible(`protocolo ${proto || '?'}${srvVer ? ', servidor ' + srvVer : ''}`);
+      v.caps = Array.isArray(msg.caps) ? msg.caps : null;
+      v.protocol = proto;
+      return;
+    }
+    v.incompatible = false; v.incompatibleWarned = false;
+    this._v18InitStage('identity');
     v.caps = Array.isArray(msg.caps) ? msg.caps : ((msg.caps && typeof msg.caps === 'object') ? msg.caps : null);
     v.protocol = Number(msg.protocol) || 0;
     if (msg.act) v.act = msg.act;
@@ -26500,8 +26757,10 @@ if (!owned) {
     for (const [opId, tx] of [...v.pending]) {
       if (tx.kind === 'profile-auto-sync' || tx.kind === 'profile-import') v.pending.delete(opId);
     }
+    this._v18InitStage('slot');
     const prof = this._v18ProfileForCurrentSlot();
     if (prof) {
+      this._v18InitStage('revision');
       this._v18AdoptProfile(prof, acc && acc.rev);
       const quarantine = this._v18QuarantineLines(this._v18ProfileMeta());
       this._mpSysMsg('🌐 Online pronto: identidade automática neste aparelho — perfil sincronizado, pesca e economia valem no servidor, sem conta nem códigos. Save local intacto.'
@@ -26744,13 +27003,13 @@ if (!owned) {
       .filter(Boolean)
       .sort((a, b) => a.atMs - b.atMs);
     const startedAt = Number(raw.startedAt) || 0;
-    // v18.3.1: relógio local da sessão nasce no minigame (ver bite->reeling);
-    // alinhar ao startedAt somava intro+latência às amostras e o replay do
-    // servidor recusava tudo como stream-late-start.
-    const initialElapsed = 0;
+    // v18.4.0: relógio monotônico local; sessionTimeMs do servidor (se
+    // vier) é a base, expiração continua referência do servidor.
+    const serverBase = Math.max(0, Math.round(
+      Number(raw.sessionTimeMs ?? raw.serverElapsedMs ?? raw.elapsedMs) || 0));
+    const nowPerf = performance.now();
     return {
       sessionId: String(raw.sessionId || '').slice(0, 80),
-      seed: raw.seed ?? null,
       startedAt,
       minDurationMs: Math.max(0, Math.round(Number(raw.minDurationMs) || 0)),
       maxDurationMs: Math.max(0, Math.round(Number(raw.maxDurationMs) || 0)),
@@ -26762,9 +27021,18 @@ if (!owned) {
       serpente: raw.serpente === true,
       springK: num(raw.springK, 0.5, 80), damping: num(raw.damping, 0.5, 20),
       maxVel: num(raw.maxVel, 0.05, 3),
-      receivedAtPerf: performance.now() - initialElapsed,
+      initialFishPos: num(raw.initialFishPos, 0, 1) ?? 0.5,
+      initialProgress: num(raw.initialProgress, 0, 1) ?? 0.2,
+      // stats efetivos que o servidor aplicou (display = efetivo online)
+      effective: (raw.effective && typeof raw.effective === 'object') ? raw.effective : null,
+      serverBaseElapsedMs: serverBase,
+      baseElapsedMs: serverBase, basePerf: nowPerf,
+      receivedAtPerf: nowPerf - serverBase,
+      simMs: serverBase,
       seq: Math.max(0, Math.floor(Number(raw.nextSeq ?? raw.initialSeq) || 0)),
-      schedIdx: 0, samples: 0, finalSent: false, buffer: []
+      lastSeq: Number.isFinite(Number(raw.lastSeq)) ? Number(raw.lastSeq) : null,
+      schedIdx: 0, samples: 0, finalSent: false, buffer: [],
+      appliedCuts: [], lastElapsedMs: -1, lastSentAt: 0
     };
   }
   _v18ServerCatchSession() {
@@ -26778,12 +27046,21 @@ if (!owned) {
     const v = this._v18, f = this.fishing;
     if (!v || !v.catchTicket || !f) return;
     if (!['bite', 'reeling'].includes(f.state) && !f.targetFish) return;
+    const session = v.catchTicket.session || null;
     v.catchTicket.snapshot = {
       bobberX: f.bobberX, bobberY: f.bobberY, barPos: f.barPos, barVel: f.barVel,
       fishPos: f.fishPos, fishVel: f.fishVel, fishTarget: f.fishTarget,
-      barWidth: f.barWidth, progress: f.progress, targetFish: f.targetFish,
-      targetMutation: f.targetMutation, targetWeight: f.targetWeight,
-      perfectEligible: f.perfectEligible };
+      fishTimer: f.fishTimer, barWidth: f.barWidth, progress: f.progress,
+      targetFish: f.targetFish, targetMutation: f.targetMutation,
+      targetWeight: f.targetWeight, perfectEligible: f.perfectEligible,
+      stunTimer: f.stunTimer || 0, freezeTimer: f.freezeTimer || 0,
+      slashGrace: f.slashGrace || 0, boltCd: f._boltCd || 0,
+      lastFishDir: f._lastFishDir || 0, flashMult: f.flashMult || 1,
+      elapsedMs: session ? this._v18CatchElapsedMs(session) : 0,
+      schedIdx: session ? session.schedIdx : 0,
+      seq: session ? session.seq : 0,
+      lastElapsedMs: session ? (session.lastElapsedMs ?? -1) : -1,
+      ticketState: v.catchTicket.state || '' };
   }
   _v18CatchTicketExpired(ticket) {
     return Boolean(ticket && ticket.expiresAt && Date.now() > ticket.expiresAt);
@@ -26791,6 +27068,10 @@ if (!owned) {
   // Limpeza terminal do ticket (resultado/expiração/cancelamento confirmado).
   _v18ClearCatchTicket() {
     const v = this._v18;
+    if (v && v.catchTicket && v.catchTicket.ticketId) {
+      v.lastTerminal = { ticketId: v.catchTicket.ticketId,
+        state: v.catchTicket.state || 'terminal', at: Date.now() };
+    }
     this._v18StopCatchProgressStream();
     clearTimeout(this._v18TicketTimer);
     if (v && v.catchTicket && v.catchTicket.retryTimer) clearTimeout(v.catchTicket.retryTimer);
@@ -26798,6 +27079,14 @@ if (!owned) {
     if (v) { v.catchTicket = null; v.catchClaimPending = null; v.catchCancelPending = null; }
     if (this.fishing && this.fishing.state !== 'idle') this.resetFishing();
     document.body.classList.remove('fishing-focus');
+  }
+  _v18IsDuplicateTerminal(msg) {
+    const v = this._v18;
+    const id = String((msg && (msg.ticketId
+      || (msg.ticket && msg.ticket.ticketId))) || '');
+    return Boolean(id && v && !v.catchTicket && v.lastTerminal
+      && v.lastTerminal.ticketId === id
+      && Date.now() - v.lastTerminal.at < 120000);
   }
   // Desafio dinâmico (checkpoint) vindo do servidor, em qualquer formato.
   _v18ExtractChallenge(msg) {
@@ -26818,64 +27107,115 @@ if (!owned) {
   // Aplica informações de retomada (incompleto/status/ack de progresso):
   // estado, expiração, desafio e ressincronização de seq. Com resend, as
   // amostras guardadas a partir do nextSeq do servidor são reenviadas.
+  // v18.4.0 contrato: respostas trazem lastSeq, nextSeq, sessionTimeMs,
+  // ticketState, reason, recoverable. Reconstrói o envio a partir do
+  // nextSeq: nunca reenvia aceita (<= lastSeq), reenvia as guardadas em
+  // ordem a partir do nextSeq, e marca irrecuperável se faltar no buffer.
   _v18ApplyCatchResume(msg, opts) {
     const v = this._v18;
     const ticket = v && v.catchTicket;
-    if (!ticket || !msg || typeof msg !== 'object') return;
+    if (!ticket || !msg || typeof msg !== 'object') return null;
     const resume = (msg.resume && typeof msg.resume === 'object') ? msg.resume : {};
-    const state = String(msg.state || msg.ticketState || resume.state || '');
+    const tk = (msg.ticket && typeof msg.ticket === 'object') ? msg.ticket : {};
+    const pick = (...vals) => vals.find(x => x !== undefined && x !== null);
+    const state = String(pick(msg.ticketState, msg.state, resume.ticketState,
+      resume.state, tk.ticketState, tk.state, '') || '');
     if (state) ticket.state = state;
-    const expiresAt = Number(msg.expiresAt || resume.expiresAt
-      || (msg.session && msg.session.expiresAt) || 0);
+    const reason = String(pick(msg.reason, resume.reason, tk.reason, '') || '');
+    if (reason) ticket.lastReason = reason;
+    const recoverable = pick(msg.recoverable, resume.recoverable, tk.recoverable);
+    if (recoverable !== undefined) ticket.recoverable = recoverable !== false;
+    const expiresAt = Number(pick(msg.expiresAt, resume.expiresAt, tk.expiresAt,
+      msg.session && msg.session.expiresAt, 0)) || 0;
     if (expiresAt > 0) ticket.expiresAt = expiresAt;
     const challenge = this._v18ExtractChallenge(msg);
     if (challenge) ticket.pendingChallenge = challenge;
-    if (!ticket.session && (msg.session || (msg.ticket && msg.ticket.session))) {
-      ticket.session = this._v18NormalizeCatchSession(
-        msg.session || msg.ticket.session);
-    }
-    const nextSeqRaw = msg.nextSeq ?? msg.expectedSeq ?? resume.nextSeq
-      ?? resume.expectedSeq;
-    if (nextSeqRaw === undefined || nextSeqRaw === null) return;
-    const nextSeq = Math.max(0, Math.floor(Number(nextSeqRaw) || 0));
-    if (!ticket.session) {
-      // sem sessão (ex.: incompleto após reconectar): sessão mínima só p/
-      // continuar transmitindo amostras com seq (não move o peixe local).
-      ticket.session = { sessionId: '', schedule: [], pseudo: true,
-        receivedAtPerf: performance.now(), seq: nextSeq, schedIdx: 0,
-        samples: 0, finalSent: false, buffer: [] };
-      return;
+    if (!ticket.session && (msg.session || tk.session)) {
+      ticket.session = this._v18NormalizeCatchSession(msg.session || tk.session);
     }
     const session = ticket.session;
-    if (nextSeq > session.seq) { session.seq = nextSeq; return; }
-    if (nextSeq < session.seq && opts && opts.resend) {
+    // progresso reconhecido pelo servidor (teto da retomada)
+    const srvProg = Number(pick(msg.serverProgress, msg.progress,
+      resume.serverProgress, resume.progress));
+    if (Number.isFinite(srvProg)) {
+      ticket.serverProgress = Math.max(0, Math.min(1, srvProg));
+    }
+    if (!session) return { state, reason, recoverable: ticket.recoverable };
+    // relógio: sessionTimeMs é a referência do servidor; base monotônica
+    // local só anda p/ frente (amostras nunca voltam no tempo).
+    const sessionTimeMs = Number(pick(msg.sessionTimeMs, resume.sessionTimeMs,
+      tk.sessionTimeMs, msg.serverElapsedMs, resume.serverElapsedMs));
+    if (Number.isFinite(sessionTimeMs) && sessionTimeMs >= 0
+        && opts && (opts.rebase || Math.abs(sessionTimeMs
+          - this._v18CatchElapsedMs(session)) > 2000)) {
+      const target = Math.max(sessionTimeMs, (session.lastElapsedMs || -1) + 1);
+      session.baseElapsedMs = target;
+      session.basePerf = performance.now();
+      session.receivedAtPerf = session.basePerf - target;
+      session.serverBaseElapsedMs = sessionTimeMs;
+      session.simMs = Math.max(session.simMs || 0, target);
+      // agenda: índice derivado do tempo (cortes já aplicados não repetem)
+      session.schedIdx = session.schedule.filter(e => e.atMs <= target).length;
+    }
+    const lastSeqRaw = pick(msg.lastSeq, resume.lastSeq, tk.lastSeq);
+    const nextSeqRaw = pick(msg.nextSeq, msg.expectedSeq, resume.nextSeq,
+      resume.expectedSeq, tk.nextSeq);
+    let nextSeq = null;
+    if (nextSeqRaw !== undefined) nextSeq = Math.max(0, Math.floor(Number(nextSeqRaw) || 0));
+    else if (lastSeqRaw !== undefined) nextSeq = Math.max(0, Math.floor(Number(lastSeqRaw) || 0) + 1);
+    if (lastSeqRaw !== undefined) session.lastSeq = Number(lastSeqRaw);
+    if (nextSeq === null) return { state, reason, recoverable: ticket.recoverable };
+    // aceitas saem do buffer p/ sempre (nunca reenviadas)
+    if (Array.isArray(session.buffer)) {
+      session.buffer = session.buffer.filter(sm => sm.seq >= nextSeq);
+    }
+    ticket.unrecoverable = false;
+    if (nextSeq >= session.seq) {
+      session.seq = nextSeq; // servidor já tem tudo (ou além): segue daqui
+    } else if (opts && opts.resend) {
       const buf = Array.isArray(session.buffer) ? session.buffer : [];
-      const missing = buf.filter(sm => sm.seq >= nextSeq);
-      if (missing.length && missing[0].seq === nextSeq && missing.length <= 150) {
-        for (const sm of missing) {
+      const missing = buf.filter(sm => sm.seq >= nextSeq)
+        .sort((a, b) => a.seq - b.seq);
+      if (missing.length && missing[0].seq === nextSeq) {
+        // reenvio limitado e em ordem; o resto vai no próximo ack
+        for (const sm of missing.slice(0, 300)) {
           this._mpWsSend({ t: 'catch-progress', ticketId: ticket.ticketId,
             seq: sm.seq, elapsedMs: sm.elapsedMs, barPos: sm.barPos, resync: true });
         }
+        this._v18Log('catch-resend', { ticketId: ticket.ticketId,
+          fromSeq: nextSeq, count: Math.min(300, missing.length), reason });
       } else {
-        session.seq = nextSeq; // amostras antigas fora do buffer: recomeça do nextSeq
+        // falta amostra que o servidor pede e não está guardada:
+        // irrecuperável de forma determinística (sem loop, sem fabricar)
+        ticket.unrecoverable = true;
+        this._v18Log('catch-unrecoverable', { ticketId: ticket.ticketId,
+          nextSeq, buffered: buf.length, reason });
       }
     }
+    return { state, reason, recoverable: ticket.recoverable, nextSeq };
   }
   _v18CatchElapsedMs(session) {
     if (!session) return 0;
+    if (Number.isFinite(session.basePerf)) {
+      return Math.max(0, Math.round((session.baseElapsedMs || 0)
+        + (performance.now() - session.basePerf)));
+    }
     return Math.max(0, Math.round(performance.now() - session.receivedAtPerf));
   }
   _v18SendCatchProgress(isFinal) {
     const v = this._v18;
     const session = v && v.catchTicket && v.catchTicket.session;
     if (!session || !v.catchTicket.ticketId) return false;
+    if (v.catchTicket.cancelPending) return false;
     if (isFinal) {
       if (session.finalSent || session.samples <= 0) return false;
       session.finalSent = true;
     } else if (v.catchTicket.claimed) return false;
+    // taxa limitada (~10/s): chamadas cedo demais são ignoradas
+    const nowMs = performance.now();
+    if (!isFinal && session.lastSentAt && nowMs - session.lastSentAt < 90) return false;
+    session.lastSentAt = nowMs;
     session.samples++;
-    // v18.3.1: elapsedMs estritamente crescente (duas amostras no mesmo ms
-    // eram recusadas e quebravam a sequência inteira no servidor)
     const _elapsed = Math.max(this._v18CatchElapsedMs(session),
       (session.lastElapsedMs || -1) + 1);
     session.lastElapsedMs = _elapsed;
@@ -26883,10 +27223,9 @@ if (!owned) {
       barPos: Math.max(0, Math.min(1, Number(this.fishing.barPos) || 0)) };
     if (!Array.isArray(session.buffer)) session.buffer = [];
     session.buffer.push(sample);
-    if (session.buffer.length > 600) session.buffer.splice(0, session.buffer.length - 600);
+    if (session.buffer.length > 900) session.buffer.splice(0, session.buffer.length - 900);
     const wire = { t: 'catch-progress', ticketId: v.catchTicket.ticketId,
       seq: sample.seq, elapsedMs: sample.elapsedMs, barPos: sample.barPos };
-    // eco do desafio/checkpoint dinâmico na próxima amostra
     const ch = v.catchTicket.pendingChallenge;
     if (ch && (ch.nonce || ch.checkpointId)) {
       if (ch.nonce) wire.challengeNonce = ch.nonce;
@@ -26920,9 +27259,10 @@ if (!owned) {
   // Corte agendado pelo servidor: mesmo visual/efeito do corte do Tridente
   // (+6% de progresso, 0,35s de atordoamento, corte amarelo fino com som),
   // sem rolagem local de chance no modo servidor.
-  _v18ApplyScheduledCut(f) {
-    f.progress = Math.min(1, f.progress + 0.06);
+  _v18ApplyScheduledCut(f, count) {
+    f.progress = Math.min(1, f.progress + 0.06 * Math.max(1, count || 1));
     f.stunTimer = Math.max(f.stunTimer || 0, 0.35);
+    f.fishVel = 0; // igual ao replay: corte zera a velocidade do peixe
     this.audio.playSlash();
     const slashEl = document.getElementById('mg-slash');
     if (slashEl) {
@@ -26939,17 +27279,21 @@ if (!owned) {
     const session = this._v18ServerCatchSession();
     if (!session) return null;
     const elapsedMs = this._v18CatchElapsedMs(session);
-    let due = 0, cutDue = false;
+    session.simMs = elapsedMs;
+    if (!Array.isArray(session.appliedCuts)) session.appliedCuts = [];
+    let cutDue = 0;
     while (session.schedIdx < session.schedule.length
         && session.schedule[session.schedIdx].atMs <= elapsedMs) {
       const ev = session.schedule[session.schedIdx++];
       f.fishTarget = ev.target;
-      due++;
-      if (ev.cut) cutDue = true;
-      // volta de minimização/lag: aplica só o alvo atual e no máximo 1 corte
-      if (due === 1 && ev.cut) this._v18ApplyScheduledCut(f);
+      if (ev.cut && !session.appliedCuts.includes(ev.atMs)) {
+        session.appliedCuts.push(ev.atMs);
+        cutDue++;
+      }
     }
-    if (due > 1 && cutDue && !(f.stunTimer > 0)) this._v18ApplyScheduledCut(f);
+    // no máximo 1 corte visual por quadro; o +6% de cada corte agendado
+    // já aplicado entra uma única vez (appliedCuts), como no replay.
+    if (cutDue) this._v18ApplyScheduledCut(f, cutDue);
     return elapsedMs;
   }
   _v18StartServerCatch(stats) {
@@ -27022,7 +27366,7 @@ if (!owned) {
     // (atMs > janela anterior), o índice continua válido após ordenar.
     const challenge = this._v18ExtractChallenge(msg);
     if (challenge) ticket.pendingChallenge = challenge;
-    if (msg.state) ticket.state = msg.state;
+    this._v18ApplyCatchResume(msg, { resend: false });
   }
   _v18OnCatchTicket(msg) {
     const v = this._v18;
@@ -27136,6 +27480,8 @@ if (!owned) {
       opId: this._v18OpId('claim'),
       ...(ticket.lineBreak ? { lineBreak: true } : {}) };
     v.catchClaimPending = msg;
+    this._v18Log('catch-claim', { ticketId: ticket.ticketId,
+      state: ticket.state, samples: ticket.session ? ticket.session.samples : 0 });
     const sent = this._mpWsSend(msg);
     if (!sent) this.notify('🎣 Resultado da pesca pendente: será enviado ao reconectar (opId idempotente).', true);
     return true;
@@ -27152,7 +27498,8 @@ if (!owned) {
   }
   _v18OnCatchResult(msg) {
     const v = this._v18;
-    const state = String(msg.state || msg.ticketState || '');
+    if (this._v18IsDuplicateTerminal(msg)) return; // terminal idempotente
+    const state = String(msg.ticketState || msg.state || '');
     const code = String(msg.code || msg.error || msg.reason || '');
     // captura incompleta NÃO apaga o ticket: retoma e tenta de novo
     if (msg.t === 'catch-incomplete' || state === 'incomplete'
@@ -27167,6 +27514,9 @@ if (!owned) {
       return; // resultado de outro ticket: não mexe na pesca atual
     }
     const wasLineBreak = Boolean(v.catchTicket && v.catchTicket.lineBreak);
+    if (v.catchTicket) v.catchTicket.state = state || msg.outcome || 'completed';
+    this._v18Log('catch-terminal', { ticketId: msgTicketId,
+      state: state || msg.outcome || '', reason: String(msg.reason || '') });
     this._v18ClearCatchTicket();
     const ok = msg.ok !== false && !msg.error && msg.outcome === 'caught' && !!msg.fish
       && !wasLineBreak; // quebra predeterminada nunca vira captura
@@ -27266,6 +27616,7 @@ if (!owned) {
   }
   _v18OnCatchCancelResult(msg) {
     const v = this._v18;
+    if (this._v18IsDuplicateTerminal(msg)) return;
     const ticket = v.catchTicket;
     const msgTicketId = String(msg.ticketId || (msg.ticket && msg.ticket.ticketId) || '');
     if (msgTicketId && ticket && ticket.ticketId && msgTicketId !== ticket.ticketId) return;
@@ -27317,16 +27668,30 @@ if (!owned) {
     f.barWidth = snap.barWidth
       || (ticket.session && ticket.session.barWidth)
       || (ticket.stats && ticket.stats.control) || 0.3;
+    // v18.4.0: restaura o estado coerente inteiro (posições E velocidades,
+    // alvo, efeitos); progresso limitado ao reconhecido pelo servidor.
     f.barPos = Number.isFinite(snap.barPos) ? snap.barPos : 0.5;
-    f.barVel = 0;
+    f.barVel = Number.isFinite(snap.barVel) ? snap.barVel : 0;
     f.fishPos = Number.isFinite(snap.fishPos) ? snap.fishPos : 0.5;
-    f.fishVel = 0;
+    f.fishVel = Number.isFinite(snap.fishVel) ? snap.fishVel : 0;
     f.fishTarget = Number.isFinite(snap.fishTarget) ? snap.fishTarget : f.fishPos;
-    // progresso fora dos extremos p/ dar tempo das amostras que faltam
-    const prog = Number.isFinite(snap.progress) ? snap.progress : 0.2;
-    f.progress = Math.max(0.05, Math.min(0.8, prog));
-    f.stunTimer = 0; f.freezeTimer = 0; f.slashGrace = Math.max(f.slashGrace || 0, 0.4);
+    f.fishTimer = Number.isFinite(snap.fishTimer) ? snap.fishTimer : 0.45;
+    let prog = Number.isFinite(snap.progress) ? snap.progress : 0.2;
+    if (Number.isFinite(ticket.serverProgress)) {
+      prog = Math.min(prog, ticket.serverProgress);
+    }
+    f.progress = Math.max(0.01, Math.min(0.98, prog));
+    f.stunTimer = snap.stunTimer || 0;
+    f.freezeTimer = snap.freezeTimer || 0;
+    f.slashGrace = Math.max(snap.slashGrace || 0, 0.4);
+    f._boltCd = snap.boltCd || 0;
+    f._lastFishDir = snap.lastFishDir || 0;
+    f.flashMult = snap.flashMult || 1;
     f.perfectEligible = snap.perfectEligible === true;
+    if (ticket.session && Number.isFinite(snap.schedIdx)) {
+      ticket.session.schedIdx = Math.max(ticket.session.schedIdx || 0,
+        Math.min(snap.schedIdx, ticket.session.schedule.length));
+    }
     this.reelingInput = false;
     this.fishPointerId = null; this.fishKeyHeld = false;
     document.body.classList.add('fishing-focus');
@@ -27356,11 +27721,24 @@ if (!owned) {
     ticket.state = 'incomplete';
     v.catchClaimPending = null;
     if (ticket.session) ticket.session.finalSent = false;
-    this._v18ApplyCatchResume(msg, { resend: true });
+    const info = this._v18ApplyCatchResume(msg, { resend: true, rebase: true }) || {};
     ticket.incompleteAttempts = (ticket.incompleteAttempts || 0) + 1;
+    this._v18Log('catch-incomplete', { ticketId: ticket.ticketId,
+      attempt: ticket.incompleteAttempts, reason: info.reason || '',
+      recoverable: info.recoverable, nextSeq: info.nextSeq });
+    // irrecuperável (servidor diz, ou falta amostra fora do buffer):
+    // encerra uma vez, sem loop e sem recompensa local.
+    if (!ticket.lineBreak && (info.recoverable === false || ticket.unrecoverable)) {
+      this._v18SendCatchCancel('incompleto-irrecuperavel');
+      this.resetFishing();
+      document.body.classList.remove('fishing-focus');
+      this.notify('🎣 Esta pesca não pôde ser recuperada (amostras perdidas): ela foi encerrada sem recompensa e sua vara está liberada. Lance de novo.', true);
+      this._updateHUD();
+      return;
+    }
     // v18.3.1 anti-loop: incompleto repetido encerra a pesca (cancelamento
     // explícito + vara liberada) em vez de retomar em 99% para sempre.
-    if (ticket.incompleteAttempts > 3 && !ticket.lineBreak) {
+    if (ticket.incompleteAttempts >= 3 && !ticket.lineBreak) {
       ticket.claimed = false;
       this._v18SendCatchCancel('incompleto-repetido');
       this.resetFishing();
@@ -27379,8 +27757,19 @@ if (!owned) {
     ticket.claimNotBefore = Date.now() + delay;
     const why = String(msg.message || msg.reason || '').slice(0, 140);
     if (ticket.lineBreak) {
-      // quebra predeterminada: só reenvia o claim, nunca vira minigame/captura
-      this.notify('💥 A linha arrebentou! Confirmando a quebra com o servidor…', true);
+      // quebra predeterminada: só reenvia o claim (limitado), nunca vira
+      // minigame/captura; UI idempotente, um aviso final só.
+      if (ticket.incompleteAttempts >= 3) {
+        ticket.state = 'line-break';
+        this._v18ClearCatchTicket();
+        this.resetFishing();
+        this.notify('💥 A linha arrebentou! O servidor não confirmou a tempo, mas a vara está liberada e nada foi concedido.', true);
+        this._updateHUD();
+        return;
+      }
+      if (ticket.incompleteAttempts === 1) {
+        this.notify('💥 A linha arrebentou! Confirmando a quebra com o servidor…', true);
+      }
       clearTimeout(ticket.retryTimer);
       ticket.retryTimer = setTimeout(() => { this._v18SendCatchClaim(); }, delay);
       return;
@@ -27418,16 +27807,21 @@ if (!owned) {
     if (!ticket) return;
     const msgTicketId = String(msg.ticketId || '');
     if (msgTicketId && ticket.ticketId && msgTicketId !== ticket.ticketId) return;
-    const state = String(msg.state || msg.ticketState || '');
-    if (state === 'expired' || state === 'cancelled') {
+    if (this._v18IsDuplicateTerminal(msg)) return;
+    const state = String(msg.ticketState || msg.state || '');
+    if (['expired', 'cancelled', 'completed', 'rejected'].includes(state)
+        || msg.recoverable === false) {
+      if (ticket) ticket.state = state || 'terminal';
       this._v18ClearCatchTicket();
       this.notify(state === 'expired'
         ? '🎣 O ticket de pesca expirou no servidor: o peixe escapou sem recompensa e sua vara está liberada.'
-        : '🎣 Pesca cancelada no servidor. Sua vara está liberada.', true);
+        : state === 'completed'
+          ? '🎣 Essa pesca já foi concluída no servidor. Vara liberada.'
+          : '🎣 Pesca encerrada no servidor. Sua vara está liberada.', true);
       this._updateHUD();
       return;
     }
-    this._v18ApplyCatchResume(msg, { resend: false });
+    this._v18ApplyCatchResume(msg, { resend: true });
     const code = String(msg.code || msg.error || msg.reason || '');
     if (msg.ok === false || /duplicate|out-of-order|seq/i.test(code)) {
       const now = Date.now();
@@ -27518,7 +27912,7 @@ if (!owned) {
     }
     if (!ticket) return;
     if (msgTicketId && ticket.ticketId && msgTicketId !== ticket.ticketId) return;
-    this._v18ApplyCatchResume(msg, { resend: true });
+    this._v18ApplyCatchResume(msg, { resend: true, rebase: true });
     if (state === 'claim_pending') {
       ticket.claimed = true;
       ticket.state = 'claim_pending';
@@ -27567,8 +27961,20 @@ if (!owned) {
       if (this._mp && this._mp.status === 'on') this._v18QueryCatchStatus();
       return;
     }
-    if (this.fishing && this.fishing.state === 'reeling') {
-      this._v18StartCatchProgressStream(); // retoma amostras na hora
+    if (this.fishing && this.fishing.state === 'reeling'
+        && this._mp && this._mp.status === 'on') {
+      // volta do minimizado: confere o ticket (nextSeq/sessionTimeMs)
+      // antes de retomar amostras; fallback limitado se não responder.
+      this._v18QueryCatchStatus();
+      const ticketId = ticket.ticketId;
+      setTimeout(() => {
+        const t = this._v18 && this._v18.catchTicket;
+        if (t && t.ticketId === ticketId && !t.claimed && !t.cancelPending
+            && this.fishing && this.fishing.state === 'reeling'
+            && !this._v18CatchProgressTimer) {
+          this._v18StartCatchProgressStream();
+        }
+      }, 3000);
     } else if (this._mp && this._mp.status === 'on') {
       this._v18QueryCatchStatus();
     } else if (ticket.ticketId) {
@@ -27666,7 +28072,7 @@ if (!owned) {
     fn.className = 'catch-fish-name'; fn.textContent = fish.name;
     fn.style.color = (RARITIES[fish.rarity] || {}).color || '#fff';
     if (fish.rarity === 'Exotico') fn.classList.add('rainbow-text');
-    parts.push(fn, document.createTextNode(` que pesa ${weight} kg.`));
+    parts.push(fn, document.createTextNode(` que pesa ${this._fmtKg(weight)} kg.`));
     message.replaceChildren(...parts);
     clearTimeout(this._cbTimeout); clearTimeout(this._cbHideTimeout);
     banner.classList.remove('hidden');
@@ -27696,7 +28102,7 @@ if (!owned) {
     el.innerHTML = `<div class="oo-ceremony-art oo-fish-anim-wrap">${this._fishArtSvg(fish, false, mut && mut.id !== 'none' ? mut.id : null)}</div>`
       + `<div class="oo-ceremony-rarity" style="color:${escapeHtml(rar.color || '#fff')}">${escapeHtml(rar.label || fish.rarity)}</div>`
       + `<div class="oo-ceremony-name ${nameCls}">${mut && mut.id !== 'none' ? `[${escapeHtml(mut.name)}] ` : ''}${escapeHtml(fish.name)}</div>`
-      + `<div class="oo-ceremony-meta">${weight} kg • 🪙 ${Math.floor(value || 0).toLocaleString('pt-BR')} • +${xp || 0} XP`
+      + `<div class="oo-ceremony-meta">${this._fmtKg(weight)} kg • 🪙 ${Math.floor(value || 0).toLocaleString('pt-BR')} • +${xp || 0} XP`
       + `${isNew ? ' • ✨ Espécie nova!' : ''}${isRecord ? ' • 🏆 Novo recorde!' : ''}</div>`;
     el.classList.remove('oo-ceremony-hide');
     void el.offsetWidth;
@@ -28100,6 +28506,22 @@ if (!owned) {
         v.account.pendingClaims = v.account.pendingClaims.filter(c => c.claimId !== msg.claimId);
       }
       this._mpRenderPanel(); return true;
+    }
+    if (msg.t === 'boat-hull-result' || msg.t === 'boat-hull') {
+      if (msg.profile) this._v18AdoptProfile(msg.profile, msg.rev);
+      else if (msg.boatHulls && typeof msg.boatHulls === 'object') {
+        this.state.boatHulls = Object.assign({}, this.state.boatHulls, msg.boatHulls);
+        this._v18OnHullAuthoritative();
+      } else if (Number.isFinite(Number(msg.hull))) {
+        this._setBoatHull(Number(msg.hull), msg.boatId || this.state.equippedBoat);
+        this._v18OnHullAuthoritative();
+      }
+      return true;
+    }
+    if (msg.t === 'error' && /protocol|incompatible|version|outdated/i.test(
+        String(msg.code || msg.error || msg.reason || ''))) {
+      this._v18SetIncompatible(String(msg.code || msg.error || ''));
+      return true;
     }
     if (msg.t === 'catch-ticket-result') { this._v18OnCatchTicket(msg); return true; }
     if (msg.t === 'catch-session-window') { this._v18OnCatchSessionWindow(msg); return true; }
@@ -29033,6 +29455,8 @@ if (!owned) {
   _mpConnectServer() {
     const mp = this._mp;
     const gen = ++mp.connGen;
+    if (this._v18) { this._v18.incompatible = false; this._v18.incompatibleWarned = false; this._v18.syncRetries = 0; }
+    this._v18InitStage('connecting', gen);
     mp.connectStartedAt = Date.now();
     mp.connId = 'c' + Math.random().toString(36).slice(2, 10);
     mp.status = mp.remotes.size ? 'reconnecting' : 'connecting';
@@ -29050,7 +29474,8 @@ if (!owned) {
       const p = this._mpPresencePayload();
       const stok = this._mpStoredSessionToken(); // migração: sem chave, o servidor emite uma
       const _acct = this._v18StoredAccount();
-      this._mpWsSend({ t: 'hello', protocol: 18, slotId: this.saver.activeSlot,
+      this._v18InitStage('hello', gen);
+      this._mpWsSend({ t: 'hello', protocol: 19, client: '18.4.0', clientVersion: '18.4.0', slotId: this.saver.activeSlot,
         ...(_acct ? { accountId: _acct.accountId, secret: _acct.secret } : {}),
         pid: mp.social.pid, name: this._mpName(),
         ...(stok ? { stok } : {}),
@@ -29423,6 +29848,7 @@ if (!owned) {
       tp: teleport,
       suit: (typeof this._equippedSuit === 'function') ? this._equippedSuit() : '',
       gt: this._v18GuildTag(), comp: String(this.state.companions?.active || '').slice(0, 32),
+      bh: Math.round(this._boatHull() * 10) / 10,
       lt: this.inVertigo ? String(this.state.equippedLantern || '').slice(0, 32) : '',
       mask: this.state.diveGear?.mask || 1, tank: this.state.diveGear?.tank || 1,
       ap: {
@@ -29468,7 +29894,7 @@ if (!owned) {
         boatSpeed: payload.bs, rod: payload.rod, lastRod: payload.lrod, rodState: payload.rs,
         bobber: payload.bob, moving: payload.mv, diving: payload.dv, teleport: payload.tp,
         suit: payload.suit, lantern: payload.lt, mask: payload.mask, tank: payload.tank,
-        guildTag: payload.gt, companion: payload.comp,
+        guildTag: payload.gt, companion: payload.comp, boatHull: payload.bh,
         appearance: payload.ap, level: payload.lv, name: payload.n });
     } else if (mp.client) {
       sent = mp.client.publish(this._mpTopics().presence, JSON.stringify(payload));
@@ -30248,6 +30674,7 @@ if (!owned) {
   // Captura local -> avisa a sala (pesca cooperativa). Ninguém ganha o peixe do outro.
   _mpBroadcastCatch(fish, mut, weight, copies) {
     const mp = this._mp;
+    if (mp.mode === 'server') return; // servidor conta e anuncia (canônico)
     if (mp.status !== 'on') return; // offline: meta da sala não anda sozinha
     const n = Math.max(1, Math.min(4, Math.floor(copies) || 1));
     const catchRegion = this.inVertigo ? 'vertigo'
@@ -30258,7 +30685,7 @@ if (!owned) {
       region: catchRegion, regionId: catchRegion, fishRegion: fish.region || '',
       mut: mut && mut.id !== 'none' ? mut.name : '',
       mutId: mut && mut.id !== 'none' ? mut.id : '',
-      kg: Math.round(weight * 10) / 10,
+      kg: weight, weight, // peso canônico exato, sem arredondar
       x: Math.round(this.player.x), y: Math.round(this.player.y), v: this.inVertigo ? 1 : 0
     });
     if (!ok) return; // não publicou: não conta local (senão diverge da sala)
@@ -30804,7 +31231,7 @@ if (!owned) {
       return { label: `🐟 ${mut}${fish ? fish.name : (d.name || item.label || 'Peixe')}`,
         fishName: fish ? fish.name : (d.name || item.label || 'Peixe'),
         mutLabel: mut, mutColor: d.mutationColor || '#ffffff', rarity,
-        sub: `${(RARITIES[rarity] || {}).label || rarity}${d.weight ? ` • ${d.weight} kg` : ''}${d.value ? ` • ${Number(d.value).toLocaleString('pt-BR')} moedas` : ''}`,
+        sub: `${(RARITIES[rarity] || {}).label || rarity}${d.weight ? ` • ${this._fmtKg(d.weight)} kg` : ''}${d.value ? ` • ${Number(d.value).toLocaleString('pt-BR')} moedas` : ''}`,
         color: rarity === 'Secreto' ? '#f8fafc' : ((RARITIES[rarity] || {}).color || '#e0f2fe') };
     }
     if (item.kind === 'material') {
@@ -30870,7 +31297,7 @@ if (!owned) {
       for (const f of list) {
         const v = `fish|${f.fishId || f.id}|${f.uid}`;
         if (offered.has(v)) continue;
-        opts.push({ value: v, label: `${f.mutationName && f.mutation !== 'none' ? '[' + f.mutationName + '] ' : ''}${f.name} • ${(RARITIES[f.rarity] || {}).label || f.rarity} • ${f.weight} kg • ${Number(f.value).toLocaleString('pt-BR')} moedas` });
+        opts.push({ value: v, label: `${f.mutationName && f.mutation !== 'none' ? '[' + f.mutationName + '] ' : ''}${f.name} • ${(RARITIES[f.rarity] || {}).label || f.rarity} • ${this._fmtKg(f.weight)} kg • ${Number(f.value).toLocaleString('pt-BR')} moedas` });
       }
     } else if (cat === 'material') {
       for (const m of Object.values(MATERIALS_DATA)) {
@@ -31217,7 +31644,7 @@ if (!owned) {
         if (kind === 'fish') {
           const f = (this.state.fishBag || []).find(x => x.uid === uid && !x.fav);
           if (f) item = { kind, id: f.fishId || f.id, uid: f.uid, qty: 1,
-            label: `${f.name} • ${f.weight} kg`,
+            label: `${f.name} • ${this._fmtKg(f.weight)} kg`,
             data: { fishId: f.fishId || f.id, name: f.name, rarity: f.rarity, mutation: f.mutation || 'none',
                     mutationName: f.mutationName || 'Normal', mutationColor: f.mutationColor || '#ffffff',
                     weight: f.weight, value: f.value, color: f.color, shape: f.shape, region: f.region } };
