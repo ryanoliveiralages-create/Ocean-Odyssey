@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="dark" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Ocean Odyssey v18.4.1</title>
+<title>Ocean Odyssey v18.4.2</title>
 <style>
   :root {
     color-scheme: dark;
@@ -1174,7 +1174,7 @@
     box-shadow: 0 8px 28px rgba(0,0,0,.42);
     opacity: 0;
     visibility: hidden;
-    transition: opacity .42s ease, transform .42s cubic-bezier(.2,.8,.2,1), visibility .42s ease;
+    transition: opacity .12s ease, transform .12s cubic-bezier(.2,.8,.2,1), visibility .12s ease; /* v18.4.2: peixe aparece já, sem fade longo */
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
   }
@@ -3527,7 +3527,7 @@
     width:min(92vw,380px); text-align:center; pointer-events:none; opacity:0;
     background:linear-gradient(180deg,rgba(2,12,26,.92),rgba(4,24,46,.88));
     border:1px solid rgba(250,204,21,.65); border-radius:18px; padding:12px 16px 14px;
-    color:#e0f2fe; font-family:system-ui,sans-serif; transition:opacity .45s ease,transform .45s ease;
+    color:#e0f2fe; font-family:system-ui,sans-serif; transition:opacity .15s ease,transform .15s ease; /* v18.4.2 */
     box-shadow:0 18px 50px rgba(0,0,0,.55); }
   .oo-ceremony-show{ opacity:1; transform:translate(-50%,0) scale(1); }
   .oo-ceremony-hide{ opacity:0; }
@@ -3629,7 +3629,7 @@
 
 <!-- TELA INICIAL -->
 <div id="start-screen" class="screen-overlay">
-  <div class="title-badge">OCEAN ODYSSEY v18.4.1</div>
+  <div class="title-badge">OCEAN ODYSSEY v18.4.2</div>
   <h1 class="game-logo">OCEAN ODYSSEY</h1>
   <p class="game-subtitle">Explore 16 regiões incluindo Atlântida, Arquipélago Celestial, Fenda Vulcânica e Cemitério dos Navios; enfrente 5 Chefes Oceânicos, mergulhe em profundezas abissais, crie equipamentos e descubra 218 espécies!</p>
 
@@ -5202,6 +5202,11 @@ function ooTextBlocked(text) {
 function ooNameBlocked(name) { return ooTextBlocked(name); }
 
 const UPDATE_LOG = [
+  { version: 'v18.4.2', title: 'Peixe na Tela na Hora', items: [
+    'PEIXE IMEDIATO 🐟: venceu o minigame online, o peixe aparece na tela no mesmo instante (meta de até 100 ms, limite de 300 ms), sem esperar a resposta do servidor nem animação longa. A confirmação roda em paralelo: dinheiro, XP, inventário, mutação e raridade continuam decididos só pelo servidor — a apresentação antecipada não concede nada por conta própria.',
+    'SEM ESPERA ARTIFICIAL ⚡: removidos os fades longos do aviso e da cerimônia de captura e qualquer espera entre vencer o minigame e ver o peixe. Se o servidor recusar a captura, o peixe antecipado sai da tela e vale só o desfecho oficial, sem item falso no inventário e sem recompensa duplicada.',
+    'PRESERVADO 🛡️: protocolo 19, tickets, correção do stream-gap, reconexão, barcos e casco, solo, Vertigo, Aurora, save e os 3 slots exatamente como estavam. Servidor atualizado para 18.4.2 junto.'
+  ]},
   { version: 'v18.4.1', title: 'Captura Instantânea e Tela Limpa', items: [
     'CAPTURA INSTANTÂNEA 🎣: ao terminar o minigame online, o resultado aparece na hora — as amostras já foram enviadas durante a pesca, o pedido final é minúsculo e o servidor responde antes de salvar qualquer coisa em disco. A recompensa continua decidida só pelo servidor, sem nada concedido localmente.',
     'TELA LIMPA ✨: acabaram os avisos técnicos repetidos sobre a pesca (retomada, confirmação, amostras). Diagnóstico fica só no console; na tela, só o resultado: peixe capturado, fuga ou linha arrebentada.',
@@ -10165,7 +10170,7 @@ class OceanOdysseyGame {
     } else if (pending?.loaded) {
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else if (pending) {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.1, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.2, ${this.state.name}!`, true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 900);
       }
@@ -10428,7 +10433,7 @@ class OceanOdysseyGame {
       this.saver.onStatusChange?.('saved', savedAt || Date.now(), 'loaded');
       this.notify(`🌊 Expedição restaurada: ${this.state.name} (Nv.${this.state.level})!`, true);
     } else {
-      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.1, ${this.state.name}!`, true);
+      this.notify(`🌊 Bem-vindo a Ocean Odyssey v18.4.2, ${this.state.name}!`, true);
       this.requestSave('new_game', true);
       if (!this.state.settings.tutorialSeen) {
         setTimeout(() => this._showTutorial(0), 1750);
@@ -26223,9 +26228,9 @@ if (!owned) {
     this._v18InitStage('incompatible');
     if (!v.incompatibleWarned) {
       v.incompatibleWarned = true;
-      const txt = '⚠️ Servidor antigo/incompatível com esta versão do jogo (v18.4.1): '
+      const txt = '⚠️ Servidor antigo/incompatível com esta versão do jogo (v18.4.2): '
         + 'a pesca e a economia online ficam bloqueadas até o servidor ser atualizado '
-        + 'para a 18.4.1. O jogo solo continua normal e seu save está intacto.'
+        + 'para a 18.4.2. O jogo solo continua normal e seu save está intacto.'
         + (detail ? ` (${String(detail).slice(0, 80)})` : '');
       this.notify(txt, true);
       this._mpSysMsg(txt);
@@ -26719,7 +26724,7 @@ if (!owned) {
   _v18SyncGate(what, extra) {
     if (this._v18Synced()) return false;
     if (this._v18 && this._v18.incompatible) {
-      const txt = `⚠️ ${what} bloqueado(a): servidor antigo/incompatível com a v18.4.1. `
+      const txt = `⚠️ ${what} bloqueado(a): servidor antigo/incompatível com a v18.4.2. `
         + 'Atualize o servidor para liberar o online; o solo continua normal e seu save está intacto.';
       this.notify(txt, true); this._mpSysMsg(txt);
       return true;
@@ -27418,6 +27423,11 @@ if (!owned) {
       if (serp) { fish = serp; rarity = serp.rarity; }
     }
     v.catchTicket = { opId: v.catchTicket.opId, ticketId, rarity, shape, session,
+      // v18.4.2: preview VISUAL do servidor (espécie/mutação/peso sorteados).
+      // Nunca exibido antes de vencer o minigame, nunca vira inventário/XP/
+      // moedas local: só p/ o peixe aparecer na hora; o ack reconcilia.
+      preview: (msg.preview && typeof msg.preview === 'object') ? msg.preview
+        : ((msg.ticket && msg.ticket.preview) || null),
       castId: v.catchTicket.castId, phase: 'active',
       lineBreak: msg.lineBreak === true || (msg.ticket && msg.ticket.lineBreak === true),
       state: String(msg.state || (msg.ticket && msg.ticket.state) || 'streaming'),
@@ -27501,6 +27511,9 @@ if (!owned) {
     this._v18Log('catch-claim', { ticketId: ticket.ticketId,
       state: ticket.state, samples: ticket.session ? ticket.session.samples : 0 });
     const sent = this._mpWsSend(msg);
+    if (ticket.deliveryMetrics && !ticket.deliveryMetrics.claim_sent_at) {
+      ticket.deliveryMetrics.claim_sent_at = performance.now();
+    }
     if (!sent) this._v18Log('catch-claim-offline', { ticketId: ticket.ticketId });
     // v18.4.1: confirmação com prazo — 5s confere o estado em silêncio;
     // 15s sem desfecho encerra de forma controlada e libera a vara
@@ -27516,6 +27529,7 @@ if (!owned) {
         if (!t2 || t2.castId !== castId || t2.phase !== 'confirming') return;
         this._v18Log('catch-claim-timeout', { ticketId: t2.ticketId });
         t2.state = 'expired';
+        this._v18ReconcilePendingCatchVisual(t2, false);
         this._v18ClearCatchTicket();
         this.notify('🐟 O peixe escapou.', true);
         this._updateHUD();
@@ -27523,14 +27537,98 @@ if (!owned) {
     }, 5000);
     return true;
   }
+  // v18.4.2: entrega visual IMEDIATA ao vencer o minigame (meta <=100ms,
+  // limite 300ms) + confirmação assíncrona em paralelo. O peixe antecipado
+  // é estado PENDENTE separado: nada de inventário/XP/moedas/bestiário
+  // local; o servidor continua autoridade e o ack reconcilia (confirma
+  // com valor/XP ou retira o peixe da tela se recusar/fuga).
   _v18CompleteServerCatch() {
     const f = this.fishing;
-    this._v18SendCatchClaim();
+    const ticket = this._v18 && this._v18.catchTicket;
+    if (!ticket || ticket.phase === 'terminal' || ticket.deliveryStarted) return;
+    ticket.deliveryStarted = true;
+    ticket.deliveryMetrics = {
+      ticketId: ticket.ticketId, castId: ticket.castId,
+      minigame_completed_at: performance.now(),
+      fish_visual_started_at: null, claim_sent_at: null,
+      server_ack_at: null, fish_delivery_delay_ms: null,
+    };
+    this._v18ShowPendingCatchVisual(ticket);
+    ticket.deliveryMetrics.fish_visual_started_at = performance.now();
+    ticket.deliveryMetrics.fish_delivery_delay_ms = Math.round(
+      ticket.deliveryMetrics.fish_visual_started_at
+      - ticket.deliveryMetrics.minigame_completed_at);
+    this._v18SendCatchClaim(); // mesmo tick: confirmação em paralelo
     this._spawnFishingSplash(f.bobberX, f.bobberY, 1.2);
     this._armReelFx();
     this.resetFishing();
     document.body.classList.remove('fishing-focus');
     this._updateHUD();
+  }
+  _v18PendingCatchFish(ticket) {
+    const p = (ticket && ticket.preview) || null;
+    if (p && (p.fishId || p.id)) {
+      const def = FISH_DATABASE.find(x => x.id === (p.fishId || p.id));
+      if (def) {
+        return { fish: def,
+          mut: MUTATIONS.find(m => m.id === p.mutation) || MUTATIONS[0],
+          weight: Number.isFinite(Number(p.weightKg ?? p.weight))
+            ? Number(p.weightKg ?? p.weight) : null, preview: true };
+      }
+    }
+    // servidor sem preview: arte/raridade do placeholder, sem inventar
+    // nome nem peso — o ack traz os dados reais e substitui na tela.
+    const fish = this.fishing.targetFish
+      || FISH_DATABASE.find(x => x.rarity === (ticket.rarity || 'Comum')
+        && x.shape === (ticket.shape || 'dart'))
+      || FISH_DATABASE[0];
+    return { fish, mut: MUTATIONS[0], weight: null, preview: false };
+  }
+  _v18ShowPendingCatchVisual(ticket) {
+    if (!ticket || ticket.pendingVisualShown) return;
+    ticket.pendingVisualShown = true;
+    const { fish, mut, weight, preview } = this._v18PendingCatchFish(ticket);
+    ticket.pendingVisual = { fishId: fish.id, preview };
+    try { this.audio.playCatch(fish.rarity); } catch {}
+    this._v18ShowCatchBanner(fish, mut, weight,
+      { pending: true, instant: true, generic: !preview });
+    this._v18CatchCeremony(fish, mut, weight, 0, 0, false, false,
+      { pending: true });
+  }
+  // Reconciliação do visual pendente no desfecho oficial. confirmed=true:
+  // banner/cerimônia são atualizados p/ os dados do servidor sem piscar.
+  // confirmed=false (recusa/fuga/linha/timeout): peixe antecipado sai da
+  // tela; inventário nunca foi tocado, então nada falso sobra.
+  _v18ReconcilePendingCatchVisual(ticket, confirmed) {
+    if (!ticket || !ticket.pendingVisualShown) return;
+    ticket.pendingVisualShown = false;
+    if (confirmed) return;
+    const banner = document.getElementById('catch-banner');
+    if (banner) {
+      clearTimeout(this._cbTimeout); clearTimeout(this._cbHideTimeout);
+      banner.classList.remove('show'); banner.classList.add('hidden');
+    }
+    const el = document.getElementById('oo-ceremony');
+    if (el) { el.classList.remove('oo-ceremony-show'); el.classList.add('oo-ceremony-hide'); }
+    clearTimeout(this._ceremonyTimer);
+  }
+  _v18FinishDeliveryMetrics(ticket, outcome) {
+    const m = ticket && ticket.deliveryMetrics;
+    if (!m || m.finished) return;
+    m.finished = true;
+    m.server_ack_at = performance.now();
+    m.outcome = outcome || null;
+    m.server_confirm_delay_ms = m.claim_sent_at
+      ? Math.round(m.server_ack_at - m.claim_sent_at) : null;
+    if (!Array.isArray(window.__ooCatchDeliveryMetrics)) {
+      window.__ooCatchDeliveryMetrics = [];
+    }
+    window.__ooCatchDeliveryMetrics.push({ ...m });
+    if (window.__ooCatchDeliveryMetrics.length > 50) {
+      window.__ooCatchDeliveryMetrics.splice(
+        0, window.__ooCatchDeliveryMetrics.length - 50);
+    }
+    console.info('[oo18.4.2] catch-delivery', { ...m });
   }
   _v18OnCatchResult(msg) {
     const v = this._v18;
@@ -27561,6 +27659,7 @@ if (!owned) {
       return;
     }
     const wasLineBreak = Boolean(v.catchTicket && v.catchTicket.lineBreak);
+    const _deliveryTicket = v.catchTicket;
     if (v.catchTicket) v.catchTicket.state = state || msg.outcome || 'completed';
     this._v18Log('catch-terminal', { ticketId: msgTicketId,
       state: state || msg.outcome || '', reason: String(msg.reason || '') });
@@ -27569,6 +27668,9 @@ if (!owned) {
       && !wasLineBreak; // quebra predeterminada nunca vira captura
     if (msg.profile) this._v18AdoptProfile(msg.profile, msg.rev);
     if (!ok) {
+      this._v18FinishDeliveryMetrics(_deliveryTicket,
+        String(msg.outcome || state || 'rejected'));
+      this._v18ReconcilePendingCatchVisual(_deliveryTicket, false);
       this._v18Log('catch-terminal-not-ok', { state, code,
         outcome: String(msg.outcome || '') });
       if (wasLineBreak || msg.outcome === 'line-break' || state === 'line-break') {
@@ -27601,8 +27703,13 @@ if (!owned) {
       if (xp > 0) this.addXP(xp);
       this._consumePendingBait();
     }
-    this.audio.playCatch(fish.rarity);
-    this._v18ShowCatchBanner(fish, mut, weight);
+    this._v18FinishDeliveryMetrics(_deliveryTicket, 'caught');
+    this._v18ReconcilePendingCatchVisual(_deliveryTicket, true);
+    // som já tocou na apresentação imediata; só repete sem visual pendente
+    if (!(_deliveryTicket && _deliveryTicket.pendingVisual)) {
+      this.audio.playCatch(fish.rarity);
+    }
+    this._v18ShowCatchBanner(fish, mut, weight, { instant: true });
     this._v18CatchCeremony(fish, mut, weight, value, xp, msg.isNew === true, msg.isRecord === true);
     // Sem broadcast legado: o servidor já contou a meta e avisou a sala.
     if ((msg.copies || 1) > 1) this.notify(`✨ Cópia dupla! +${msg.copies} peixes na bolsa.`, true);
@@ -27763,6 +27870,8 @@ if (!owned) {
     }
     const state = String(msg.state || msg.ticketState || 'incomplete');
     if (state === 'expired' || state === 'cancelled') {
+      this._v18FinishDeliveryMetrics(ticket, state);
+      this._v18ReconcilePendingCatchVisual(ticket, false);
       this._v18ClearCatchTicket();
       if (state === 'expired') this.notify('🐟 O peixe escapou.', true);
       this._updateHUD();
@@ -27798,6 +27907,8 @@ if (!owned) {
       clearTimeout(ticket.retryTimer);
       ticket.claimed = false;
       ticket.phase = 'active';
+      this._v18FinishDeliveryMetrics(ticket, 'incomplete-give-up');
+      this._v18ReconcilePendingCatchVisual(ticket, false);
       this._v18SendCatchCancel('incompleto-irrecuperavel');
       this.resetFishing();
       document.body.classList.remove('fishing-focus');
@@ -27838,6 +27949,8 @@ if (!owned) {
     const state = String(msg.ticketState || msg.state || '');
     if (['expired', 'cancelled', 'rejected'].includes(state)) {
       ticket.state = state;
+      this._v18FinishDeliveryMetrics(ticket, state);
+      this._v18ReconcilePendingCatchVisual(ticket, false);
       this._v18ClearCatchTicket();
       if (state !== 'cancelled') this.notify('🐟 O peixe escapou.', true);
       this._updateHUD();
@@ -27896,6 +28009,8 @@ if (!owned) {
       }
       if (ticket && (!msgTicketId || msgTicketId === ticket.ticketId)) {
         ticket.state = state;
+        this._v18FinishDeliveryMetrics(ticket, state);
+        this._v18ReconcilePendingCatchVisual(ticket, state === 'caught');
         this._v18ClearCatchTicket();
         this._updateHUD();
       }
@@ -27907,6 +28022,8 @@ if (!owned) {
       if (ticket && (!msgTicketId || msgTicketId === ticket.ticketId)) {
         const wasConfirming = ticket.phase === 'confirming';
         ticket.state = state || 'expired';
+        this._v18FinishDeliveryMetrics(ticket, state || 'expired');
+        this._v18ReconcilePendingCatchVisual(ticket, false);
         this._v18ClearCatchTicket();
         if (wasConfirming && state !== 'cancelled') {
           this.notify('🐟 O peixe escapou.', true);
@@ -27923,6 +28040,8 @@ if (!owned) {
         requestedAt: Date.now(), stats: this.getEffectiveStats(),
         rarity: String(msg.rarity || (msg.ticket && msg.ticket.rarity) || 'Comum'),
         shape: String(msg.shape || (msg.ticket && msg.ticket.shape) || 'dart'),
+        preview: (msg.preview && typeof msg.preview === 'object') ? msg.preview
+          : ((msg.ticket && msg.ticket.preview) || null),
         lineBreak: msg.lineBreak === true
           || (msg.ticket && msg.ticket.lineBreak === true),
         expiresAt: Number(msg.expiresAt || 0) || 0 };
@@ -28076,37 +28195,47 @@ if (!owned) {
     try { this._updateHUD(); } catch {}
     this._mpRenderPanel();
   }
-  _v18ShowCatchBanner(fish, mut, weight) {
+  _v18ShowCatchBanner(fish, mut, weight, opts) {
     const banner = document.getElementById('catch-banner');
     const message = document.getElementById('catch-message');
     if (!banner || !message) return;
+    const pending = Boolean(opts && opts.pending);
+    const generic = Boolean(opts && opts.generic);
     const art = document.createElement('span');
     art.className = 'catch-fish-art oo-fish-anim-wrap';
     art.innerHTML = this._fishArtSvg(fish, false, mut && mut.id !== 'none' ? mut.id : null);
     banner.querySelector('.catch-fish-art')?.remove();
     banner.prepend(art);
-    const parts = [document.createTextNode('Você capturou um ')];
+    const parts = [document.createTextNode(
+      generic ? 'Você capturou um peixe!' : 'Você capturou um ')];
     if (mut && mut.id !== 'none') {
       const mn = document.createElement('span');
       mn.className = 'catch-fish-name'; mn.textContent = `[${mut.name}] `; mn.style.color = mut.color;
       parts.push(mn);
     }
-    const fn = document.createElement('span');
-    fn.className = 'catch-fish-name'; fn.textContent = fish.name;
-    fn.style.color = (RARITIES[fish.rarity] || {}).color || '#fff';
-    if (fish.rarity === 'Exotico') fn.classList.add('rainbow-text');
-    parts.push(fn, document.createTextNode(` que pesa ${this._fmtKg(weight)} kg.`));
+    if (!generic) {
+      const fn = document.createElement('span');
+      fn.className = 'catch-fish-name'; fn.textContent = fish.name;
+      fn.style.color = (RARITIES[fish.rarity] || {}).color || '#fff';
+      if (fish.rarity === 'Exotico') fn.classList.add('rainbow-text');
+      parts.push(fn);
+      if (Number.isFinite(Number(weight)) && Number(weight) > 0) {
+        parts.push(document.createTextNode(` que pesa ${this._fmtKg(weight)} kg.`));
+      } else parts.push(document.createTextNode('!'));
+    }
     message.replaceChildren(...parts);
     clearTimeout(this._cbTimeout); clearTimeout(this._cbHideTimeout);
     banner.classList.remove('hidden');
-    requestAnimationFrame(() => banner.classList.add('show'));
+    // v18.4.2: mostra no mesmo tick (sem esperar frame nem fade longo);
+    // pendente fica até o ack reconciliar (prazo do claim: 15s).
+    banner.classList.add('show');
     this._cbTimeout = setTimeout(() => {
       banner.classList.remove('show');
-      this._cbHideTimeout = setTimeout(() => banner.classList.add('hidden'), 460);
-    }, 3600);
+      this._cbHideTimeout = setTimeout(() => banner.classList.add('hidden'), 160);
+    }, pending ? 15000 : 3600);
   }
   /* Cerimônia de captura rara: não bloqueia movimento nem input. */
-  _v18CatchCeremony(fish, mut, weight, value, xp, isNew, isRecord) {
+  _v18CatchCeremony(fish, mut, weight, value, xp, isNew, isRecord, opts) {
     // v18.2: tremor leve proporcional à raridade (só visual).
     const _rank = { 'Lendário': 3, 'Mítico': 4.5, 'Exótico': 6, 'Secreto': 8, 'Reliquia': 5 }[fish && fish.rarity];
     if (_rank) this._cameraShake(_rank, 0.5);
@@ -28125,8 +28254,10 @@ if (!owned) {
     el.innerHTML = `<div class="oo-ceremony-art oo-fish-anim-wrap">${this._fishArtSvg(fish, false, mut && mut.id !== 'none' ? mut.id : null)}</div>`
       + `<div class="oo-ceremony-rarity" style="color:${escapeHtml(rar.color || '#fff')}">${escapeHtml(rar.label || fish.rarity)}</div>`
       + `<div class="oo-ceremony-name ${nameCls}">${mut && mut.id !== 'none' ? `[${escapeHtml(mut.name)}] ` : ''}${escapeHtml(fish.name)}</div>`
-      + `<div class="oo-ceremony-meta">${this._fmtKg(weight)} kg • 🪙 ${Math.floor(value || 0).toLocaleString('pt-BR')} • +${xp || 0} XP`
-      + `${isNew ? ' • ✨ Espécie nova!' : ''}${isRecord ? ' • 🏆 Novo recorde!' : ''}</div>`;
+      + (opts && opts.pending
+        ? `<div class="oo-ceremony-meta">${Number.isFinite(Number(weight)) && Number(weight) > 0 ? this._fmtKg(weight) + ' kg' : ''}</div>`
+        : `<div class="oo-ceremony-meta">${this._fmtKg(weight)} kg • 🪙 ${Math.floor(value || 0).toLocaleString('pt-BR')} • +${xp || 0} XP`
+          + `${isNew ? ' • ✨ Espécie nova!' : ''}${isRecord ? ' • 🏆 Novo recorde!' : ''}</div>`);
     el.classList.remove('oo-ceremony-hide');
     void el.offsetWidth;
     el.classList.add('oo-ceremony-show');
@@ -28134,7 +28265,7 @@ if (!owned) {
     this._ceremonyTimer = setTimeout(() => {
       el.classList.remove('oo-ceremony-show');
       el.classList.add('oo-ceremony-hide');
-    }, 4200);
+    }, (opts && opts.pending) ? 15000 : 4200);
   }
   /* ===== v18.3: identidade automática — UI simples (aba Jogadores) =====
      Sem registrar/entrar/recuperar/rotacionar/revogar/importar/perfil
@@ -29498,7 +29629,7 @@ if (!owned) {
       const stok = this._mpStoredSessionToken(); // migração: sem chave, o servidor emite uma
       const _acct = this._v18StoredAccount();
       this._v18InitStage('hello', gen);
-      this._mpWsSend({ t: 'hello', protocol: 19, client: '18.4.1', clientVersion: '18.4.1', slotId: this.saver.activeSlot,
+      this._mpWsSend({ t: 'hello', protocol: 19, client: '18.4.2', clientVersion: '18.4.2', slotId: this.saver.activeSlot,
         ...(_acct ? { accountId: _acct.accountId, secret: _acct.secret } : {}),
         pid: mp.social.pid, name: this._mpName(),
         ...(stok ? { stok } : {}),
